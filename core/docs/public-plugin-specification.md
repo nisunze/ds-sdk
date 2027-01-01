@@ -6,7 +6,7 @@ This specification defines the public contract between the Data Solutions core h
 
 - **Public surface (this specification):**
   - The door (`core/door`, `ds-core-door`), and for a plugin's tests what a manifest says and its checks (`core/door/manifest`, `ds-core-door-manifest`).
-  - Versioned contract schemas in [schemas/plugin-contract/v1/](schemas/plugin-contract/v1/).
+  - [Historical JSON schemas](schemas/plugin-contract/v1/) describe a subset of the interface. Use the release's manifest checker for current declarations.
   - [Echo](../fixtures/echo-part/) is the minimal plugin. [Note](../door/conformance/src/note.rs) demonstrates a kind. [Model plugin](../fixtures/model-plugin/) tests the earlier model format.
   - Conformance tests proving manifest validity, installation-order commutativity, preview preference resolution, lifecycle invariants, artifact fencing, and transfer priority.
 - **Private surface (not part of the public contract):**
@@ -27,7 +27,7 @@ Every contract type in `plugin-contract/v1` is storage-neutral:
 
 ## 3. Manifest registration and capabilities
 
-A plugin registers declaratively through its JSON manifest (`manifest.v1.schema.json`), validated by `ds_core_door_manifest::check_plugin_manifest`.
+Validate the JSON manifest with `ds_core_door_manifest::check_plugin_manifest` from the same SDK release as the plugin. The historical `manifest.v1.schema.json` omits `kinds` and cannot establish manifest validity.
 
 Key additive declarations:
 
@@ -36,7 +36,9 @@ Key additive declarations:
 - `previews` (top-level on `Manifest`): allows any installed plugin to contribute a named preview renderer for a target `kind` without coupling to or modifying the owning plugin.
 - `streams`: a plugin's own data that is neither a model nor an artifact (settings, records, registers), local or shared, declaring `blobs`, `index` and `priority` (`high`, `normal`, `low`).
 
-Members of an earlier draft of this contract (`capabilities` ids `model.lifecycle`, `artifact.producer`, `model.live_draft`; `things[].models`, `artifact_slots`; `streams[].model_payloads`, `conflict`) are replaced by `kinds` and go as each plugin moves.
+Use `kinds` for new model and artifact declarations. Earlier plugins may still use `artifact_slots`, `streams[].model_payloads`, `conflict` or the capability IDs `model.lifecycle`, `artifact.producer` and `model.live_draft`. Preserve existing declarations until their behavior has been checked.
+
+Keep `things[].models` when a thing's rows identify the models in the layer panel. This flag can coexist with `kinds`. It affects how users choose and edit models.
 
 All registries commute under arbitrary plugin installation, loading, and removal order.
 
@@ -79,6 +81,8 @@ A plugin declares every kind of thing it authors (a **model**) and every kind of
 ]
 ```
 
+Each kind needs `id`, `role`, `label`, `plural` and at least one `content` member. An artifact must name its source kinds in `from` and declare its own plugin command as the exporter. The example above is a fragment. Its plugin must own the namespace and declare the commands it names.
+
 | Member | Role | Meaning |
 | --- | --- | --- |
 | `id` | both | `<namespace>.<name>` of the declaring plugin. A model's takes lower-case letters, digits and, in its name, `_`, each word starting with a letter, 64 characters at most: a backend keeps no model under another. The same id is the Explorer thing kind (`things[].kind`) that places it. |
@@ -89,19 +93,22 @@ A plugin declares every kind of thing it authors (a **model**) and every kind of
 | `lock` | model | `none`: a save is fenced on its base alone. `edit`: the edit gesture takes the model's one lock (`{by, at}` on the head) where the project can be reached. A lock is a courtesy between people who are connected, and offline is never stopped: with no connection no lock is taken, the answer says so, the edit starts all the same, and its save is judged when it reaches the project (kept beside the latest if someone else saved meanwhile). Another person opens a locked model read-only; save, discard and sign-out let it go; taking it over needs a reason and the right `model.lock.override`. A model on the device that belongs to no project is never locked. |
 | `engine` | both | The kind's own commands the core calls: `check` (refuse content the kind cannot hold, before a save is kept), `compare` (two contents → the differences in the person's words; read only; offered when a save is refused). No `resolve` and no `combine`: nothing is merged. A kind whose working state is not its bytes keeps that state in its own device stream as a cache keyed by the content digest; only content crosses to the core. A kind's own save command (with its own warnings and the facts it writes beside the save) asks `model.save` as an invocation need, handing its made content; the core keeps the revision, the base and the refusal. |
 | `takes` | model | The kind's own command that takes the model's last revision into its working state on the device, replacing what it held, handed `{project, model, replace: true}`. The core's edit life runs it on `model.edit.discard`, from any state ([model editing](../../commands/model.json)). A kind with `lock: edit` declares it, or a discard is refused `model_not_taken_back`. |
+| `objects` | model | Up to four names used by earlier records for these things. Use lowercase letters, digits and underscores. The first name is used when writing records. |
 | `importers` | model | `[{content_types, command}]`: an outside file becomes a working copy of this kind. The Explorer and the Drive offer "Open as …" from it. |
 | `exporter` | artifact | The command that makes it, handed the exact sources' contents; one artifact kind per exporter (two reporters produce distinct artifact kinds `from` the same model). |
 | `from` | artifact | The kinds its sources may be: models, or other artifacts (a draft made from a result). |
 | `slots` | artifact | `one`: one current artifact of this kind per source (`<model id>/<kind>`). `named`: several, each under `<model id>/<kind>/<slot>` (one per report type and language). Each make replaces what its key held: `edition + 1`, no backup copy. |
 | `scope` | artifact | `model` (the default): keyed under its one source model. `project`: made from many things of a project (a combined report of N models with the project's rules), keyed `<kind>/<slot>` in the project; the slot names what it covers (a selection, a tag group, `all`), and its sources are its pins. |
 | `references` | model | Other models a model of this kind points at (a portfolio's towns), carried on its head as `refs: [{kind, id}]`. `removal: "refuse"` refuses retiring a model still referenced, saying by what. |
-| `preview` | both | Named previews in the order of §8; an entry may name `artifact: <artifact kind>` instead of a command: the newest artifact of that kind made from the latest revision is shown, said stale when it is. With none, the core's one registry picks a previewer by each content member's type. Every content entry the core lists carries its name, media type, size, SHA-256 and whether its bytes are on this device; a press fetches it (`file.get`) and previews it. |
+| `preview` | both | Each preview needs an id, a label and exactly one of `command`, `view` or `artifact`. The declaring plugin must own the command or view. See §8 for preview order. |
 
 ### What every model has (the core's, never the kind's)
 
 The **head**, one document per model: `id` (stable, never the name), `kind`, `name`, `revision` (the latest saved), `version` (the latest deliberate one, 0 before the first), `digest`s of its content members, `saved {by, at}`, `made {by, at}`, `tags`, `lock`, `metadata` (`is_deleted` true, with `deleted_by`, `deleted_at` and `reason`, once the model is deleted), `refs`, `made_from` (optional exact sources, for an authored model written from an artifact: it then says when they moved on). A **revision** is immutable: `{model, revision, parent, content digests, saved}`; a **version** names one revision on purpose, with its reason (for a submission; never the next step of a save or a restore). Revisions and versions grow with the project and are read by model and page, never whole.
 
-The commands, catalogued once by the core and naming the kind's model by `model`, never a project's current one: `model.list`, `model.open {model, revision?}`, `model.head` (fresh on a press), `model.save` (the next revision; it answers the save's content as `content_digest`, never a revision or a number: those are the backend's, listed by `model.list` once the backend answers, and a project made on the device has none), `model.version {reason}`, `model.versions` (paged), `model.tag`, `model.lock`, `model.delete {reason}` (the one deletion: its `metadata.is_deleted` set in place; nothing brings it back from a command), `model.rename`, `model.take` (a project's model onto the device) and `model.copy_local` (an independent working copy), `model.import {kind via importer}`. Artifacts: `artifact.make {source, kind, slot?}`, `artifact.list {source}`, `artifact.get`. The relation (a model's revisions, a revision's artifacts, an artifact's sources and whether a newer revision has since been saved) is answered by the core for every plugin.
+The [command catalog](../../commands/index.json) lists commands available in this snapshot. Use `model.open {project, model}` for the latest save and `model.revision {project, revision}` for an exact revision. Use the full revision key returned by `model.versions`. Check the target host's catalog before relying on a command.
+
+The required arguments for storing an artifact are `artifact.keep {project, kind, record, file}`. Use `artifact.list {project}` to list artifacts. The [model](../../commands/model.json) and [artifact](../../commands/artifact.json) catalogs describe optional fields, effects and permissions.
 
 ### A working copy and a save
 
@@ -155,7 +162,8 @@ Uploaded files (Drive) are files of the core's file catalogue, and may be **atta
 | `model.held`, the core's record held on the device alone of the save this device holds of each model (`revision`, `version`, `save`, `digest`, `saved {by, at}`, `taken_at`), written by the core alone: on a save made here, and when a command whose `model.heads` argument says `takes` (a fetched document argument of `model.heads` only, refused at install otherwise) has its answer kept; a part's own write to it is refused. Every `model.list` row says beside the head `held`, `newer` (the head when it is another save: its version, save, revision, who and when) and `said` (the label's words, English and French); a device with no copy says the head's numbers. The door's `model_copy_against_head` gives that one answer, so a plugin's own row and the core's stand-in (`ds-core-door-conformance`) say the same. What a screen asks to draw itself never fetches a document argument that says `fetch`: only a person's act does | written |
 | `model.tag_definitions` and `model.tags`, the core's two streams of the tags every model may carry: the project's definitions keyed by `definition_id`, and one assignment a definition and a model keyed by its record's id, each document the record as the deployment keeps it, each stream its own part so each keeps the right the deployment judges it by (defining is not setting); fenced moves over the record's `version`. `model.tags {project, model?}`: the definitions in use (an archived one is kept and never offered), each with its values and the kinds of thing it applies to, and the tags set on the project's models or on one, each with its values and `version` | built |
 | `model.tag {project, model, definition, values}`: one definition's values on one model of any kind, kept at once as a fenced move over the version read (`base` the record's `version`, none for a first tag), keyed by the record id the deployment derives (`tag-` and 40 hex digits of sha256 over `design.tag.assignment/1`, the object's kind, its id, its version pin and the definition, joined by NUL); the object's kind is what the project's records call the model's kind, filled by the core from the kind's `objects` (door 1.4.356), else the kind's id, and written out in the history line; no values clear it; `tag_definition_unknown`, `tag_definition_archived`, `tag_not_for_kind`, `tag_one_value`, `tag_value_unknown`, `model_unknown`, `model_deleted`, `tag_project_local` (a project made on this device keeps no tags: no reader would be handed them) | built |
-| `model.tag_define`, `model.take` (a kind's own Download all reads model.heads by document arguments with `fetch` meanwhile), `model.rename`, `model.copy_local`, `model.import` | to build |
+| `model.tag_define {project, name}` | Available in the catalog snapshot. |
+| `model.take` (a kind's own Download all reads model.heads by document arguments with `fetch` meanwhile), `model.rename`, `model.copy_local`, `model.import` | to build |
 | `artifact.records`, the core's stream of artifacts keyed `<source>/<kind>[/<slot>]`; `artifact.keep {project, kind, record, source?, revision?, slot?, sources?, file, member?, files?, names?, facts?}` (`member` the main file's content member; `facts` what a list line shows without the files, at most 4 KiB, kept on the record and handed with every row and selection) (asked with `then` by a kind's exporter): fenced on the source model's latest revision (`artifact_source_stale`) when a source is named, replacing what its key held (`edition + 1`); `artifact.list {project, source?, kind?, limit?, after?}`: a page of the project's artifacts, of one source or of every one, newest first, `{artifacts, matching, after?}` with `after` the record key of the page's last row; each row with its pins, `stale` from its own source's head (`null` where that head is not held, or for the project's own) and each file's `held` | built |
 | Staleness from artifact and document pins, `artifact.get` | to build |
 

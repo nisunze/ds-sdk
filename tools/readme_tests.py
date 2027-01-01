@@ -62,6 +62,17 @@ class Readme(unittest.TestCase):
         readme = (KIT / "README.md").read_text("utf-8")
         self.assertIn(f"{index['commands']} commands from build `{index['written_by']}`", readme)
 
+    def test_public_model_commands_and_required_arguments(self):
+        spec = (KIT / "core/docs/public-plugin-specification.md").read_text("utf-8")
+        section = spec.split("### What every model has", 1)[1].split("### A working copy", 1)[0]
+        examples = dict(re.findall(r"`((?:model|artifact)\.[a-z_]+) \{([^}]+)\}`", section))
+        catalog = commands()
+        for name in ("model.open", "model.revision", "artifact.keep", "artifact.list"):
+            self.assertIn(name, examples)
+            self.assertEqual(examples[name].split(", "), catalog[name]["arguments"]["required"])
+        for name in re.findall(r"`((?:model|artifact)\.[a-z_]+)(?: |`)", section):
+            self.assertIn(name, catalog, name)
+
     def test_frozen_coverage_matches_the_specification(self):
         fixtures = list(KIT.glob("tools/frozen/manifests/*/*.json"))
         self.assertTrue(fixtures)
