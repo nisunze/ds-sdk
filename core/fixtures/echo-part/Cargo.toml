@@ -1,0 +1,39 @@
+# A test fixture: the smallest plugin file, built with the door's helper.
+# It is its own workspace, so the core's workspace never builds it.
+[workspace]
+
+[package]
+name = "ds-core-fixture-echo-part"
+version = "0.1.0"
+description = "Test fixture: one command that answers its text back, as a WebAssembly plugin file."
+edition = "2024"
+rust-version = "1.95"
+license = "MIT OR Apache-2.0"
+publish = false
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+# The kernel's native build (core kernel-bindings.md): the same handler as the module's, answering the door's calls on
+# standard input and output. Built only when asked, so a module's build never builds it.
+[features]
+native = []
+
+[[bin]]
+name = "echo-part-native"
+path = "src/bin/echo-part-native.rs"
+required-features = ["native"]
+
+[dependencies]
+ds-core-door = { path = "../../door" }
+serde_json = "1"
+
+[profile.release]
+opt-level = "z"
+lto = true
+strip = true
+codegen-units = 1
+panic = "abort"
+
+[dev-dependencies]
+ds-core-door-manifest = { path = "../../door/manifest" }

@@ -1,0 +1,221 @@
+[
+ {
+  "usage": "ds object fetch --kind <text> --object <text> --project <text> [--again]",
+  "id": "object.fetch",
+  "summary": "Fetch the next part of an object this device is holding.",
+  "purpose": "One piece of the work object.hold leaves: the next part of one object's bytes, or once all have arrived, the object kept under its SHA-256 in place of any older revision. A person seldom needs it; holding again goes on from what arrived.",
+  "arguments": {
+   "type": "object",
+   "properties": {
+    "again": {
+     "type": "boolean",
+     "description": "Ask the backend for a new address first: the storage refused the one held."
+    },
+    "kind": {
+     "type": "string",
+     "description": "The kind: reference, documents or file, as object.list names it."
+    },
+    "object": {
+     "type": "string",
+     "description": "The object being held, by its id."
+    },
+    "project": {
+     "type": "string",
+     "description": "The id of a project made on this device."
+    }
+   },
+   "required": [
+    "project",
+    "kind",
+    "object"
+   ]
+  },
+  "output": "{progress: {done, total, said}} while it goes on; then {object, held: {size, revision?, at}}.",
+  "effect": "write_local",
+  "destructive": false,
+  "confirmation": "none",
+  "authority": "signed_in",
+  "refusals": [
+   {
+    "code": "project_unknown",
+    "class": "invalid_input",
+    "when": "This device has no local project with that id.",
+    "remedy": "List the projects with project.list."
+   },
+   {
+    "code": "object_unknown",
+    "class": "invalid_input",
+    "when": "The project has no such object of that kind, as this device holds its list.",
+    "remedy": "List them with object.list, read them with object.read, and name one of them."
+   },
+   {
+    "code": "layer_not_held",
+    "class": "unavailable",
+    "when": "Nothing of this project can be held here: it is a project made on this device, its objects of that kind were never read, or this device keeps no files.",
+    "remedy": "Read them with object.read, then hold them again."
+   }
+  ],
+  "requires": []
+ },
+ {
+  "usage": "ds object hold --kind <text> --project <text> [--object <text>] [--release]",
+  "id": "object.hold",
+  "summary": "Hold a shared project's objects of one kind on this device, to use them with no connection.",
+  "purpose": "As layer.hold holds the tiles, for the objects of another kind object.read read (reference data many projects are given, documents, files): each is fetched whole, at the revision the backend lists, as work shown in Processing, one part at a time, going on from what arrived when it stops. An object many projects are given is held once on this device for all of them. object.list then says on each what is held and since when. With release, lets go of what is held.",
+  "arguments": {
+   "type": "object",
+   "properties": {
+    "kind": {
+     "type": "string",
+     "description": "The kind: reference, documents or file, as object.list names it."
+    },
+    "object": {
+     "type": "string",
+     "description": "One object, by its id; without it, every object of the kind."
+    },
+    "project": {
+     "type": "string",
+     "description": "The id of a project made on this device."
+    },
+    "release": {
+     "type": "boolean",
+     "description": "Let go of what this device holds instead of holding it."
+    }
+   },
+   "required": [
+    "project",
+    "kind"
+   ]
+  },
+  "output": "{project, holding: [{object, name, work}], held: [object]}: those being fetched, each its work in Processing, and those already held at their revision; with release, {project, released: [object]}.",
+  "effect": "write_local",
+  "destructive": false,
+  "confirmation": "none",
+  "authority": "signed_in",
+  "refusals": [
+   {
+    "code": "project_unknown",
+    "class": "invalid_input",
+    "when": "This device has no local project with that id.",
+    "remedy": "List the projects with project.list."
+   },
+   {
+    "code": "object_unknown",
+    "class": "invalid_input",
+    "when": "The project has no such object of that kind, as this device holds its list.",
+    "remedy": "List them with object.list, read them with object.read, and name one of them."
+   },
+   {
+    "code": "layer_not_held",
+    "class": "unavailable",
+    "when": "Nothing of this project can be held here: it is a project made on this device, its objects of that kind were never read, or this device keeps no files.",
+    "remedy": "Read them with object.read, then hold them again."
+   }
+  ],
+  "requires": []
+ },
+ {
+  "usage": "ds object list --kind tiles|documents|file|reference --project <text>",
+  "id": "object.list",
+  "summary": "List what a governed project holds in storage of one kind, as this device holds it.",
+  "purpose": "Answers what the device holds for the person, as held, with when it was read. It asks nobody and leaves nothing to ask, however often a screen draws. The kind tiles is what layer.read read; any other kind is what object.read read for that kind. Where the kind was never read the list is empty and says no as_of.",
+  "arguments": {
+   "type": "object",
+   "properties": {
+    "kind": {
+     "type": "string",
+     "description": "The kind of object: tiles, documents, file or reference.",
+     "enum": [
+      "tiles",
+      "documents",
+      "file",
+      "reference"
+     ]
+    },
+    "project": {
+     "type": "string",
+     "description": "The id of a governed project held for the person."
+    }
+   },
+   "required": [
+    "project",
+    "kind"
+   ]
+  },
+  "output": "{objects: [{object, kind, name, part, size?, revision?, reference?, facts}], governed: {fresh: false, as_of?}}: by name, then id.",
+  "effect": "read",
+  "destructive": false,
+  "confirmation": "none",
+  "authority": "none",
+  "refusals": [
+   {
+    "code": "project_unknown",
+    "class": "invalid_input",
+    "when": "This device has no local project with that id.",
+    "remedy": "List the projects with project.list."
+   }
+  ],
+  "requires": []
+ },
+ {
+  "usage": "ds object read --kind tiles|documents|file|reference --project <text>",
+  "id": "object.read",
+  "summary": "Read what a governed project holds in storage of one kind, and keep it.",
+  "purpose": "Asks the backend for the project's objects of that kind and keeps them in place of those held of it; what is held of every other kind stays. It is what a person's Refresh of such a list runs: object.list then answers them, and never asks. The tiles are read by layer.read.",
+  "arguments": {
+   "type": "object",
+   "properties": {
+    "kind": {
+     "type": "string",
+     "description": "The kind of object: tiles, documents, file or reference.",
+     "enum": [
+      "tiles",
+      "documents",
+      "file",
+      "reference"
+     ]
+    },
+    "project": {
+     "type": "string",
+     "description": "The id of a governed project held for the person."
+    }
+   },
+   "required": [
+    "project",
+    "kind"
+   ]
+  },
+  "output": "{count}: how many objects of the kind the backend lists.",
+  "effect": "write_local",
+  "destructive": false,
+  "confirmation": "none",
+  "authority": "none",
+  "refusals": [
+   {
+    "code": "project_unknown",
+    "class": "invalid_input",
+    "when": "This device has no local project with that id.",
+    "remedy": "List the projects with project.list."
+   },
+   {
+    "code": "backend_unreachable",
+    "class": "unavailable",
+    "when": "The backend did not answer.",
+    "remedy": "Try again when the backend answers."
+   },
+   {
+    "code": "session_expired",
+    "class": "unauthorized",
+    "when": "The person's session has ended.",
+    "remedy": "Sign in again with account.sign_in."
+   },
+   {
+    "code": "backend_refused",
+    "class": "failed",
+    "when": "The backend refused to list the project's objects.",
+    "remedy": "Try again; if it keeps failing, report it from the menu under your name ▸ Help ▸ Report issue."
+   }
+  ],
+  "requires": []
+ }
+]

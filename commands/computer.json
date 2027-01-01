@@ -1,0 +1,741 @@
+[
+ {
+  "usage": "ds computer capacity",
+  "id": "computer.capacity",
+  "summary": "Say what this machine can carry: processors, memory, accelerators.",
+  "purpose": "What a plugin's needs are held to and what work can run here: processors, memory, graphics and neural processors with the interfaces that program them, and in a browser what it lends the page. Measured by the host, at start; names nothing that identifies the machine; asks no one. `said` is the person's view.",
+  "arguments": {
+   "type": "object",
+   "properties": {}
+  },
+  "output": "{host, os, arch, processors, memory_mib, memory_free_mib, accelerators: [{kind, vendor, name, memory_mib?, apis}] | \"unknown\", web?: {webgpu?: {adapter, max_buffer_mib?, fallback}, cross_origin_isolated, device_memory_gib?}, measured, said: {title, rows: [{label, value}]}}; a value the host cannot tell is \"unknown\"",
+  "effect": "read",
+  "destructive": false,
+  "confirmation": "none",
+  "authority": "none",
+  "refusals": [],
+  "requires": []
+ },
+ {
+  "usage": "ds computer file close --file <text>",
+  "id": "computer.file.close",
+  "summary": "Close a file opened on this computer.",
+  "purpose": "Takes a file out of Opened files, and with it a container's temporary folder. The file on the disk is not touched.",
+  "arguments": {
+   "type": "object",
+   "properties": {
+    "file": {
+     "type": "string",
+     "description": "The file or folder, its whole path on this computer."
+    }
+   },
+   "required": [
+    "file"
+   ]
+  },
+  "output": "{file, closed: true, said}",
+  "effect": "write_local",
+  "destructive": false,
+  "confirmation": "none",
+  "authority": "none",
+  "refusals": [
+   {
+    "code": "computer_not_opened",
+    "class": "invalid_input",
+    "when": "That file is not among the files opened on this device.",
+    "remedy": "Choose one of the files computer.things.opened lists."
+   }
+  ],
+  "requires": []
+ },
+ {
+  "usage": "ds computer file open --file <text>",
+  "id": "computer.file.open",
+  "summary": "Open a file of this computer.",
+  "purpose": "Puts a file of this computer at the top of Opened files, read where it is; nothing is copied or sent.",
+  "arguments": {
+   "type": "object",
+   "properties": {
+    "file": {
+     "type": "string",
+     "description": "The file to open."
+    }
+   },
+   "required": [
+    "file"
+   ]
+  },
+  "output": "{path, name, size, changed}",
+  "effect": "write_local",
+  "destructive": false,
+  "confirmation": "none",
+  "authority": "none",
+  "refusals": [
+   {
+    "code": "computer_not_read",
+    "class": "unavailable",
+    "when": "This device does not read folders of a computer.",
+    "remedy": "Do it in the Desktop application or with ds on the computer."
+   },
+   {
+    "code": "computer_unreachable",
+    "class": "unavailable",
+    "when": "That folder or file cannot be read on this computer.",
+    "remedy": "Check that it is still there and that this account may read it."
+   }
+  ],
+  "requires": []
+ },
+ {
+  "usage": "ds computer folder connect --folder <folder>",
+  "id": "computer.folder.connect",
+  "summary": "Connect a folder of this computer.",
+  "purpose": "Adds a folder of this computer to On this computer, where its folders and files are listed as they are on the disk. Nothing is copied or sent; the folder stays the person's.",
+  "arguments": {
+   "type": "object",
+   "properties": {
+    "folder": {
+     "type": "folder",
+     "description": "The folder to connect."
+    }
+   },
+   "required": [
+    "folder"
+   ]
+  },
+  "output": "{folder, name, connected}: the folder's whole path; connected is false when it was connected already.",
+  "effect": "write_local",
+  "destructive": false,
+  "confirmation": "none",
+  "authority": "none",
+  "refusals": [
+   {
+    "code": "computer_not_read",
+    "class": "unavailable",
+    "when": "This device does not read folders of a computer.",
+    "remedy": "Do it in the Desktop application or with ds on the computer."
+   },
+   {
+    "code": "computer_unreachable",
+    "class": "unavailable",
+    "when": "That folder or file cannot be read on this computer.",
+    "remedy": "Check that it is still there and that this account may read it."
+   },
+   {
+    "code": "computer_full",
+    "class": "conflict",
+    "when": "This device already has as many connected folders as it keeps.",
+    "remedy": "Disconnect a folder you no longer need, then connect this one."
+   }
+  ],
+  "requires": []
+ },
+ {
+  "usage": "ds computer folder disconnect --folder <text>",
+  "id": "computer.folder.disconnect",
+  "summary": "Disconnect a folder from this device.",
+  "purpose": "Takes a connected folder out of On this computer. Nothing on the disk is touched, moved or deleted.",
+  "arguments": {
+   "type": "object",
+   "properties": {
+    "folder": {
+     "type": "string",
+     "description": "The folder, its whole path on this computer, as a row's id gives it."
+    }
+   },
+   "required": [
+    "folder"
+   ]
+  },
+  "output": "{folder, disconnected: true}",
+  "effect": "write_local",
+  "destructive": false,
+  "confirmation": "none",
+  "authority": "none",
+  "refusals": [
+   {
+    "code": "computer_not_connected",
+    "class": "invalid_input",
+    "when": "That folder is not connected on this device.",
+    "remedy": "Choose one of the folders computer.things.connected lists."
+   }
+  ],
+  "requires": []
+ },
+ {
+  "usage": "ds computer inside read --container <text> --member <text> [--page]",
+  "id": "computer.inside.read",
+  "summary": "Read a file inside a container on the canvas.",
+  "purpose": "Answers where the screen reads one file inside a container opened on this computer, as the plugin that opens it reads it: held in memory for the screen, never written to the store.",
+  "arguments": {
+   "type": "object",
+   "properties": {
+    "container": {
+     "type": "string",
+     "description": "The file or folder, its whole path on this computer."
+    },
+    "member": {
+     "type": "string",
+     "description": "The file's path inside the container."
+    },
+    "page": {
+     "type": "boolean",
+     "description": "For a web page: shown in a box of its own, as file.page answers it."
+    }
+   },
+   "required": [
+    "container",
+    "member"
+   ]
+  },
+  "output": "{file: {name, size, media_type}, address?}; with page, a web page's box as file.page answers it beside file.",
+  "effect": "read",
+  "destructive": false,
+  "confirmation": "none",
+  "authority": "none",
+  "refusals": [
+   {
+    "code": "computer_unreachable",
+    "class": "unavailable",
+    "when": "That folder or file cannot be read on this computer.",
+    "remedy": "Check that it is still there and that this account may read it."
+   },
+   {
+    "code": "computer_not_container",
+    "class": "invalid_input",
+    "when": "No plugin on this device opens that file or folder as a container.",
+    "remedy": "Install the plugin that opens this kind of file."
+   },
+   {
+    "code": "computer_inside_refused",
+    "class": "failed",
+    "when": "The plugin that opens this container could not read it.",
+    "remedy": "Read its answer in the detail."
+   },
+   {
+    "code": "computer_inside_too_large",
+    "class": "invalid_input",
+    "when": "That file is larger than a screen reads at once (16 MB).",
+    "remedy": "Open it with the program that made it."
+   }
+  ],
+  "requires": []
+ },
+ {
+  "usage": "ds computer items [--selection <json>…]",
+  "id": "computer.items",
+  "summary": "Say which acts fit the selected folder of this computer.",
+  "purpose": "Greys Disconnect, with why, for a folder that is inside a connected folder rather than connected itself.",
+  "arguments": {
+   "type": "object",
+   "properties": {
+    "selection": {
+     "type": "array",
+     "description": "The selected things, as view.selection answers them.",
+     "items": {
+      "type": "object"
+     }
+    }
+   }
+  },
+  "output": "{items: {computer.disconnect?: {greyed}}}",
+  "effect": "read",
+  "destructive": false,
+  "confirmation": "none",
+  "authority": "none",
+  "refusals": [],
+  "requires": []
+ },
+ {
+  "usage": "ds computer open --path <text>",
+  "id": "computer.open",
+  "summary": "Open a file of this computer with the computer's program.",
+  "purpose": "Opens the file where it lies with the program this computer opens such a file with, only when the person asks.",
+  "arguments": {
+   "type": "object",
+   "properties": {
+    "path": {
+     "type": "string",
+     "description": "The file or folder, its whole path on this computer."
+    }
+   },
+   "required": [
+    "path"
+   ]
+  },
+  "output": "{opened: true} or {path}: where it is, where the host opens nothing.",
+  "effect": "read",
+  "destructive": false,
+  "confirmation": "none",
+  "authority": "none",
+  "refusals": [
+   {
+    "code": "computer_unreachable",
+    "class": "unavailable",
+    "when": "That folder or file cannot be read on this computer.",
+    "remedy": "Check that it is still there and that this account may read it."
+   }
+  ],
+  "requires": []
+ },
+ {
+  "usage": "ds computer read --path <text> [--page]",
+  "id": "computer.read",
+  "summary": "Read a file of this computer on the canvas.",
+  "purpose": "Answers where the screen reads a file of this computer, read where it lies on the disk: nothing is copied, kept or sent. What a file row's reader invokes.",
+  "arguments": {
+   "type": "object",
+   "properties": {
+    "page": {
+     "type": "boolean",
+     "description": "For a web page: shown in a box of its own, as file.page answers it."
+    },
+    "path": {
+     "type": "string",
+     "description": "The file or folder, its whole path on this computer."
+    }
+   },
+   "required": [
+    "path"
+   ]
+  },
+  "output": "{file: {path, name, size, media_type}, address?}: address where the screen reads it; none on a host whose screen reads no file of the computer. With page, a web page's box as file.page answers it beside file.",
+  "effect": "read",
+  "destructive": false,
+  "confirmation": "none",
+  "authority": "none",
+  "refusals": [
+   {
+    "code": "computer_not_read",
+    "class": "unavailable",
+    "when": "This device does not read folders of a computer.",
+    "remedy": "Do it in the Desktop application or with ds on the computer."
+   },
+   {
+    "code": "computer_unreachable",
+    "class": "unavailable",
+    "when": "That folder or file cannot be read on this computer.",
+    "remedy": "Check that it is still there and that this account may read it."
+   },
+   {
+    "code": "computer_page_too_large",
+    "class": "invalid_input",
+    "when": "That web page is larger than a screen shows (64 MB).",
+    "remedy": "Open it with the computer's program."
+   }
+  ],
+  "requires": []
+ },
+ {
+  "usage": "ds computer reveal --path <text>",
+  "id": "computer.reveal",
+  "summary": "Show a file or folder in the computer's folder.",
+  "purpose": "Opens the computer's own file manager on the folder, or on the folder of the file with the file picked. A terminal answers where it is.",
+  "arguments": {
+   "type": "object",
+   "properties": {
+    "path": {
+     "type": "string",
+     "description": "The file or folder, its whole path on this computer."
+    }
+   },
+   "required": [
+    "path"
+   ]
+  },
+  "output": "{shown: true} or {path}: where it is, where the host has no file manager.",
+  "effect": "read",
+  "destructive": false,
+  "confirmation": "none",
+  "authority": "none",
+  "refusals": [
+   {
+    "code": "computer_unreachable",
+    "class": "unavailable",
+    "when": "That folder or file cannot be read on this computer.",
+    "remedy": "Check that it is still there and that this account may read it."
+   }
+  ],
+  "requires": []
+ },
+ {
+  "usage": "ds computer send --path <text> [--project <text>] [--to <text>]",
+  "id": "computer.send",
+  "summary": "Send a file of this computer to a project.",
+  "purpose": "Hands a file of this computer to a place of the project that takes files, as dropping it there does; the place's own command keeps it and shares it with the project. With several such places and none named, answers them to choose from.",
+  "arguments": {
+   "type": "object",
+   "properties": {
+    "path": {
+     "type": "string",
+     "description": "The file or folder, its whole path on this computer."
+    },
+    "project": {
+     "type": "string",
+     "description": "The project; the one open on the screen when left out."
+    },
+    "to": {
+     "type": "string",
+     "description": "The kind of the place to send it to, one of the choices answered."
+    }
+   },
+   "required": [
+    "path"
+   ]
+  },
+  "output": "{sent: true, to, answer} once taken (answer is the place's own), or {choices: [{to, label, invocation}]} to pick from.",
+  "effect": "write_local",
+  "destructive": false,
+  "confirmation": "none",
+  "authority": "none",
+  "refusals": [
+   {
+    "code": "computer_unreachable",
+    "class": "unavailable",
+    "when": "That folder or file cannot be read on this computer.",
+    "remedy": "Check that it is still there and that this account may read it."
+   },
+   {
+    "code": "computer_no_place",
+    "class": "unavailable",
+    "when": "No place of that project takes files sent from this computer.",
+    "remedy": "Install the plugin the project keeps its files with, or open another project."
+   },
+   {
+    "code": "computer_place_unknown",
+    "class": "invalid_input",
+    "when": "That is not a place of the project that takes files.",
+    "remedy": "Give one of the places computer.send answers as choices."
+   },
+   {
+    "code": "computer_folder_not_taken",
+    "class": "invalid_input",
+    "when": "A place of a project takes files one at a time, not a whole folder.",
+    "remedy": "Send the files in it one at a time."
+   },
+   {
+    "code": "computer_send_refused",
+    "class": "conflict",
+    "when": "The place the file was sent to did not take it.",
+    "remedy": "Read its answer, then send it again."
+   }
+  ],
+  "requires": []
+ },
+ {
+  "usage": "ds computer status",
+  "id": "computer.status",
+  "summary": "Live status snapshot of this machine (CPU, memory, disk, network, processes, agents).",
+  "purpose": "Reads this machine's live health, hardware, network, Tailscale, processes and coding agents in the server status schema. Only available on native hosts (Linux and Windows) and gated to developers; figures the operating system does not expose are omitted, never guessed.",
+  "arguments": {
+   "type": "object",
+   "properties": {}
+  },
+  "output": "{schema: 1, published_unix, machine, installation?, health: {status, hostname, uptime_seconds?, system?, cpu?, load?, memory?, disk?, disks?, temperatures?, network?, processes?, history?, reasons?}, task_manager: {agents?, process_report?, internet?, wifi?, tailscale?, network?}}",
+  "effect": "read",
+  "destructive": false,
+  "confirmation": "none",
+  "authority": "software:reliability:write",
+  "refusals": [
+   {
+    "code": "host_status_not_offered",
+    "class": "unavailable",
+    "when": "This host does not measure machine status (for example Web or mobile).",
+    "remedy": "Run this on a Linux or Windows desktop or headless installation."
+   },
+   {
+    "code": "host_status_unavailable",
+    "class": "unavailable",
+    "when": "The host could not read this machine's status.",
+    "remedy": "Check detail.reason and try again."
+   }
+  ],
+  "requires": []
+ },
+ {
+  "usage": "ds computer things connected [--after <number>] [--limit <number>]",
+  "id": "computer.things.connected",
+  "summary": "List the folders connected on this computer.",
+  "purpose": "The folders the person connected on this device, by name, each a folder of this computer that opens as a file manager shows it. Kept on this device alone, never sent.",
+  "arguments": {
+   "type": "object",
+   "properties": {
+    "after": {
+     "type": "integer",
+     "description": "Where the page before ended, as its more said."
+    },
+    "limit": {
+     "type": "integer",
+     "description": "The most rows to answer."
+    }
+   }
+  },
+  "output": "{things: [{id, name, facts: {changed, size?, type}, thing?: {kind, id}, path}], more?}: id and path are the whole path on this computer.",
+  "effect": "read",
+  "destructive": false,
+  "confirmation": "none",
+  "authority": "none",
+  "refusals": [
+   {
+    "code": "computer_not_read",
+    "class": "unavailable",
+    "when": "This device does not read folders of a computer.",
+    "remedy": "Do it in the Desktop application or with ds on the computer."
+   },
+   {
+    "code": "computer_unreachable",
+    "class": "unavailable",
+    "when": "That folder or file cannot be read on this computer.",
+    "remedy": "Check that it is still there and that this account may read it."
+   }
+  ],
+  "requires": []
+ },
+ {
+  "usage": "ds computer things files --of <json> [--after <number>] [--limit <number>]",
+  "id": "computer.things.files",
+  "summary": "List the files inside a folder of this computer.",
+  "purpose": "One level of a folder of this computer: the files in it, by name, with their size and last change, none of their bytes read.",
+  "arguments": {
+   "type": "object",
+   "properties": {
+    "after": {
+     "type": "integer",
+     "description": "Where the page before ended, as its more said."
+    },
+    "limit": {
+     "type": "integer",
+     "description": "The most rows to answer."
+    },
+    "of": {
+     "type": "object",
+     "description": "The folder, {kind: computer.folder, id: its whole path on this computer}."
+    }
+   },
+   "required": [
+    "of"
+   ]
+  },
+  "output": "{things: [{id, name, facts: {changed, size?, type}, thing?: {kind, id}, path}], more?}: id and path are the whole path on this computer.",
+  "effect": "read",
+  "destructive": false,
+  "confirmation": "none",
+  "authority": "none",
+  "refusals": [
+   {
+    "code": "computer_not_read",
+    "class": "unavailable",
+    "when": "This device does not read folders of a computer.",
+    "remedy": "Do it in the Desktop application or with ds on the computer."
+   },
+   {
+    "code": "computer_unreachable",
+    "class": "unavailable",
+    "when": "That folder or file cannot be read on this computer.",
+    "remedy": "Check that it is still there and that this account may read it."
+   }
+  ],
+  "requires": []
+ },
+ {
+  "usage": "ds computer things folders --of <json> [--after <number>] [--limit <number>]",
+  "id": "computer.things.folders",
+  "summary": "List the folders inside a folder of this computer.",
+  "purpose": "One level of a folder of this computer: the folders in it, by name, read where they are and nothing deeper.",
+  "arguments": {
+   "type": "object",
+   "properties": {
+    "after": {
+     "type": "integer",
+     "description": "Where the page before ended, as its more said."
+    },
+    "limit": {
+     "type": "integer",
+     "description": "The most rows to answer."
+    },
+    "of": {
+     "type": "object",
+     "description": "The folder, {kind: computer.folder, id: its whole path on this computer}."
+    }
+   },
+   "required": [
+    "of"
+   ]
+  },
+  "output": "{things: [{id, name, facts: {changed, size?, type}, thing?: {kind, id}, path}], more?}: id and path are the whole path on this computer.",
+  "effect": "read",
+  "destructive": false,
+  "confirmation": "none",
+  "authority": "none",
+  "refusals": [
+   {
+    "code": "computer_not_read",
+    "class": "unavailable",
+    "when": "This device does not read folders of a computer.",
+    "remedy": "Do it in the Desktop application or with ds on the computer."
+   },
+   {
+    "code": "computer_unreachable",
+    "class": "unavailable",
+    "when": "That folder or file cannot be read on this computer.",
+    "remedy": "Check that it is still there and that this account may read it."
+   }
+  ],
+  "requires": []
+ },
+ {
+  "usage": "ds computer things inside_files --of <json> [--after <number>] [--limit <number>]",
+  "id": "computer.things.inside_files",
+  "summary": "List the files inside a container.",
+  "purpose": "One level of a container opened on this computer: its files, as the plugin that opens it lists them, each readable on the canvas where the plugin reads it; a member the plugin names as one of its own things brings that thing's acts.",
+  "arguments": {
+   "type": "object",
+   "properties": {
+    "after": {
+     "type": "integer",
+     "description": "Where the page before ended, as its more said."
+    },
+    "limit": {
+     "type": "integer",
+     "description": "The most rows to answer."
+    },
+    "of": {
+     "type": "object",
+     "description": "The folder, {kind: computer.folder, id: its whole path on this computer}."
+    }
+   },
+   "required": [
+    "of"
+   ]
+  },
+  "output": "{things: [{id, name, facts: {changed, size?, type}, thing?: {kind, id}, path}], more?}: id and path are the whole path on this computer.",
+  "effect": "read",
+  "destructive": false,
+  "confirmation": "none",
+  "authority": "none",
+  "refusals": [
+   {
+    "code": "computer_not_read",
+    "class": "unavailable",
+    "when": "This device does not read folders of a computer.",
+    "remedy": "Do it in the Desktop application or with ds on the computer."
+   },
+   {
+    "code": "computer_unreachable",
+    "class": "unavailable",
+    "when": "That folder or file cannot be read on this computer.",
+    "remedy": "Check that it is still there and that this account may read it."
+   },
+   {
+    "code": "computer_not_container",
+    "class": "invalid_input",
+    "when": "No plugin on this device opens that file or folder as a container.",
+    "remedy": "Install the plugin that opens this kind of file."
+   },
+   {
+    "code": "computer_inside_refused",
+    "class": "failed",
+    "when": "The plugin that opens this container could not read it.",
+    "remedy": "Read its answer in the detail."
+   }
+  ],
+  "requires": []
+ },
+ {
+  "usage": "ds computer things inside_folders --of <json> [--after <number>] [--limit <number>]",
+  "id": "computer.things.inside_folders",
+  "summary": "List the folders inside a container.",
+  "purpose": "One level of a container opened on this computer (a package, an archive, a folder of a known shape): its folders, as the plugin that opens it lists them, read where they lie and never extracted.",
+  "arguments": {
+   "type": "object",
+   "properties": {
+    "after": {
+     "type": "integer",
+     "description": "Where the page before ended, as its more said."
+    },
+    "limit": {
+     "type": "integer",
+     "description": "The most rows to answer."
+    },
+    "of": {
+     "type": "object",
+     "description": "The folder, {kind: computer.folder, id: its whole path on this computer}."
+    }
+   },
+   "required": [
+    "of"
+   ]
+  },
+  "output": "{things: [{id, name, facts: {changed, size?, type}, thing?: {kind, id}, path}], more?}: id and path are the whole path on this computer.",
+  "effect": "read",
+  "destructive": false,
+  "confirmation": "none",
+  "authority": "none",
+  "refusals": [
+   {
+    "code": "computer_not_read",
+    "class": "unavailable",
+    "when": "This device does not read folders of a computer.",
+    "remedy": "Do it in the Desktop application or with ds on the computer."
+   },
+   {
+    "code": "computer_unreachable",
+    "class": "unavailable",
+    "when": "That folder or file cannot be read on this computer.",
+    "remedy": "Check that it is still there and that this account may read it."
+   },
+   {
+    "code": "computer_not_container",
+    "class": "invalid_input",
+    "when": "No plugin on this device opens that file or folder as a container.",
+    "remedy": "Install the plugin that opens this kind of file."
+   },
+   {
+    "code": "computer_inside_refused",
+    "class": "failed",
+    "when": "The plugin that opens this container could not read it.",
+    "remedy": "Read its answer in the detail."
+   }
+  ],
+  "requires": []
+ },
+ {
+  "usage": "ds computer things opened [--after <number>] [--limit <number>]",
+  "id": "computer.things.opened",
+  "summary": "List the files opened on this computer.",
+  "purpose": "The files the person opened on this device, the newest first, at most fifty; one that is no longer there is left out.",
+  "arguments": {
+   "type": "object",
+   "properties": {
+    "after": {
+     "type": "integer",
+     "description": "Where the page before ended, as its more said."
+    },
+    "limit": {
+     "type": "integer",
+     "description": "The most rows to answer."
+    }
+   }
+  },
+  "output": "{things: [{id, name, facts: {changed, size?, type}, thing?: {kind, id}, path}], more?}: id and path are the whole path on this computer.",
+  "effect": "read",
+  "destructive": false,
+  "confirmation": "none",
+  "authority": "none",
+  "refusals": [
+   {
+    "code": "computer_not_read",
+    "class": "unavailable",
+    "when": "This device does not read folders of a computer.",
+    "remedy": "Do it in the Desktop application or with ds on the computer."
+   },
+   {
+    "code": "computer_unreachable",
+    "class": "unavailable",
+    "when": "That folder or file cannot be read on this computer.",
+    "remedy": "Check that it is still there and that this account may read it."
+   }
+  ],
+  "requires": []
+ }
+]

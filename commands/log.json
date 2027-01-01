@@ -1,0 +1,64 @@
+[
+ {
+  "usage": "ds log list [--before <number>] [--invocation <text>] [--kind command|request|effect|plugin|work|fault] [--limit <number>] [--name <text>] [--since <number>] [--until <number>] [--went-wrong] [--work <text>]",
+  "id": "log.list",
+  "summary": "Read what the core did: its commands, requests, plugin calls, work and faults.",
+  "purpose": "The core's log on this device: a line for each command, each effect asked of the host (a request with its method, host, path, status, time and sizes), each plugin call, piece of work and fault, with its invocation or work item; a session read is counted on its command's line. Never a secret, a query, a body or a record's content. Kept: the newest 20,000 lines of seven days, and besides them the newest 5,000 where something went wrong. Requests are totalled by host.",
+  "arguments": {
+   "type": "object",
+   "properties": {
+    "before": {
+     "type": "integer",
+     "description": "Only lines written before the one with this seq, for the next page."
+    },
+    "invocation": {
+     "type": "string",
+     "description": "Only the lines of this invocation and of those it made."
+    },
+    "kind": {
+     "type": "string",
+     "description": "Only lines of this kind.",
+     "enum": [
+      "command",
+      "request",
+      "effect",
+      "plugin",
+      "work",
+      "fault"
+     ]
+    },
+    "limit": {
+     "type": "integer",
+     "description": "How many lines to answer, the newest; 100 unless given, 1,000 at most."
+    },
+    "name": {
+     "type": "string",
+     "description": "Only the lines about this: a command, a host, an effect or a plugin."
+    },
+    "since": {
+     "type": "integer",
+     "description": "Only lines that began at or after this time, in milliseconds since 1970."
+    },
+    "until": {
+     "type": "integer",
+     "description": "Only lines that began before this time, in milliseconds since 1970."
+    },
+    "went_wrong": {
+     "type": "boolean",
+     "description": "Only the lines where something went wrong: a fault, a refusal, a failed request, effect or work."
+    },
+    "work": {
+     "type": "string",
+     "description": "Only the lines of this work item, as work.running lists it."
+    }
+   }
+  },
+  "output": "{title, columns: [{key, label}], kinds: {<kind>: label}, lines: [{seq, at, kind, name, invocation?, work?, ms?, outcome?, out_bytes?, in_bytes?, surface?, method?, path?, status?, fault?, command?, said?, remedy?, reason?, plugin?, effects?: {<effect>: {count, ms}}}], requests: {count, ms, out_bytes, in_bytes, hosts: [{host, count, ms, out_bytes, in_bytes}]}, kept: {lines, oldest?, bound: {lines, went_wrong, days}, dropped}}: the newest lines taken, in the order they were written; more reads the older ones. A refused command's line says, in the language in force, what was not done and why (said) and what to do (remedy), as its command declares that refusal or the core says its own.",
+  "effect": "read",
+  "destructive": false,
+  "confirmation": "none",
+  "authority": "none",
+  "refusals": [],
+  "requires": []
+ }
+]

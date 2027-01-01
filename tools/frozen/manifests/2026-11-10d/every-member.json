@@ -1,0 +1,866 @@
+{
+  "plugin": "example",
+  "namespaces": [
+    "example",
+    "sample"
+  ],
+  "commands": [
+    {
+      "id": "example.every_argument",
+      "summary": {
+        "en": "Do one thing.",
+        "fr": "Faire une chose."
+      },
+      "purpose": {
+        "en": "Shows a member of the door.",
+        "fr": "Montre un élément de la porte."
+      },
+      "arguments": {
+        "type": "object",
+        "properties": {
+          "project": {
+            "type": "string",
+            "description": {
+              "en": "The project.",
+              "fr": "Le projet."
+            }
+          },
+          "name": {
+            "type": "string",
+            "description": "A name, as a bare string: English alone.",
+            "default": "x"
+          },
+          "mode": {
+            "type": "string",
+            "description": {
+              "en": "One of a few.",
+              "fr": "L’un de quelques-uns."
+            },
+            "enum": [
+              "fast",
+              "slow"
+            ],
+            "default": "fast"
+          },
+          "count": {
+            "type": "integer",
+            "description": {
+              "en": "How many.",
+              "fr": "Combien."
+            },
+            "default": 3
+          },
+          "ratio": {
+            "type": "number",
+            "description": {
+              "en": "A ratio.",
+              "fr": "Un rapport."
+            },
+            "default": 0.5
+          },
+          "loud": {
+            "type": "boolean",
+            "description": {
+              "en": "Whether to be loud.",
+              "fr": "Parler fort ou non."
+            },
+            "default": false
+          },
+          "password": {
+            "type": "string",
+            "description": {
+              "en": "A secret.",
+              "fr": "Un secret."
+            },
+            "secret": true
+          },
+          "tags": {
+            "type": "array",
+            "description": {
+              "en": "Words.",
+              "fr": "Des mots."
+            },
+            "items": {
+              "type": "string"
+            }
+          },
+          "kinds": {
+            "type": "array",
+            "description": {
+              "en": "Some of a few.",
+              "fr": "Quelques-uns parmi quelques-uns."
+            },
+            "items": {
+              "type": "string",
+              "enum": [
+                "a",
+                "b"
+              ]
+            }
+          },
+          "numbers": {
+            "type": "array",
+            "description": {
+              "en": "Whole numbers.",
+              "fr": "Des entiers."
+            },
+            "items": {
+              "type": "integer"
+            }
+          },
+          "ratios": {
+            "type": "array",
+            "description": {
+              "en": "Numbers.",
+              "fr": "Des nombres."
+            },
+            "items": {
+              "type": "number"
+            }
+          },
+          "flags": {
+            "type": "array",
+            "description": {
+              "en": "Flags.",
+              "fr": "Des indicateurs."
+            },
+            "items": {
+              "type": "boolean"
+            }
+          },
+          "rows": {
+            "type": "array",
+            "description": {
+              "en": "Objects the command checks.",
+              "fr": "Des objets que la commande vérifie."
+            },
+            "items": {
+              "type": "object"
+            }
+          },
+          "answers": {
+            "type": "object",
+            "description": {
+              "en": "Any object.",
+              "fr": "Un objet quelconque."
+            }
+          },
+          "from": {
+            "type": "file",
+            "description": {
+              "en": "A file.",
+              "fr": "Un fichier."
+            }
+          },
+          "over": {
+            "type": "layer",
+            "description": {
+              "en": "A layer.",
+              "fr": "Une couche."
+            }
+          },
+          "note": {
+            "type": "document",
+            "description": {
+              "en": "One note.",
+              "fr": "Une note."
+            },
+            "stream": "example.notes"
+          }
+        },
+        "required": [
+          "project",
+          "mode"
+        ],
+        "order": [
+          "project",
+          "mode",
+          "name",
+          "count",
+          "ratio",
+          "loud",
+          "password",
+          "tags",
+          "kinds",
+          "numbers",
+          "ratios",
+          "flags",
+          "rows",
+          "answers",
+          "from",
+          "over",
+          "note"
+        ]
+      },
+      "output": "{layers, documents}: what was kept.",
+      "effect": "write_local",
+      "confirmation": "none",
+      "authority": "none",
+      "gives_layers": true,
+      "reads": [
+        "example.notes"
+      ],
+      "writes": [
+        "example.notes"
+      ],
+      "refusals": [
+        {
+          "code": "too_late",
+          "class": "conflict",
+          "when": {
+            "en": "It is too late.",
+            "fr": "Il est trop tard."
+          },
+          "remedy": {
+            "en": "Read again.",
+            "fr": "Relisez."
+          }
+        },
+        {
+          "code": "not_there",
+          "class": "invalid_input",
+          "when": "Bare.",
+          "remedy": "Bare."
+        },
+        {
+          "code": "away",
+          "class": "unavailable",
+          "when": {
+            "en": "Away.",
+            "fr": "Absent."
+          },
+          "remedy": {
+            "en": "Try later.",
+            "fr": "Réessayez plus tard."
+          }
+        },
+        {
+          "code": "not_yours",
+          "class": "unauthorized",
+          "when": {
+            "en": "Not yours.",
+            "fr": "Pas à vous."
+          },
+          "remedy": {
+            "en": "Ask.",
+            "fr": "Demandez."
+          }
+        },
+        {
+          "code": "broke",
+          "class": "failed",
+          "when": {
+            "en": "It broke.",
+            "fr": "Cela a échoué."
+          },
+          "remedy": {
+            "en": "Report it.",
+            "fr": "Signalez-le."
+          }
+        },
+        {
+          "code": "defect",
+          "class": "internal",
+          "when": {
+            "en": "A defect.",
+            "fr": "Un défaut."
+          },
+          "remedy": {
+            "en": "Report it.",
+            "fr": "Signalez-le."
+          }
+        }
+      ]
+    },
+    {
+      "id": "example.remove",
+      "summary": {
+        "en": "Do one thing.",
+        "fr": "Faire une chose."
+      },
+      "purpose": {
+        "en": "Shows a member of the door.",
+        "fr": "Montre un élément de la porte."
+      },
+      "arguments": {
+        "type": "object",
+        "properties": {
+          "project": {
+            "type": "string",
+            "description": {
+              "en": "The project.",
+              "fr": "Le projet."
+            }
+          }
+        },
+        "required": [
+          "project"
+        ]
+      },
+      "output": "{}: nothing.",
+      "effect": "write_local",
+      "confirmation": "required",
+      "authority": "none",
+      "destructive": true
+    },
+    {
+      "id": "example.send",
+      "summary": {
+        "en": "Do one thing.",
+        "fr": "Faire une chose."
+      },
+      "purpose": {
+        "en": "Shows a member of the door.",
+        "fr": "Montre un élément de la porte."
+      },
+      "arguments": {
+        "type": "object",
+        "properties": {
+          "project": {
+            "type": "string",
+            "description": {
+              "en": "The project.",
+              "fr": "Le projet."
+            }
+          }
+        },
+        "required": [
+          "project"
+        ]
+      },
+      "output": "{}: nothing.",
+      "effect": "write_remote",
+      "confirmation": "none",
+      "authority": "project:example.notes:write"
+    },
+    {
+      "id": "example.upload",
+      "summary": {
+        "en": "Do one thing.",
+        "fr": "Faire une chose."
+      },
+      "purpose": {
+        "en": "Shows a member of the door.",
+        "fr": "Montre un élément de la porte."
+      },
+      "arguments": {
+        "type": "object",
+        "properties": {
+          "project": {
+            "type": "string",
+            "description": {
+              "en": "The project.",
+              "fr": "Le projet."
+            }
+          }
+        },
+        "required": [
+          "project"
+        ]
+      },
+      "output": "{}: nothing.",
+      "effect": "write_remote",
+      "confirmation": "none",
+      "authority": "project:example:upload"
+    },
+    {
+      "id": "example.compute",
+      "summary": {
+        "en": "Do one thing.",
+        "fr": "Faire une chose."
+      },
+      "purpose": {
+        "en": "Shows a member of the door.",
+        "fr": "Montre un élément de la porte."
+      },
+      "arguments": {
+        "type": "object",
+        "properties": {}
+      },
+      "output": "{}: nothing.",
+      "effect": "read",
+      "confirmation": "none",
+      "authority": "software:example:compute",
+      "requires": [
+        "command:sample.pull",
+        "namespace:sample"
+      ]
+    },
+    {
+      "id": "example.read",
+      "summary": {
+        "en": "Do one thing.",
+        "fr": "Faire une chose."
+      },
+      "purpose": {
+        "en": "Shows a member of the door.",
+        "fr": "Montre un élément de la porte."
+      },
+      "arguments": {
+        "type": "object",
+        "properties": {}
+      },
+      "output": "{}: nothing.",
+      "effect": "read",
+      "confirmation": "none",
+      "authority": "software:example:read"
+    },
+    {
+      "id": "example.signed",
+      "summary": {
+        "en": "Do one thing.",
+        "fr": "Faire une chose."
+      },
+      "purpose": {
+        "en": "Shows a member of the door.",
+        "fr": "Montre un élément de la porte."
+      },
+      "arguments": {
+        "type": "object",
+        "properties": {}
+      },
+      "output": "{}: nothing.",
+      "effect": "read",
+      "confirmation": "none",
+      "authority": "signed_in"
+    },
+    {
+      "id": "sample.pull",
+      "summary": {
+        "en": "Do one thing.",
+        "fr": "Faire une chose."
+      },
+      "purpose": {
+        "en": "Shows a member of the door.",
+        "fr": "Montre un élément de la porte."
+      },
+      "arguments": {
+        "type": "object",
+        "properties": {
+          "project": {
+            "type": "string",
+            "description": {
+              "en": "The project.",
+              "fr": "Le projet."
+            }
+          }
+        },
+        "required": [
+          "project"
+        ]
+      },
+      "output": "{}: nothing.",
+      "effect": "read",
+      "confirmation": "none",
+      "authority": "none"
+    },
+    {
+      "id": "sample.publish",
+      "summary": {
+        "en": "Do one thing.",
+        "fr": "Faire une chose."
+      },
+      "purpose": {
+        "en": "Shows a member of the door.",
+        "fr": "Montre un élément de la porte."
+      },
+      "arguments": {
+        "type": "object",
+        "properties": {
+          "project": {
+            "type": "string",
+            "description": {
+              "en": "The project.",
+              "fr": "Le projet."
+            }
+          }
+        },
+        "required": [
+          "project"
+        ]
+      },
+      "output": "{}: nothing.",
+      "effect": "write_remote",
+      "confirmation": "none",
+      "authority": "none"
+    },
+    {
+      "id": "sample.settle",
+      "summary": {
+        "en": "Settle what was published.",
+        "fr": "Conclure ce qui a été publié."
+      },
+      "purpose": {
+        "en": "Shows a member of the door.",
+        "fr": "Montre un élément de la porte."
+      },
+      "arguments": {
+        "type": "object",
+        "properties": {
+          "project": {
+            "type": "string",
+            "description": {
+              "en": "The project.",
+              "fr": "Le projet."
+            }
+          }
+        },
+        "required": [
+          "project"
+        ]
+      },
+      "output": "{}: nothing.",
+      "effect": "read",
+      "confirmation": "none",
+      "authority": "none"
+    }
+  ],
+  "ribbon": {
+    "tabs": [
+      {
+        "id": "example.tab",
+        "label": {
+          "en": "Example",
+          "fr": "Exemple"
+        },
+        "order": 30
+      },
+      {
+        "id": "example.open",
+        "label": "Open only",
+        "order": 31,
+        "when": "project_open"
+      },
+      {
+        "id": "example.mine",
+        "label": {
+          "en": "Mine",
+          "fr": "À moi"
+        },
+        "order": 32,
+        "when": "signed_in"
+      },
+      {
+        "id": "example.place",
+        "label": {
+          "en": "Place",
+          "fr": "Lieu"
+        },
+        "order": 33,
+        "context": {
+          "view": "example.cover",
+          "hue": "blue",
+          "on": "opened"
+        }
+      }
+    ],
+    "groups": [
+      {
+        "id": "example.tools",
+        "tab": "example.tab",
+        "label": {
+          "en": "Tools",
+          "fr": "Outils"
+        },
+        "order": 1
+      },
+      {
+        "id": "example.elsewhere",
+        "tab": "project.tab",
+        "label": "Elsewhere",
+        "order": 90
+      },
+      {
+        "id": "example.in_place",
+        "tab": "example.place",
+        "label": {
+          "en": "In place",
+          "fr": "Sur place"
+        },
+        "order": 1
+      }
+    ],
+    "items": [
+      {
+        "id": "example.run",
+        "group": "example.tools",
+        "label": {
+          "en": "Run",
+          "fr": "Lancer"
+        },
+        "icon": "play",
+        "order": 1,
+        "invocation": {
+          "command": "example.signed",
+          "args": {}
+        },
+        "hue": "green",
+        "size": "small"
+      },
+      {
+        "id": "example.ask",
+        "group": "example.tools",
+        "label": {
+          "en": "Ask",
+          "fr": "Demander"
+        },
+        "icon": "add",
+        "order": 2,
+        "invocation": {
+          "command": "example.every_argument",
+          "args": {
+            "mode": "slow"
+          }
+        },
+        "ask": true,
+        "dock": {
+          "order": 20,
+          "primary": true
+        }
+      },
+      {
+        "id": "example.confirmed",
+        "group": "example.elsewhere",
+        "label": "Remove",
+        "icon": "remove",
+        "order": 3,
+        "invocation": {
+          "command": "example.remove",
+          "args": {}
+        },
+        "when": "signed_out"
+      },
+      {
+        "id": "example.expired",
+        "group": "example.tools",
+        "label": "Again",
+        "icon": "sign-in",
+        "order": 4,
+        "invocation": {
+          "command": "example.signed",
+          "args": {}
+        },
+        "when": "session_expired"
+      },
+      {
+        "id": "example.arm",
+        "group": "example.tools",
+        "label": {
+          "en": "Measure",
+          "fr": "Mesurer"
+        },
+        "icon": "ruler",
+        "order": 5,
+        "invocation": {
+          "command": "view.tool",
+          "args": {
+            "tool": "example.measure"
+          }
+        },
+        "dock": {
+          "order": 30
+        }
+      },
+      {
+        "id": "example.opener",
+        "group": "example.tools",
+        "label": {
+          "en": "Open",
+          "fr": "Ouvrir"
+        },
+        "icon": "open",
+        "order": 6,
+        "opens": "example.dialog",
+        "with": {
+          "show": "all"
+        },
+        "dock": {
+          "order": 40
+        },
+        "hue": "indigo",
+        "size": "large"
+      },
+      {
+        "id": "example.opener_plain",
+        "group": "example.tools",
+        "label": "Plain",
+        "icon": "open",
+        "order": 7,
+        "opens": "example.half"
+      },
+      {
+        "id": "example.in_place_run",
+        "group": "example.in_place",
+        "label": "Run here",
+        "icon": "play",
+        "order": 1,
+        "invocation": {
+          "command": "example.signed",
+          "args": {}
+        }
+      }
+    ]
+  },
+  "streams": [
+    {
+      "id": "example.notes",
+      "part": "example.notes",
+      "label": {
+        "en": "Notes",
+        "fr": "Notes"
+      }
+    },
+    {
+      "id": "sample.rows",
+      "part": "sample",
+      "label": "Rows"
+    }
+  ],
+  "views": [
+    {
+      "id": "example.map",
+      "region": "main",
+      "label": {
+        "en": "Map",
+        "fr": "Carte"
+      },
+      "order": 1
+    },
+    {
+      "id": "example.panel",
+      "region": "side",
+      "label": "Panel",
+      "order": 2,
+      "requires": [
+        "command:example.read",
+        "view:example.map"
+      ]
+    },
+    {
+      "id": "example.sheet",
+      "region": "sheet",
+      "label": {
+        "en": "Sheet",
+        "fr": "Feuille"
+      },
+      "order": 3,
+      "glyph": "layers",
+      "hue": "teal",
+      "docked": {
+        "order": 10
+      },
+      "dock": [
+        {
+          "id": "go",
+          "label": {
+            "en": "Go",
+            "fr": "Aller"
+          },
+          "glyph": "play",
+          "invocation": {
+            "command": "example.signed",
+            "args": {}
+          },
+          "primary": true
+        },
+        {
+          "id": "open",
+          "label": "Open",
+          "glyph": "folder",
+          "opens": "example.cover"
+        },
+        {
+          "id": "one",
+          "label": {
+            "en": "One",
+            "fr": "Un"
+          },
+          "glyph": "open",
+          "opens": "example.cover",
+          "with": {
+            "record": "r1"
+          }
+        }
+      ],
+      "size": "tall",
+      "modal": false
+    },
+    {
+      "id": "example.cover",
+      "region": "cover",
+      "label": "Cover",
+      "order": 4,
+      "glyph": "user",
+      "hue": "blue",
+      "docked": {
+        "order": 40,
+        "primary": true
+      }
+    },
+    {
+      "id": "example.half",
+      "region": "sheet",
+      "label": {
+        "en": "Half",
+        "fr": "Moitié"
+      },
+      "order": 5,
+      "size": "half",
+      "modal": true
+    },
+    {
+      "id": "example.dialog",
+      "region": "dialog",
+      "label": {
+        "en": "Dialog",
+        "fr": "Dialogue"
+      },
+      "order": 6
+    },
+    {
+      "id": "example.bare",
+      "region": "sheet",
+      "label": {
+        "en": "Where",
+        "fr": "Où"
+      },
+      "order": 7,
+      "size": "bare",
+      "dock": [
+        {
+          "id": "save",
+          "label": {
+            "en": "Save",
+            "fr": "Enregistrer"
+          },
+          "glyph": "check",
+          "part": true,
+          "primary": true
+        }
+      ]
+    }
+  ],
+  "shares": [
+    {
+      "stream": "example.notes",
+      "pull": "sample.pull",
+      "publish": "sample.publish",
+      "settle": "sample.settle"
+    },
+    {
+      "stream": "other.rows",
+      "pull": "sample.pull"
+    }
+  ],
+  "texts": {
+    "empty.heading": {
+      "en": "Nothing here yet",
+      "fr": "Rien pour l’instant"
+    },
+    "row.open": "Open",
+    "a_b.c9": {
+      "en": "Words",
+      "fr": "Mots"
+    }
+  }
+}

@@ -1,0 +1,177 @@
+[
+ {
+  "usage": "ds application doctor [--project <text>]",
+  "id": "application.doctor",
+  "summary": "Say in one answer whether the product is well on this device, and what to do where it is not.",
+  "purpose": "Runs the status commands as a person would (the sign-in, the work allowed on governed projects, what this device keeps, the plugins, and for the project named or open its sync, its state with no connection and its Explorer) and says each one's answer, words and remedy together, with the time each took. A part that is refused is said in its place; the others still answer. `ds doctor` runs it.",
+  "arguments": {
+   "type": "object",
+   "properties": {
+    "project": {
+     "type": "string",
+     "description": "The project whose sync, offline state and Explorer are looked at; the open one when left out."
+    }
+   }
+  },
+  "output": "{well, said, parts: [{part, label, command, well, said?, remedy?, skipped?, ms, answer?}], ms}",
+  "effect": "read",
+  "destructive": false,
+  "confirmation": "none",
+  "authority": "none",
+  "refusals": [],
+  "requires": []
+ },
+ {
+  "usage": "ds application repair",
+  "id": "application.repair",
+  "summary": "Write again the entries that start this application, where one is missing or starts an earlier release.",
+  "purpose": "An installed application is started from outside its folder: its command, its entry in the system's menu and its window's command. The installer writes them; one can be deleted, or still start the release used before an update. settings.parts says which; this writes them again for the release in use, as the installer does, and touches nothing else: not the releases kept, not another lane, not the person's data.",
+  "arguments": {
+   "type": "object",
+   "properties": {}
+  },
+  "output": "{repaired: [{entry, fault}], said}: each entry written again (`command`, `window`, `menu` or `current`) and what was wrong with it (`missing` or `stale`); empty where nothing was.",
+  "effect": "write_local",
+  "destructive": false,
+  "confirmation": "none",
+  "authority": "none",
+  "refusals": [
+   {
+    "code": "application_not_installed",
+    "class": "unavailable",
+    "when": "This copy of the application is not an installed release, so no entry starts it from outside its folder.",
+    "remedy": "Install it with the deployment's installer; a copy run from elsewhere has no entries."
+   },
+   {
+    "code": "application_not_repaired",
+    "class": "failed",
+    "when": "The entries that start the application could not be written again.",
+    "remedy": "Run the deployment's installer again; the person's data stays as it is."
+   }
+  ],
+  "requires": []
+ },
+ {
+  "usage": "ds application restart [--unsaved save|keep]",
+  "id": "application.restart",
+  "summary": "Start the application again now, on the newer release that is ready here.",
+  "purpose": "A release kept here is used at the next start of the application. This starts it again now, for a person who does not want to wait: the window closes and opens again on the newer release. It is never done while work is running on this device: the work would be lost, so it is refused and the release waits for the next start. A command line has nothing to start again: each of its commands is a start, and the next one uses the release.",
+  "arguments": {
+   "type": "object",
+   "properties": {
+    "unsaved": {
+     "type": "string",
+     "description": "What becomes of work not saved in the project left: save, each is saved first and nothing is left when one is refused; keep, it stays on this device, not saved. Left out, it is asked where there is any.",
+     "enum": [
+      "save",
+      "keep"
+     ]
+    }
+   }
+  },
+  "output": "{revision, version, state: \"restarting\", said}: the release the application starts again on.",
+  "effect": "write_local",
+  "destructive": false,
+  "confirmation": "none",
+  "authority": "none",
+  "refusals": [
+   {
+    "code": "work_not_saved",
+    "class": "conflict",
+    "when": "{name} was not saved: {why}",
+    "remedy": "Your work is still here and nothing was closed: open it to settle this, or leave it without saving."
+   },
+   {
+    "code": "application_nothing_ready",
+    "class": "conflict",
+    "when": "No newer release is ready on this device.",
+    "remedy": "Nothing to do."
+   },
+   {
+    "code": "application_working",
+    "class": "conflict",
+    "when": "Work is running on this device.",
+    "remedy": "Let the work shown in Processing end, then ask again; or do nothing: the release is used at the next start."
+   },
+   {
+    "code": "application_no_restart",
+    "class": "unavailable",
+    "when": "This application does not start again by itself.",
+    "remedy": "Close it and open it again; from a command line, run any command: the release ready here is used at that start."
+   },
+   {
+    "code": "application_unfit",
+    "class": "failed",
+    "when": "The release kept here does not start on this computer.",
+    "remedy": "This application stays in use. Tell whoever runs the deployment; the next release it offers is brought and tried in its turn."
+   }
+  ],
+  "requires": []
+ },
+ {
+  "usage": "ds application update",
+  "id": "application.update",
+  "summary": "Bring the release of the application the deployment offers, for the next start.",
+  "purpose": "The package the catalogue offers for this system is fetched, checked against its digest and the deployment's certified list, and kept whole beside the release that is running. It is used at the next start of the application: nothing running is stopped or replaced. After a read of the catalogue the core leaves this as work by itself, once, so Processing shows it. Asked again for a release already kept, it answers the same; asked while it is being fetched, it fetches nothing more and says so.",
+  "arguments": {
+   "type": "object",
+   "properties": {}
+  },
+  "output": "{revision, version, state: \"ready\" | \"fetching\", said}: the release kept, and in words when it is used; `fetching` where this device is fetching it already, and nothing more is fetched.",
+  "effect": "write_local",
+  "destructive": false,
+  "confirmation": "none",
+  "authority": "none",
+  "refusals": [
+   {
+    "code": "application_current",
+    "class": "conflict",
+    "when": "This application is the release its deployment offers.",
+    "remedy": "Nothing to do."
+   },
+   {
+    "code": "application_newer",
+    "class": "conflict",
+    "when": "This device runs a newer build than its lane offers.",
+    "remedy": "Nothing to do: an older build is never taken as an update."
+   },
+   {
+    "code": "application_not_installed",
+    "class": "conflict",
+    "when": "This copy of the application is not an installed release, so no release is kept beside it.",
+    "remedy": "Install the application as its deployment publishes it; an installed one brings its next release by itself."
+   },
+   {
+    "code": "application_not_offered",
+    "class": "unavailable",
+    "when": "The deployment offers no package of its release for this system.",
+    "remedy": "Take the release where the deployment publishes it for this system."
+   },
+   {
+    "code": "application_uncertified",
+    "class": "conflict",
+    "when": "The deployment does not certify the package its catalogue offers.",
+    "remedy": "Tell whoever runs the deployment: its catalogue offers a package it does not certify."
+   },
+   {
+    "code": "application_not_fetched",
+    "class": "unavailable",
+    "when": "The package could not be fetched, or is not the one its digest names.",
+    "remedy": "Check the connection and ask again; the release running stays as it is."
+   },
+   {
+    "code": "application_unfit",
+    "class": "failed",
+    "when": "The release kept here does not start on this computer.",
+    "remedy": "This application stays in use. Tell whoever runs the deployment; the next release it offers is brought and tried in its turn."
+   },
+   {
+    "code": "application_not_kept",
+    "class": "failed",
+    "when": "The release could not be kept on this device.",
+    "remedy": "Free some room on the disk and ask again; the release running stays as it is."
+   }
+  ],
+  "requires": []
+ }
+]

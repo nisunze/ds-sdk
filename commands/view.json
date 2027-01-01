@@ -1,0 +1,1053 @@
+[
+ {
+  "usage": "ds view area --area <text>",
+  "id": "view.area",
+  "summary": "Choose the area Design shows.",
+  "purpose": "Design's Areas group holds one item for each area a plugin registers; the one chosen decides which of Design's groups are shown. The choice is this device's own and is kept.",
+  "arguments": {
+   "type": "object",
+   "properties": {
+    "area": {
+     "type": "string",
+     "description": "The area, as its item in Design's Areas group names it."
+    }
+   },
+   "required": [
+    "area"
+   ]
+  },
+  "output": "{area}: the area now chosen.",
+  "effect": "write_local",
+  "destructive": false,
+  "confirmation": "none",
+  "authority": "none",
+  "refusals": [
+   {
+    "code": "area_unknown",
+    "class": "invalid_input",
+    "when": "No installed plugin registers this area.",
+    "remedy": "Pick one of the areas the Design tab offers."
+   }
+  ],
+  "requires": []
+ },
+ {
+  "usage": "ds view ask --invocation <json>",
+  "id": "view.ask",
+  "summary": "What a form asks first for an invocation.",
+  "purpose": "The arguments the invocation's command still lacks, with the order to ask them, as an asking ribbon item is answered them: a screen draws exactly these as its form and invokes with the answers added.",
+  "arguments": {
+   "type": "object",
+   "properties": {
+    "invocation": {
+     "type": "object",
+     "description": "The invocation to ask for: {command, args}, as a menu entry or a next step names it."
+    }
+   },
+   "required": [
+    "invocation"
+   ]
+  },
+  "output": "{arguments: {properties, required, order}}",
+  "effect": "read",
+  "destructive": false,
+  "confirmation": "none",
+  "authority": "none",
+  "refusals": [
+   {
+    "code": "ask_unknown",
+    "class": "invalid_input",
+    "when": "No command of this device answers that invocation.",
+    "remedy": "Name a command catalog.list lists, with its arguments as an object."
+   }
+  ],
+  "requires": []
+ },
+ {
+  "usage": "ds view attachments_menu [--id <text>] [--kind <text>] [--name <text>] [--project <text>]",
+  "id": "view.attachments_menu",
+  "summary": "List the Attachments submenu entries for a selected thing.",
+  "purpose": "Answers the core's Attachments branch entries for the selected thing: Attach a file… followed by the files attached to it.",
+  "arguments": {
+   "type": "object",
+   "properties": {
+    "id": {
+     "type": "string",
+     "description": "The selected thing's id."
+    },
+    "kind": {
+     "type": "string",
+     "description": "The selected thing's kind."
+    },
+    "name": {
+     "type": "string",
+     "description": "The selected thing's name."
+    },
+    "project": {
+     "type": "string",
+     "description": "The open project."
+    }
+   }
+  },
+  "output": "{entries: [{id, label, icon, enabled?, reason?, file?, invocation?, arguments?, pane?}], note?}",
+  "effect": "read",
+  "destructive": false,
+  "confirmation": "none",
+  "authority": "none",
+  "refusals": [],
+  "requires": []
+ },
+ {
+  "usage": "ds view bar",
+  "id": "view.bar",
+  "summary": "The top bar: the open project and the state of sharing.",
+  "purpose": "Made from what the device holds; it never asks the backend. The state of sharing is one of local, synced, queued, sending, waiting, failed or offline, said in words with its count where there is one.",
+  "arguments": {
+   "type": "object",
+   "properties": {}
+  },
+  "output": "{project?: {project, name, line?}, scope?, line?, sharing?: {state, count?, label}, notifications: {unread, opens}}.",
+  "effect": "read",
+  "destructive": false,
+  "confirmation": "none",
+  "authority": "none",
+  "refusals": [],
+  "requires": []
+ },
+ {
+  "usage": "ds view close [--unsaved save|keep]",
+  "id": "view.close",
+  "summary": "Close the open project on this screen.",
+  "purpose": "Leaves no project open. With work not saved in it, asks first: Save, Do not save or Keep editing.",
+  "arguments": {
+   "type": "object",
+   "properties": {
+    "unsaved": {
+     "type": "string",
+     "description": "What becomes of work not saved in the project left: save, each is saved first and nothing is left when one is refused; keep, it stays on this device, not saved. Left out, it is asked where there is any.",
+     "enum": [
+      "save",
+      "keep"
+     ]
+    }
+   }
+  },
+  "output": "{}: nothing is open.",
+  "effect": "write_local",
+  "destructive": false,
+  "confirmation": "none",
+  "authority": "none",
+  "refusals": [
+   {
+    "code": "project_unknown",
+    "class": "invalid_input",
+    "when": "This device has no such project, local or held for the person.",
+    "remedy": "List the projects with project.list."
+   },
+   {
+    "code": "work_not_saved",
+    "class": "conflict",
+    "when": "{name} was not saved: {why}",
+    "remedy": "Your work is still here and nothing was closed: open it to settle this, or leave it without saving."
+   }
+  ],
+  "requires": []
+ },
+ {
+  "usage": "ds view command_window --command <text> [--args <json>] [--text <text>]",
+  "id": "view.command_window",
+  "summary": "What the command window over one command shows, and whether the typed arguments fit it.",
+  "purpose": "A window a page opens on a command and its starting arguments: the person edits the arguments as JSON and runs the command. Without `text` it answers the arguments to start with, the opener's with an empty slot for every required one missing (the open project for `project`); with `text` it answers whether that text fits the command, and why not, else the invocation to run. It runs nothing.",
+  "arguments": {
+   "type": "object",
+   "properties": {
+    "args": {
+     "type": "object",
+     "description": "The arguments the window starts with, as its opener gives them."
+    },
+    "command": {
+     "type": "string",
+     "description": "The command the window is over, by its id."
+    },
+    "text": {
+     "type": "string",
+     "description": "What the person typed as the arguments: JSON text, checked against the command."
+    }
+   },
+   "required": [
+    "command"
+   ],
+   "order": [
+    "command",
+    "args",
+    "text"
+   ]
+  },
+  "output": "{command, summary, inputs: [{name, kind, required, summary}], text, invocation?, problem?}: text the arguments to edit (the one given, else the starting ones), invocation the call Run makes while they fit, problem why they do not.",
+  "effect": "read",
+  "destructive": false,
+  "confirmation": "none",
+  "authority": "none",
+  "refusals": [
+   {
+    "code": "command_not_here",
+    "class": "unavailable",
+    "when": "No such command is installed here.",
+    "remedy": "Install the plugin that has it, or read catalog.list."
+   }
+  ],
+  "requires": []
+ },
+ {
+  "usage": "ds view context [--without <text>…]",
+  "id": "view.context",
+  "summary": "Say what is selected and the tabs it brings.",
+  "purpose": "The tools that belong to what is selected in the open project: each contextual tab a plugin keeps for selected things of its kind, with its groups and items, as view.ribbon answers them, and the grouped menu for each selected thing. Nothing selected, nothing. It asks nobody.",
+  "arguments": {
+   "type": "object",
+   "properties": {
+    "without": {
+     "type": "array",
+     "description": "Item ids already shown on a bar beside this menu, left out of the menu.",
+     "items": {
+      "type": "string"
+     }
+    }
+   }
+  },
+  "output": "{items, tabs: [{id, label, enabled, groups, context: {hue, selected: true}}], menu: [{id, title, label, context, items: [{..., group, entries?}]}], states: {<item>: {enabled, label, armed, reason?, pane?, invocation?}}}: the selection, the tabs it keeps in ribbon order, the grouped menu sections for each selected thing, and each item whose state takes the selection as that state answers now.",
+  "effect": "read",
+  "destructive": false,
+  "confirmation": "none",
+  "authority": "none",
+  "refusals": [],
+  "requires": []
+ },
+ {
+  "usage": "ds view dock [--context <text>]",
+  "id": "view.dock",
+  "summary": "The actions under the thumb: the map's, or those of the view now open.",
+  "purpose": "The dock is the ribbon at the size of a thumb, in order. An action invokes a command or opens a view; one that cannot be used now is greyed with its reason. A sheet that lists no actions of its own keeps the map's, since the map stays live under it; a cover that lists none has none.",
+  "arguments": {
+   "type": "object",
+   "properties": {
+    "context": {
+     "type": "string",
+     "description": "The view now open, by its id, as view.screen gives it. Without it, the actions of the map."
+    }
+   }
+  },
+  "output": "{actions: [{id, label, glyph, enabled, reason?, invocation?, opens?, with?, menu?, part?, primary?, arguments?}]}, in order; with is the subject a view is opened on; menu is the invocation that lists the short menu a ribbon item drops; part means the open view's part does it.",
+  "effect": "read",
+  "destructive": false,
+  "confirmation": "none",
+  "authority": "none",
+  "refusals": [
+   {
+    "code": "view_unknown",
+    "class": "invalid_input",
+    "when": "No view of that id is installed.",
+    "remedy": "Name a view that view.screen answers, or none for the map."
+   }
+  ],
+  "requires": []
+ },
+ {
+  "usage": "ds view keep --key <text> [--open] [--project <text>] [--value <json>]",
+  "id": "view.keep",
+  "summary": "Keep something a person arranged on this device, so it is there after a restart.",
+  "purpose": "A screen keeps here what a person arranged and expects to find again: which panels are open and how wide, what is pinned, a view's own choices, and for one project what they arranged in it. It is kept on this device, for whoever uses it, never shared, and survives a restart and an update. Nothing a person arranged lives only in the page.",
+  "arguments": {
+   "type": "object",
+   "properties": {
+    "key": {
+     "type": "string",
+     "description": "What is kept, named by its owner: <namespace>.<name>, lowercase letters, digits, dots, dashes and underscores, at most 120 characters."
+    },
+    "open": {
+     "type": "boolean",
+     "description": "True to keep it for the project open on this screen, whichever it is."
+    },
+    "project": {
+     "type": "string",
+     "description": "The project it is kept for. Without it, and without open, it is kept for this device."
+    },
+    "value": {
+     "type": "object",
+     "description": "What to keep, a JSON object of at most 8 KiB. Without it what was kept under the key is forgotten."
+    }
+   },
+   "required": [
+    "key"
+   ]
+  },
+  "output": "{key, kept}: kept is false when the key was forgotten.",
+  "effect": "write_local",
+  "destructive": false,
+  "confirmation": "none",
+  "authority": "none",
+  "refusals": [
+   {
+    "code": "project_unknown",
+    "class": "invalid_input",
+    "when": "This device has no such project, local or held for the person.",
+    "remedy": "List the projects with project.list."
+   },
+   {
+    "code": "no_project_open",
+    "class": "invalid_input",
+    "when": "No project is open on this screen.",
+    "remedy": "Open a project, or name one."
+   }
+  ],
+  "requires": []
+ },
+ {
+  "usage": "ds view kept [--open] [--project <text>] [--under <text>]",
+  "id": "view.kept",
+  "summary": "Read what was kept of a person's arrangement on this device.",
+  "purpose": "What view.keep kept, for this device or for one project, by key: a screen reads it once when it starts and draws itself as the person left it. Nothing is asked of anyone.",
+  "arguments": {
+   "type": "object",
+   "properties": {
+    "open": {
+     "type": "boolean",
+     "description": "True to keep it for the project open on this screen, whichever it is."
+    },
+    "project": {
+     "type": "string",
+     "description": "The project it is kept for. Without it, and without open, it is kept for this device."
+    },
+    "under": {
+     "type": "string",
+     "description": "Only the keys that start with this, such as a namespace and its dot."
+    }
+   }
+  },
+  "output": "{kept: {<key>: <value>}}.",
+  "effect": "read",
+  "destructive": false,
+  "confirmation": "none",
+  "authority": "none",
+  "refusals": [
+   {
+    "code": "project_unknown",
+    "class": "invalid_input",
+    "when": "This device has no such project, local or held for the person.",
+    "remedy": "List the projects with project.list."
+   },
+   {
+    "code": "no_project_open",
+    "class": "invalid_input",
+    "when": "No project is open on this screen.",
+    "remedy": "Open a project, or name one."
+   }
+  ],
+  "requires": []
+ },
+ {
+  "usage": "ds view layers",
+  "id": "view.layers",
+  "summary": "The layer panel of the open project, as a screen draws it.",
+  "purpose": "Groups and their layers in order, each with its style, digest, bounds and the actions a screen offers on it; the panel's bounds are those of everything shown; and what this device holds of the project's archives, by archive, as layer.list says it.",
+  "arguments": {
+   "type": "object",
+   "properties": {}
+  },
+  "output": "{project?, bounds?, held?: {<archive>: {size, at, revision?, area?, old?}}, groups: [{id, label, layers: [{layer, name, kind, shown, count, digest, bounds?, style, actions}]}]}.",
+  "effect": "read",
+  "destructive": false,
+  "confirmation": "none",
+  "authority": "none",
+  "refusals": [],
+  "requires": []
+ },
+ {
+  "usage": "ds view leave [--unsaved save|keep]",
+  "id": "view.leave",
+  "summary": "Say that this window or page is about to close.",
+  "purpose": "A window or page asks it before it closes: with work not saved in the project it has open, and no other window of this device on that project, it asks Save, Do not save or Keep editing. It closes nothing; answered, the window may close.",
+  "arguments": {
+   "type": "object",
+   "properties": {
+    "unsaved": {
+     "type": "string",
+     "description": "What becomes of work not saved in the project left: save, each is saved first and nothing is left when one is refused; keep, it stays on this device, not saved. Left out, it is asked where there is any.",
+     "enum": [
+      "save",
+      "keep"
+     ]
+    }
+   }
+  },
+  "output": "{}: the window may close.",
+  "effect": "write_local",
+  "destructive": false,
+  "confirmation": "none",
+  "authority": "none",
+  "refusals": [
+   {
+    "code": "work_not_saved",
+    "class": "conflict",
+    "when": "{name} was not saved: {why}",
+    "remedy": "Your work is still here and nothing was closed: open it to settle this, or leave it without saving."
+   }
+  ],
+  "requires": []
+ },
+ {
+  "usage": "ds view leaving [--kind <text>] [--model <text>] [--project <text>]",
+  "id": "view.leaving",
+  "summary": "What is not saved in a project or a model about to be left, and the question to ask.",
+  "purpose": "The one question asked before work not saved is left, for whoever ends an edit or closes something: each plugin that declares `leaving` says what is not saved. Answers `{}` when all is saved; else the rows of model.unsaved and the question: `yes` saves, its choice leaves the work as it is on this device, `no` stays. A command that leaves a project asks it by itself.",
+  "arguments": {
+   "type": "object",
+   "properties": {
+    "kind": {
+     "type": "string",
+     "description": "Only work of this kind."
+    },
+    "model": {
+     "type": "string",
+     "description": "Only this model: its edit is about to end."
+    },
+    "project": {
+     "type": "string",
+     "description": "The project about to be left; the open one when left out."
+    }
+   }
+  },
+  "output": "{unsaved?: [row of model.unsaved], question?: {title, detail, yes, no, choices?: [{label}]}}",
+  "effect": "read",
+  "destructive": false,
+  "confirmation": "none",
+  "authority": "none",
+  "refusals": [],
+  "requires": []
+ },
+ {
+  "usage": "ds view open --project <text> [--area <text>] [--thing <text>] [--unsaved save|keep]",
+  "id": "view.open",
+  "summary": "Open a project on this screen.",
+  "purpose": "Makes it the open project of the screen it is asked for, kept on this device under that screen's name so the screen comes back on it; ribbon items that take a project are then answered with it. A line or an assistant that names no screen opens it for none: name a screen with --screen, or the project with --project on every line; a line that names neither acts on the device's own project.",
+  "arguments": {
+   "type": "object",
+   "properties": {
+    "area": {
+     "type": "string",
+     "description": "The Design area a link opens the project for (`grid.area`): its plugin comes first of those this device still lacks."
+    },
+    "project": {
+     "type": "string",
+     "description": "The project to open, as project.list shows it."
+    },
+    "thing": {
+     "type": "string",
+     "description": "The name of what a link opens in the project, for its words only."
+    },
+    "unsaved": {
+     "type": "string",
+     "description": "What becomes of work not saved in the project left: save, each is saved first and nothing is left when one is refused; keep, it stays on this device, not saved. Left out, it is asked where there is any.",
+     "enum": [
+      "save",
+      "keep"
+     ]
+    }
+   },
+   "required": [
+    "project"
+   ]
+  },
+  "output": "{project: {project, name, origin}, actions, opens}: actions are its row's, as project.list answers them now that it is open; opens is the place it opens in, the Explorer.",
+  "effect": "write_local",
+  "destructive": false,
+  "confirmation": "none",
+  "authority": "none",
+  "refusals": [
+   {
+    "code": "project_unknown",
+    "class": "invalid_input",
+    "when": "This device has no such project, local or held for the person.",
+    "remedy": "List the projects with project.list."
+   },
+   {
+    "code": "work_not_saved",
+    "class": "conflict",
+    "when": "{name} was not saved: {why}",
+    "remedy": "Your work is still here and nothing was closed: open it to settle this, or leave it without saving."
+   },
+   {
+    "code": "sign_in_first",
+    "class": "unauthorized",
+    "when": "Sign in to open {thing}: this project is known once you are signed in.",
+    "remedy": "Sign in: the project then opens."
+   }
+  ],
+  "requires": []
+ },
+ {
+  "usage": "ds view panel --panel layers|properties|command_line [--open] [--pinned] [--side left|right] [--popped]",
+  "id": "view.panel",
+  "summary": "Open or close one of the screen's panels, or pop the layers out into a window of their own.",
+  "purpose": "The screen's own panels are the layers, the properties dock and the command line. View ▸ Panels and View ▸ Window press this; the entry of an open panel stays lit. The layers live in the drawer: they open, close and pop out into a window of their own, never float or move to the right. How the panels stand is kept on this device and is there again after a restart.",
+  "arguments": {
+   "type": "object",
+   "properties": {
+    "open": {
+     "type": "boolean",
+     "description": "True to open it, false to close it. With nothing else said, it is opened if closed and closed if open."
+    },
+    "panel": {
+     "type": "string",
+     "description": "The panel: layers (the column beside the map), properties (the dock at the other edge) or command_line (the page's command line).",
+     "enum": [
+      "layers",
+      "properties",
+      "command_line"
+     ]
+    },
+    "pinned": {
+     "type": "boolean",
+     "description": "For layers: true only. The layers live in the drawer; false is refused."
+    },
+    "popped": {
+     "type": "boolean",
+     "description": "For layers: true to move it to a window of its own, false to bring it back beside the map."
+    },
+    "side": {
+     "type": "string",
+     "description": "For layers: left only. The layers live in the drawer, at the left; right is refused.",
+     "enum": [
+      "left",
+      "right"
+     ]
+    }
+   },
+   "required": [
+    "panel"
+   ],
+   "order": [
+    "panel",
+    "open",
+    "pinned",
+    "side",
+    "popped"
+   ]
+  },
+  "output": "{panel, open, pinned?, side?, popped?}: the panel as it now stands; pinned, side and popped for layers.",
+  "effect": "write_local",
+  "destructive": false,
+  "confirmation": "none",
+  "authority": "none",
+  "refusals": [
+   {
+    "code": "panel_in_rail",
+    "class": "conflict",
+    "when": "The layers live in the drawer.",
+    "remedy": "Open or close them, or pop them out into a window of their own."
+   },
+   {
+    "code": "panel_no_window",
+    "class": "unavailable",
+    "when": "Here a panel cannot be moved to a window of its own.",
+    "remedy": "Use the Desktop application, which opens windows of its own."
+   },
+   {
+    "code": "window_failed",
+    "class": "failed",
+    "when": "The panel window did not start.",
+    "remedy": "Try again; if it still does not start, keep the panel docked in this window."
+   }
+  ],
+  "requires": []
+ },
+ {
+  "usage": "ds view panels",
+  "id": "view.panels",
+  "summary": "How the screen's own panels stand: open or closed, pinned, on which side.",
+  "purpose": "A screen draws its layers column, its properties dock and its command line as this says, when it starts and whenever the core says it changed. Kept on this device; it asks nobody.",
+  "arguments": {
+   "type": "object",
+   "properties": {}
+  },
+  "output": "{panels: [{panel, open, pinned?, side?, popped?}]}: layers, properties and command_line, in that order; for layers, pinned true and side left (they live in the drawer) and popped while in a window of their own.",
+  "effect": "read",
+  "destructive": false,
+  "confirmation": "none",
+  "authority": "none",
+  "refusals": [],
+  "requires": []
+ },
+ {
+  "usage": "ds view parts [--runtime <text>…] [--screen shell|phone]",
+  "id": "view.parts",
+  "summary": "Where the page loads each view's part that its plugin's file carries.",
+  "purpose": "A plugin's screen parts travel in its file: the page loads them from the address its host keeps them at, and draws in words a part made for a runtime it does not carry.",
+  "arguments": {
+   "type": "object",
+   "properties": {
+    "runtime": {
+     "type": "array",
+     "description": "The runtimes the page carries for parts, its own first (svelte@<version>).",
+     "items": {
+      "type": "string"
+     }
+    },
+    "screen": {
+     "type": "string",
+     "description": "The screen the page draws: shell, the wide one (when it says none), or phone.",
+     "enum": [
+      "shell",
+      "phone"
+     ]
+    }
+   }
+  },
+  "output": "{parts: [{view, digest, entry, base}], refused: [{view, digest, message, remedy}]}: entry is the address of the module a view's part starts from, base the address of the part's own folder; a view whose plugin file carries no part for that screen is in neither list.",
+  "effect": "read",
+  "destructive": false,
+  "confirmation": "none",
+  "authority": "none",
+  "refusals": [],
+  "requires": []
+ },
+ {
+  "usage": "ds view picture [--to <text>] [--region <text>]",
+  "id": "view.picture",
+  "summary": "Save a picture of a window as it stands (a screenshot).",
+  "purpose": "The Desktop open on this computer draws its own window into one PNG, as it stands, written where you name. The window is the one --screen names, else the main one, else the only one open; region takes one part. Nothing the window shows changes (project, selection, view, panels), and the computer's screen is not captured, only the application's window, so no permission of the computer is asked. Privacy: the picture shows whatever the window shows, project data included. It is written on this computer only; nothing is sent anywhere, and it leaves the computer only if you copy it.",
+  "arguments": {
+   "type": "object",
+   "properties": {
+    "region": {
+     "type": "string",
+     "description": "Only this region of the window's frame, by its name: ribbon (the bar of commands), side (the column beside the canvas), main (the canvas, where the map is drawn), right (the dock). Left out, the whole window."
+    },
+    "to": {
+     "type": "string",
+     "description": "Where to write the picture: a file's path ending in .png, or a folder, where it takes a name of its own (the screen and the time). A file already there is never replaced. A terminal must name it; a window that is given none saves it in the person's Downloads folder."
+    }
+   },
+   "order": [
+    "to",
+    "region"
+   ]
+  },
+  "output": "{screen, words, region?, saved, path?, name, size, width, height, digest, said}: the window pictured, the PNG's name, bytes, pixels and sha256, and where it was written (path, when the host knows); saved is false when the person closed the window's own choice of where.",
+  "effect": "read",
+  "destructive": false,
+  "confirmation": "none",
+  "authority": "none",
+  "refusals": [
+   {
+    "code": "picture_not_here",
+    "class": "unavailable",
+    "when": "No picture was taken: this screen reaches no window of the Desktop (a web page and a phone show one screen of their own).",
+    "remedy": "On a computer where the Desktop is open, ask from its command line or from ds in a terminal."
+   },
+   {
+    "code": "picture_no_window",
+    "class": "unavailable",
+    "when": "No picture was taken: no window of the Desktop is open on this computer.",
+    "remedy": "Open the Desktop, then ask again."
+   },
+   {
+    "code": "picture_not_shown",
+    "class": "conflict",
+    "when": "No picture was taken: no window shows the screen named {screen} at this moment. The windows open show: {shown}.",
+    "remedy": "Name one of those with --screen, or open that window."
+   },
+   {
+    "code": "picture_which",
+    "class": "conflict",
+    "when": "No picture was taken: several windows are open and none is the main window. They show: {shown}.",
+    "remedy": "Name the one to picture with --screen."
+   },
+   {
+    "code": "picture_before",
+    "class": "conflict",
+    "when": "No picture was taken: the window that shows {screen} runs a version from before pictures.",
+    "remedy": "Close that window and open it again: it starts in the version installed now. Then ask again."
+   },
+   {
+    "code": "picture_region_name",
+    "class": "invalid_input",
+    "when": "No picture was taken: a region's name is one word of lowercase letters, digits, - and _.",
+    "remedy": "Leave region out for the whole window; a window refuses a region it does not draw with those it draws."
+   },
+   {
+    "code": "picture_no_region",
+    "class": "conflict",
+    "when": "No picture was taken: the window draws no region named {region} at this moment. It draws: {drawn}.",
+    "remedy": "Ask for one of those, or leave region out for the whole window."
+   },
+   {
+    "code": "picture_silent",
+    "class": "unavailable",
+    "when": "No picture was taken: the window that shows {screen} did not answer within {seconds} seconds.",
+    "remedy": "Ask again. If it still does not answer, the window is at work or stuck: look at it, or close it and open it again."
+   },
+   {
+    "code": "picture_failed",
+    "class": "failed",
+    "when": "No picture was taken: the window could not draw itself into a picture.",
+    "remedy": "Ask again; detail.reason is what the window answered."
+   },
+   {
+    "code": "picture_not_saved",
+    "class": "failed",
+    "when": "The picture was taken and could not be saved.",
+    "remedy": "Name where to save it with --to: the path of a file that is not there yet, ending in .png, or a folder that exists. detail.reason says why it was not written."
+   }
+  ],
+  "requires": []
+ },
+ {
+  "usage": "ds view ribbon [--inside <json>] [--on <json>] [--open <text>…] [--places]",
+  "id": "view.ribbon",
+  "summary": "The ribbon to draw now: tabs, groups and items, each item a command.",
+  "purpose": "A screen draws exactly this and binds each click to the item's invocation. Items the person may not use are left out; items whose command waits are greyed with the reason.",
+  "arguments": {
+   "type": "object",
+   "properties": {
+    "inside": {
+     "type": "object",
+     "description": "The open views a place shows inside itself (a kind's own view in the Explorer), each by its id with the view of the place showing it: that view's groups for its subject are lent to the place's tab."
+    },
+    "on": {
+     "type": "object",
+     "description": "The subject each open view was opened on, by the view's id: the with its opening action gave. An item that opens a view on a subject is lit only while the view is open on that subject."
+    },
+    "open": {
+     "type": "array",
+     "description": "The views the frame has open now, by their ids, as view.screen gives them: the contextual tab of each is answered, and the item that opens it is lit.",
+     "items": {
+      "type": "string"
+     }
+    },
+    "places": {
+     "type": "boolean",
+     "description": "Whether the core's tabs that are places, not the map's (Project, Settings, Help), are answered; true unless false. The frame's ribbon asks false and draws none of them: their entries are the tree's Projects and Settings sections, the project page and the person menu. A key of theirs still works."
+    }
+   }
+  },
+  "output": "{tabs: [{id, label, enabled, reason?, context?: {view, hue}, groups: [{id, label, items: [{id, label, icon, invocation?, opens?, with?, page?, pane?, menu?, enabled, reason?, armed?, shortcut?}]}]}], person: {groups}, keys?: [{key, tab, item}], keys_window_ms?: number, key_ties?: [{key, entries: [{key, tab, tab_label, item, label}]}]}: keys names the one item a press of each key invokes now, keys_window_ms the milliseconds allowed between two letters of a pair, and key_ties any key claimed equally by more than one entry; an item invokes its invocation, or opens the view opens names, on the subject with, and an item whose view is open is armed; page is the subject the Explorer's place opens on to show what it opens full size (Open as page); an item with menu drops a short menu under it instead: menu is the invocation to ask, which answers {entries: [{id, label, icon, on?, enabled?, reason?, invocation?}]}, each entry invoking its own; the contextual tabs of the views open come after the others; a tab with nothing to show is greyed with its reason; person holds the groups the person's own button opens; the item of the armed tool is armed, and its invocation lets go.",
+  "effect": "read",
+  "destructive": false,
+  "confirmation": "none",
+  "authority": "none",
+  "refusals": [],
+  "requires": []
+ },
+ {
+  "usage": "ds view screen [--include-project]",
+  "id": "view.screen",
+  "summary": "The views to mount now in each of the frame's regions.",
+  "purpose": "A screen mounts exactly these, in order, each by the part composed for its id. A view whose addon is not there is absent; one that waits is listed with why. A sheet opens over part of the canvas, a cover over all of it; each view carries its glyph and hue.",
+  "arguments": {
+   "type": "object",
+   "properties": {
+    "include_project": {
+     "type": "boolean",
+     "description": "True to include the active open project id alongside the regions."
+    }
+   }
+  },
+  "output": "{regions: [{region, views: [{view, label, enabled, reason?, glyph?, hue?, size?, modal?}]}], first?, project?}, the regions always main, side, sheet, cover, dialog; a sheet has its size, half, tall or bare, and whether it is modal; first is the view the frame opens when it starts with nothing open; project is returned only when include_project is true.",
+  "effect": "read",
+  "destructive": false,
+  "confirmation": "none",
+  "authority": "none",
+  "refusals": [],
+  "requires": []
+ },
+ {
+  "usage": "ds view screen_forget --screen <text>",
+  "id": "view.screen_forget",
+  "summary": "Forget a screen.",
+  "purpose": "Its open project and its panels are let go; the main window's are emptied, and it stays. Nothing the device holds is touched.",
+  "arguments": {
+   "type": "object",
+   "properties": {
+    "screen": {
+     "type": "string",
+     "description": "The screen to forget, as view.screens names it."
+    }
+   },
+   "required": [
+    "screen"
+   ]
+  },
+  "output": "{screen, forgotten: true}.",
+  "effect": "write_local",
+  "destructive": true,
+  "confirmation": "required",
+  "question": {
+   "title": "Clear the saved layout and open project for window “{screen}”?",
+   "yes": "Continue",
+   "no": "Cancel"
+  },
+  "authority": "none",
+  "refusals": [
+   {
+    "code": "screen_unknown",
+    "class": "invalid_input",
+    "when": "No screen of that name is kept on this device.",
+    "remedy": "List the screens with view.screens; view.open --screen <name> starts one."
+   },
+   {
+    "code": "screen_yours",
+    "class": "invalid_input",
+    "when": "This is the screen the command is asked from.",
+    "remedy": "Forget it from another screen, or from a command line that names none."
+   }
+  ],
+  "requires": []
+ },
+ {
+  "usage": "ds view screen_gone",
+  "id": "view.screen_gone",
+  "summary": "Say that this window or page is gone.",
+  "purpose": "Its host invokes it as one of its windows or pages closes, for that screen: the locks of models this device holds in the project the screen had open are let go at the project's deployment, unless another screen of this core still has that project open. What the screen remembers of its open project is kept, so its next start opens it again.",
+  "arguments": {
+   "type": "object",
+   "properties": {}
+  },
+  "output": "{let_go: [{project, model}], kept: [{project, model, code}]}: what was let go, and what the deployment could not be reached for.",
+  "effect": "write_remote",
+  "destructive": false,
+  "confirmation": "none",
+  "authority": "none",
+  "refusals": [],
+  "requires": []
+ },
+ {
+  "usage": "ds view screen_new",
+  "id": "view.screen_new",
+  "summary": "Open a new window.",
+  "purpose": "Another window of this application opens beside this one, a screen of its own named window-2, window-3… (the first no window shows now), on the project this window has open; from then on each keeps its own open project and panels, and what the device holds stays one. The same as starting the Desktop with --screen <name>.",
+  "arguments": {
+   "type": "object",
+   "properties": {}
+  },
+  "output": "{screen, words, project?: {project, name}, said}: the window that opens, and its project.",
+  "effect": "write_local",
+  "destructive": false,
+  "confirmation": "none",
+  "authority": "none",
+  "refusals": [
+   {
+    "code": "window_none",
+    "class": "conflict",
+    "when": "No other window was opened: this screen cannot open windows (a command line, a web page and a phone show one screen).",
+    "remedy": "On a computer, open it from the Desktop's View > Window > New window, or start the Desktop with --screen <name>."
+   },
+   {
+    "code": "window_most",
+    "class": "conflict",
+    "when": "No other window was opened: this device already shows 64 windows.",
+    "remedy": "Close a window first."
+   },
+   {
+    "code": "window_failed",
+    "class": "failed",
+    "when": "The new window did not start.",
+    "remedy": "Try again; if it still does not start, start Data Solutions again from the Start menu with this window open."
+   }
+  ],
+  "requires": []
+ },
+ {
+  "usage": "ds view screens",
+  "id": "view.screens",
+  "summary": "List the screens this device keeps.",
+  "purpose": "Each screen is what one window, or a command line that names it, looks at: its open project and its panels. What the device holds (projects and their data, plugins, the sign-in) is the device's, once, whatever the screen.",
+  "arguments": {
+   "type": "object",
+   "properties": {}
+  },
+  "output": "{screens: [{screen, words, project?: {project, name}, changed?, yours}]}: changed is when what it keeps last changed, in milliseconds; yours is the screen asking.",
+  "effect": "read",
+  "destructive": false,
+  "confirmation": "none",
+  "authority": "none",
+  "refusals": [],
+  "requires": []
+ },
+ {
+  "usage": "ds view select --items <json>…",
+  "id": "view.select",
+  "summary": "Make these features or things the selection of the open project.",
+  "purpose": "What a person picked on one view, for every other view and for an agent to read with view.selection. The core keeps the items as given and does not look inside a feature. A thing of a kind a contextual tab is kept by brings that tab (view.context). It lasts as long as the project stays open, and is never kept on the device. With no project open, this device's own things may be selected (a chapter of a section other than the project's, or a thing of a kind that sits in one), and nothing of a project.",
+  "arguments": {
+   "type": "object",
+   "properties": {
+    "items": {
+     "type": "array",
+     "description": "What is selected: each a feature of a layer, {layer, feature}, as the view found it, or a thing a plugin keeps, {of: <namespace>.<kind>, id, facts?}. An empty list clears the selection.",
+     "items": {
+      "type": "object"
+     }
+    }
+   },
+   "required": [
+    "items"
+   ]
+  },
+  "output": "{project, items}: the selection as it now is.",
+  "effect": "write_local",
+  "destructive": false,
+  "confirmation": "none",
+  "authority": "none",
+  "refusals": [
+   {
+    "code": "project_closed",
+    "class": "conflict",
+    "when": "No project is open on this screen.",
+    "remedy": "Open a project first."
+   },
+   {
+    "code": "layer_unknown",
+    "class": "invalid_input",
+    "when": "An item names a layer the open project does not have.",
+    "remedy": "Pick a layer the open project shows in its layers panel."
+   }
+  ],
+  "requires": []
+ },
+ {
+  "usage": "ds view selection",
+  "id": "view.selection",
+  "summary": "Say what is selected in the open project.",
+  "purpose": "What every view draws as selected when it refreshes; empty when nothing is selected or no project is open.",
+  "arguments": {
+   "type": "object",
+   "properties": {}
+  },
+  "output": "{project?, items: [{layer, feature}]}.",
+  "effect": "read",
+  "destructive": false,
+  "confirmation": "none",
+  "authority": "none",
+  "refusals": [],
+  "requires": []
+ },
+ {
+  "usage": "ds view state",
+  "id": "view.state",
+  "summary": "Say which project this screen has open.",
+  "purpose": "What is open now, for a screen that loads again.",
+  "arguments": {
+   "type": "object",
+   "properties": {}
+  },
+  "output": "{project?: {project, name, origin}, tool?}: tool is the armed tool, when one is.",
+  "effect": "read",
+  "destructive": false,
+  "confirmation": "none",
+  "authority": "none",
+  "refusals": [],
+  "requires": []
+ },
+ {
+  "usage": "ds view tags_menu [--id <text>] [--kind <text>] [--name <text>] [--project <text>]",
+  "id": "view.tags_menu",
+  "summary": "List the Tags submenu entries for a selected thing.",
+  "purpose": "Answers the core's Tags branch entries for the selected thing: the tags it holds (marked on), project tags to set, New tag…, and Manage….",
+  "arguments": {
+   "type": "object",
+   "properties": {
+    "id": {
+     "type": "string",
+     "description": "The selected thing's id."
+    },
+    "kind": {
+     "type": "string",
+     "description": "The selected thing's kind."
+    },
+    "name": {
+     "type": "string",
+     "description": "The selected thing's name."
+    },
+    "project": {
+     "type": "string",
+     "description": "The open project."
+    }
+   }
+  },
+  "output": "{entries: [{id, label, icon, on?, enabled?, reason?, invocation?, arguments?, pane?}], note?}",
+  "effect": "read",
+  "destructive": false,
+  "confirmation": "none",
+  "authority": "none",
+  "refusals": [],
+  "requires": []
+ },
+ {
+  "usage": "ds view tool [--tool <text>]",
+  "id": "view.tool",
+  "summary": "Arm a tool that takes the person's next clicks on a view, or let go of it.",
+  "purpose": "Some buttons do nothing by themselves: they arm the screen, and the person's next clicks on a view are theirs. Only one tool is armed at a time: arming one lets go of the other, and without `tool` the armed one is let go. view.state says which is armed, and view.ribbon answers the item that armed it as armed. It lasts as long as the project stays open, and is never kept on the device.",
+  "arguments": {
+   "type": "object",
+   "properties": {
+    "tool": {
+     "type": "string",
+     "description": "The tool to arm, as <namespace>.<name> in the namespace of the plugin whose view runs it. Without it the armed tool is let go."
+    }
+   }
+  },
+  "output": "{project?, tool?}: the tool now armed in the open project, when one is.",
+  "effect": "write_local",
+  "destructive": false,
+  "confirmation": "none",
+  "authority": "none",
+  "refusals": [
+   {
+    "code": "project_closed",
+    "class": "conflict",
+    "when": "No project is open on this screen.",
+    "remedy": "Open a project first."
+   },
+   {
+    "code": "tool_unknown",
+    "class": "invalid_input",
+    "when": "No installed plugin has a namespace for that tool.",
+    "remedy": "List the installed plugins with plugin.list."
+   }
+  ],
+  "requires": []
+ },
+ {
+  "usage": "ds view words --of <text>",
+  "id": "view.words",
+  "summary": "The words a plugin's screens, or the frame, show, in the language in force.",
+  "purpose": "A screen holds no text of its own: it asks for its words once when it mounts and again when the language changes, and draws its headings, placeholders and empty states from the answer.",
+  "arguments": {
+   "type": "object",
+   "properties": {
+    "of": {
+     "type": "string",
+     "description": "The plugin whose words to answer, by its id, or frame for the frame's own."
+    }
+   },
+   "required": [
+    "of"
+   ]
+  },
+  "output": "{language, words: {<key>: \"<words>\"}}.",
+  "effect": "read",
+  "destructive": false,
+  "confirmation": "none",
+  "authority": "none",
+  "refusals": [
+   {
+    "code": "plugin_unknown",
+    "class": "invalid_input",
+    "when": "No plugin of that id is installed.",
+    "remedy": "List the installed plugins with plugin.list."
+   }
+  ],
+  "requires": []
+ }
+]

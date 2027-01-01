@@ -1,0 +1,1038 @@
+[
+ {
+  "usage": "ds gateway changes --project <text> [--streams <json>]",
+  "id": "gateway.changes",
+  "summary": "Ask a project's server which of its streams changed since this device read them.",
+  "purpose": "Called by the core before it reads a project's streams: one ask carrying the cursor this device holds of each, answered stream by stream changed, unchanged or unknown, so only what changed is read. A person reads with share.run.",
+  "arguments": {
+   "type": "object",
+   "properties": {
+    "project": {
+     "type": "string",
+     "description": "The project the file belongs to."
+    },
+    "streams": {
+     "type": "object",
+     "description": "Each stream asked, with the cursor this device holds of it."
+    }
+   },
+   "required": [
+    "project"
+   ]
+  },
+  "output": "{streams: {<stream>: {changed} | {unknown} | {refused}}, at?, unknown?}: what the server said of each stream; unknown true when it cannot judge any (a server without the call).",
+  "effect": "read",
+  "destructive": false,
+  "confirmation": "none",
+  "authority": "signed_in",
+  "refusals": [
+   {
+    "code": "link_refused",
+    "class": "invalid_input",
+    "when": "The project's server did not make or change the link, and says why.",
+    "remedy": "Read what it says, change what it names, then share again."
+   },
+   {
+    "code": "changed_at_deployment",
+    "class": "conflict",
+    "when": "The project holds something newer than what this change rests on.",
+    "remedy": "Nothing is lost: the change is kept on this device. Read the project again, then save on top or keep it as your own copy."
+   },
+   {
+    "code": "deployment_refused",
+    "class": "invalid_input",
+    "when": "The project's server cannot keep this change as it is, and says why.",
+    "remedy": "Read why in the detail, change what it says, then send again."
+   },
+   {
+    "code": "model_locked",
+    "class": "conflict",
+    "when": "Someone else is editing it.",
+    "remedy": "Open it read-only, or take the lock over with a reason."
+   },
+   {
+    "code": "model_lock_left",
+    "class": "conflict",
+    "when": "Its holder has not been seen for a while.",
+    "remedy": "Take the lock over with a reason."
+   },
+   {
+    "code": "model_lock_taken_over",
+    "class": "conflict",
+    "when": "Someone took the lock over.",
+    "remedy": "Your work is kept on this device: read the project again before saving."
+   },
+   {
+    "code": "model_lock_not_held",
+    "class": "conflict",
+    "when": "The lock is not held by this person.",
+    "remedy": "Take the lock first."
+   },
+   {
+    "code": "backend_unavailable",
+    "class": "unavailable",
+    "when": "The project's server or its storage did not answer. What it holds of the file is kept.",
+    "remedy": "Nothing to do: the file goes on from there when the connection is back."
+   },
+   {
+    "code": "session_ended",
+    "class": "unauthorized",
+    "when": "The sign-in has ended.",
+    "remedy": "Sign in again; the file then goes on."
+   },
+   {
+    "code": "right_refused",
+    "class": "unauthorized",
+    "when": "You may not put or read files in this part of the project.",
+    "remedy": "Ask someone who manages the project's members for that right."
+   },
+   {
+    "code": "project_archived",
+    "class": "conflict",
+    "when": "The project is archived: it accepts no new files.",
+    "remedy": "Restore the project, then send again."
+   },
+   {
+    "code": "uploads_frozen",
+    "class": "conflict",
+    "when": "The project is frozen for uploads.",
+    "remedy": "The file waits here and goes when the freeze is lifted."
+   },
+   {
+    "code": "upload_mismatch",
+    "class": "conflict",
+    "when": "What the storage holds is not the file that was sent. The project recorded it as failed.",
+    "remedy": "Send again (Sync, Try again)."
+   },
+   {
+    "code": "upload_refused",
+    "class": "invalid_input",
+    "when": "The project's server or its storage refused the file, and recorded why.",
+    "remedy": "Read why in the detail, change what it says, then send again."
+   },
+   {
+    "code": "file_not_fetched",
+    "class": "unavailable",
+    "when": "The file is not on this device, and it could not be fetched now.",
+    "remedy": "Ask again when the project's server can be reached."
+   }
+  ],
+  "requires": []
+ },
+ {
+  "usage": "ds gateway links --call create|list|update|revoke|delete|downloads --project <text> [--body <json>]",
+  "id": "gateway.links",
+  "summary": "Make, list or end a project's share links at its server.",
+  "purpose": "Called by the core's Explorer: an action on a link for the project, as the person signed in; the project's server judges who may share and what. A person shares with explorer.share.",
+  "arguments": {
+   "type": "object",
+   "properties": {
+    "body": {
+     "type": "object",
+     "description": "What the call is handed beside the project, as the contract names it."
+    },
+    "call": {
+     "type": "string",
+     "description": "The action on the shared link.",
+     "enum": [
+      "create",
+      "list",
+      "update",
+      "revoke",
+      "delete",
+      "downloads"
+     ]
+    },
+    "project": {
+     "type": "string",
+     "description": "The project the file belongs to."
+    }
+   },
+   "required": [
+    "project",
+    "call"
+   ]
+  },
+  "output": "What the project's server answers to that call (core/docs/backend-contract.md, \"Share links\").",
+  "effect": "write_remote",
+  "destructive": false,
+  "confirmation": "none",
+  "authority": "signed_in",
+  "refusals": [
+   {
+    "code": "link_refused",
+    "class": "invalid_input",
+    "when": "The project's server did not make or change the link, and says why.",
+    "remedy": "Read what it says, change what it names, then share again."
+   },
+   {
+    "code": "changed_at_deployment",
+    "class": "conflict",
+    "when": "The project holds something newer than what this change rests on.",
+    "remedy": "Nothing is lost: the change is kept on this device. Read the project again, then save on top or keep it as your own copy."
+   },
+   {
+    "code": "deployment_refused",
+    "class": "invalid_input",
+    "when": "The project's server cannot keep this change as it is, and says why.",
+    "remedy": "Read why in the detail, change what it says, then send again."
+   },
+   {
+    "code": "model_locked",
+    "class": "conflict",
+    "when": "Someone else is editing it.",
+    "remedy": "Open it read-only, or take the lock over with a reason."
+   },
+   {
+    "code": "model_lock_left",
+    "class": "conflict",
+    "when": "Its holder has not been seen for a while.",
+    "remedy": "Take the lock over with a reason."
+   },
+   {
+    "code": "model_lock_taken_over",
+    "class": "conflict",
+    "when": "Someone took the lock over.",
+    "remedy": "Your work is kept on this device: read the project again before saving."
+   },
+   {
+    "code": "model_lock_not_held",
+    "class": "conflict",
+    "when": "The lock is not held by this person.",
+    "remedy": "Take the lock first."
+   },
+   {
+    "code": "backend_unavailable",
+    "class": "unavailable",
+    "when": "The project's server or its storage did not answer. What it holds of the file is kept.",
+    "remedy": "Nothing to do: the file goes on from there when the connection is back."
+   },
+   {
+    "code": "session_ended",
+    "class": "unauthorized",
+    "when": "The sign-in has ended.",
+    "remedy": "Sign in again; the file then goes on."
+   },
+   {
+    "code": "right_refused",
+    "class": "unauthorized",
+    "when": "You may not put or read files in this part of the project.",
+    "remedy": "Ask someone who manages the project's members for that right."
+   },
+   {
+    "code": "project_archived",
+    "class": "conflict",
+    "when": "The project is archived: it accepts no new files.",
+    "remedy": "Restore the project, then send again."
+   },
+   {
+    "code": "uploads_frozen",
+    "class": "conflict",
+    "when": "The project is frozen for uploads.",
+    "remedy": "The file waits here and goes when the freeze is lifted."
+   },
+   {
+    "code": "upload_mismatch",
+    "class": "conflict",
+    "when": "What the storage holds is not the file that was sent. The project recorded it as failed.",
+    "remedy": "Send again (Sync, Try again)."
+   },
+   {
+    "code": "upload_refused",
+    "class": "invalid_input",
+    "when": "The project's server or its storage refused the file, and recorded why.",
+    "remedy": "Read why in the detail, change what it says, then send again."
+   },
+   {
+    "code": "file_not_fetched",
+    "class": "unavailable",
+    "when": "The file is not on this device, and it could not be fetched now.",
+    "remedy": "Ask again when the project's server can be reached."
+   }
+  ],
+  "requires": []
+ },
+ {
+  "usage": "ds gateway lock --project <text>",
+  "id": "gateway.lock",
+  "summary": "Take or let go the lock of one document at the project's server.",
+  "purpose": "Called by the core for a stream whose share names it: the project's server judges the one lock in one transaction. A person locks with model.lock.",
+  "arguments": {
+   "type": "object",
+   "properties": {
+    "project": {
+     "type": "string",
+     "description": "The project the file belongs to."
+    }
+   },
+   "required": [
+    "project"
+   ]
+  },
+  "output": "{lock, notice?}",
+  "effect": "write_remote",
+  "destructive": false,
+  "confirmation": "none",
+  "authority": "signed_in",
+  "refusals": [
+   {
+    "code": "link_refused",
+    "class": "invalid_input",
+    "when": "The project's server did not make or change the link, and says why.",
+    "remedy": "Read what it says, change what it names, then share again."
+   },
+   {
+    "code": "changed_at_deployment",
+    "class": "conflict",
+    "when": "The project holds something newer than what this change rests on.",
+    "remedy": "Nothing is lost: the change is kept on this device. Read the project again, then save on top or keep it as your own copy."
+   },
+   {
+    "code": "deployment_refused",
+    "class": "invalid_input",
+    "when": "The project's server cannot keep this change as it is, and says why.",
+    "remedy": "Read why in the detail, change what it says, then send again."
+   },
+   {
+    "code": "model_locked",
+    "class": "conflict",
+    "when": "Someone else is editing it.",
+    "remedy": "Open it read-only, or take the lock over with a reason."
+   },
+   {
+    "code": "model_lock_left",
+    "class": "conflict",
+    "when": "Its holder has not been seen for a while.",
+    "remedy": "Take the lock over with a reason."
+   },
+   {
+    "code": "model_lock_taken_over",
+    "class": "conflict",
+    "when": "Someone took the lock over.",
+    "remedy": "Your work is kept on this device: read the project again before saving."
+   },
+   {
+    "code": "model_lock_not_held",
+    "class": "conflict",
+    "when": "The lock is not held by this person.",
+    "remedy": "Take the lock first."
+   },
+   {
+    "code": "backend_unavailable",
+    "class": "unavailable",
+    "when": "The project's server or its storage did not answer. What it holds of the file is kept.",
+    "remedy": "Nothing to do: the file goes on from there when the connection is back."
+   },
+   {
+    "code": "session_ended",
+    "class": "unauthorized",
+    "when": "The sign-in has ended.",
+    "remedy": "Sign in again; the file then goes on."
+   },
+   {
+    "code": "right_refused",
+    "class": "unauthorized",
+    "when": "You may not put or read files in this part of the project.",
+    "remedy": "Ask someone who manages the project's members for that right."
+   },
+   {
+    "code": "project_archived",
+    "class": "conflict",
+    "when": "The project is archived: it accepts no new files.",
+    "remedy": "Restore the project, then send again."
+   },
+   {
+    "code": "uploads_frozen",
+    "class": "conflict",
+    "when": "The project is frozen for uploads.",
+    "remedy": "The file waits here and goes when the freeze is lifted."
+   },
+   {
+    "code": "upload_mismatch",
+    "class": "conflict",
+    "when": "What the storage holds is not the file that was sent. The project recorded it as failed.",
+    "remedy": "Send again (Sync, Try again)."
+   },
+   {
+    "code": "upload_refused",
+    "class": "invalid_input",
+    "when": "The project's server or its storage refused the file, and recorded why.",
+    "remedy": "Read why in the detail, change what it says, then send again."
+   },
+   {
+    "code": "file_not_fetched",
+    "class": "unavailable",
+    "when": "The file is not on this device, and it could not be fetched now.",
+    "remedy": "Ask again when the project's server can be reached."
+   }
+  ],
+  "requires": []
+ },
+ {
+  "usage": "ds gateway move --commit <text> --from-project <text> --key <text> --stream <text> --target-key <text> --to-project <text> [--expected-at <text>] [--folder <text>] [--name <text>]",
+  "id": "gateway.move",
+  "summary": "Move one entry and its ready file pointer between two scopes at the server.",
+  "purpose": "Called by document.move: atomically moves an entry and its ready attachment pointer between scopes without sending its file bytes again.",
+  "arguments": {
+   "type": "object",
+   "properties": {
+    "commit": {
+     "type": "string",
+     "description": "The repeatable commit identifier."
+    },
+    "expected_at": {
+     "type": "string",
+     "description": "The source entry clock this move rests on."
+    },
+    "folder": {
+     "type": "string",
+     "description": "The destination folder id, if any."
+    },
+    "from_project": {
+     "type": "string",
+     "description": "The source scope."
+    },
+    "key": {
+     "type": "string",
+     "description": "The source entry key."
+    },
+    "name": {
+     "type": "string",
+     "description": "An optional new display name."
+    },
+    "stream": {
+     "type": "string",
+     "description": "The stream holding the entry."
+    },
+    "target_key": {
+     "type": "string",
+     "description": "The destination entry key."
+    },
+    "to_project": {
+     "type": "string",
+     "description": "The destination scope."
+    }
+   },
+   "required": [
+    "from_project",
+    "to_project",
+    "stream",
+    "commit",
+    "key",
+    "target_key"
+   ]
+  },
+  "output": "{entry, attachment, sha256, size, media_type, from: {project, ops}, to: {project, ops}, replayed?}.",
+  "effect": "write_remote",
+  "destructive": false,
+  "confirmation": "none",
+  "authority": "signed_in",
+  "refusals": [
+   {
+    "code": "link_refused",
+    "class": "invalid_input",
+    "when": "The project's server did not make or change the link, and says why.",
+    "remedy": "Read what it says, change what it names, then share again."
+   },
+   {
+    "code": "changed_at_deployment",
+    "class": "conflict",
+    "when": "The project holds something newer than what this change rests on.",
+    "remedy": "Nothing is lost: the change is kept on this device. Read the project again, then save on top or keep it as your own copy."
+   },
+   {
+    "code": "deployment_refused",
+    "class": "invalid_input",
+    "when": "The project's server cannot keep this change as it is, and says why.",
+    "remedy": "Read why in the detail, change what it says, then send again."
+   },
+   {
+    "code": "model_locked",
+    "class": "conflict",
+    "when": "Someone else is editing it.",
+    "remedy": "Open it read-only, or take the lock over with a reason."
+   },
+   {
+    "code": "model_lock_left",
+    "class": "conflict",
+    "when": "Its holder has not been seen for a while.",
+    "remedy": "Take the lock over with a reason."
+   },
+   {
+    "code": "model_lock_taken_over",
+    "class": "conflict",
+    "when": "Someone took the lock over.",
+    "remedy": "Your work is kept on this device: read the project again before saving."
+   },
+   {
+    "code": "model_lock_not_held",
+    "class": "conflict",
+    "when": "The lock is not held by this person.",
+    "remedy": "Take the lock first."
+   },
+   {
+    "code": "backend_unavailable",
+    "class": "unavailable",
+    "when": "The project's server or its storage did not answer. What it holds of the file is kept.",
+    "remedy": "Nothing to do: the file goes on from there when the connection is back."
+   },
+   {
+    "code": "session_ended",
+    "class": "unauthorized",
+    "when": "The sign-in has ended.",
+    "remedy": "Sign in again; the file then goes on."
+   },
+   {
+    "code": "right_refused",
+    "class": "unauthorized",
+    "when": "You may not put or read files in this part of the project.",
+    "remedy": "Ask someone who manages the project's members for that right."
+   },
+   {
+    "code": "project_archived",
+    "class": "conflict",
+    "when": "The project is archived: it accepts no new files.",
+    "remedy": "Restore the project, then send again."
+   },
+   {
+    "code": "uploads_frozen",
+    "class": "conflict",
+    "when": "The project is frozen for uploads.",
+    "remedy": "The file waits here and goes when the freeze is lifted."
+   },
+   {
+    "code": "upload_mismatch",
+    "class": "conflict",
+    "when": "What the storage holds is not the file that was sent. The project recorded it as failed.",
+    "remedy": "Send again (Sync, Try again)."
+   },
+   {
+    "code": "upload_refused",
+    "class": "invalid_input",
+    "when": "The project's server or its storage refused the file, and recorded why.",
+    "remedy": "Read why in the detail, change what it says, then send again."
+   },
+   {
+    "code": "file_not_fetched",
+    "class": "unavailable",
+    "when": "The file is not on this device, and it could not be fetched now.",
+    "remedy": "Ask again when the project's server can be reached."
+   }
+  ],
+  "requires": []
+ },
+ {
+  "usage": "ds gateway share_downloaded --backend <text> --download <number> --finished --token <text>",
+  "id": "gateway.share_downloaded",
+  "summary": "Record the result of receiving shared items.",
+  "purpose": "Say whether receipt of those items finished.",
+  "arguments": {
+   "type": "object",
+   "properties": {
+    "backend": {
+     "type": "string",
+     "description": "The backend that issued the link."
+    },
+    "download": {
+     "type": "integer",
+     "description": "The download number."
+    },
+    "finished": {
+     "type": "boolean",
+     "description": "Whether it finished."
+    },
+    "token": {
+     "type": "string",
+     "description": "The token in the share link.",
+     "secret": true
+    }
+   },
+   "required": [
+    "backend",
+    "token",
+    "download",
+    "finished"
+   ]
+  },
+  "output": "The download number and whether it finished.",
+  "effect": "write_remote",
+  "destructive": false,
+  "confirmation": "none",
+  "authority": "signed_in",
+  "refusals": [
+   {
+    "code": "link_refused",
+    "class": "invalid_input",
+    "when": "The project's server did not make or change the link, and says why.",
+    "remedy": "Read what it says, change what it names, then share again."
+   },
+   {
+    "code": "changed_at_deployment",
+    "class": "conflict",
+    "when": "The project holds something newer than what this change rests on.",
+    "remedy": "Nothing is lost: the change is kept on this device. Read the project again, then save on top or keep it as your own copy."
+   },
+   {
+    "code": "deployment_refused",
+    "class": "invalid_input",
+    "when": "The project's server cannot keep this change as it is, and says why.",
+    "remedy": "Read why in the detail, change what it says, then send again."
+   },
+   {
+    "code": "model_locked",
+    "class": "conflict",
+    "when": "Someone else is editing it.",
+    "remedy": "Open it read-only, or take the lock over with a reason."
+   },
+   {
+    "code": "model_lock_left",
+    "class": "conflict",
+    "when": "Its holder has not been seen for a while.",
+    "remedy": "Take the lock over with a reason."
+   },
+   {
+    "code": "model_lock_taken_over",
+    "class": "conflict",
+    "when": "Someone took the lock over.",
+    "remedy": "Your work is kept on this device: read the project again before saving."
+   },
+   {
+    "code": "model_lock_not_held",
+    "class": "conflict",
+    "when": "The lock is not held by this person.",
+    "remedy": "Take the lock first."
+   },
+   {
+    "code": "backend_unavailable",
+    "class": "unavailable",
+    "when": "The project's server or its storage did not answer. What it holds of the file is kept.",
+    "remedy": "Nothing to do: the file goes on from there when the connection is back."
+   },
+   {
+    "code": "session_ended",
+    "class": "unauthorized",
+    "when": "The sign-in has ended.",
+    "remedy": "Sign in again; the file then goes on."
+   },
+   {
+    "code": "right_refused",
+    "class": "unauthorized",
+    "when": "You may not put or read files in this part of the project.",
+    "remedy": "Ask someone who manages the project's members for that right."
+   },
+   {
+    "code": "project_archived",
+    "class": "conflict",
+    "when": "The project is archived: it accepts no new files.",
+    "remedy": "Restore the project, then send again."
+   },
+   {
+    "code": "uploads_frozen",
+    "class": "conflict",
+    "when": "The project is frozen for uploads.",
+    "remedy": "The file waits here and goes when the freeze is lifted."
+   },
+   {
+    "code": "upload_mismatch",
+    "class": "conflict",
+    "when": "What the storage holds is not the file that was sent. The project recorded it as failed.",
+    "remedy": "Send again (Sync, Try again)."
+   },
+   {
+    "code": "upload_refused",
+    "class": "invalid_input",
+    "when": "The project's server or its storage refused the file, and recorded why.",
+    "remedy": "Read why in the detail, change what it says, then send again."
+   },
+   {
+    "code": "file_not_fetched",
+    "class": "unavailable",
+    "when": "The file is not on this device, and it could not be fetched now.",
+    "remedy": "Ask again when the project's server can be reached."
+   }
+  ],
+  "requires": []
+ },
+ {
+  "usage": "ds gateway share_fetch --backend <text> --token <text> [--archive] [--items <number>…]",
+  "id": "gateway.share_fetch",
+  "summary": "Get items from a shared link.",
+  "purpose": "Get selected records, addresses and signed file links as the signed-in recipient.",
+  "arguments": {
+   "type": "object",
+   "properties": {
+    "archive": {
+     "type": "boolean",
+     "description": "Request the pre-built ZIP archive of all shared items."
+    },
+    "backend": {
+     "type": "string",
+     "description": "The backend that issued the link."
+    },
+    "items": {
+     "type": "array",
+     "description": "Positions of the items to receive.",
+     "items": {
+      "type": "integer"
+     }
+    },
+    "token": {
+     "type": "string",
+     "description": "The token in the share link.",
+     "secret": true
+    }
+   },
+   "required": [
+    "backend",
+    "token"
+   ]
+  },
+  "output": "The requested items and the download number.",
+  "effect": "read",
+  "destructive": false,
+  "confirmation": "none",
+  "authority": "signed_in",
+  "refusals": [
+   {
+    "code": "link_refused",
+    "class": "invalid_input",
+    "when": "The project's server did not make or change the link, and says why.",
+    "remedy": "Read what it says, change what it names, then share again."
+   },
+   {
+    "code": "changed_at_deployment",
+    "class": "conflict",
+    "when": "The project holds something newer than what this change rests on.",
+    "remedy": "Nothing is lost: the change is kept on this device. Read the project again, then save on top or keep it as your own copy."
+   },
+   {
+    "code": "deployment_refused",
+    "class": "invalid_input",
+    "when": "The project's server cannot keep this change as it is, and says why.",
+    "remedy": "Read why in the detail, change what it says, then send again."
+   },
+   {
+    "code": "model_locked",
+    "class": "conflict",
+    "when": "Someone else is editing it.",
+    "remedy": "Open it read-only, or take the lock over with a reason."
+   },
+   {
+    "code": "model_lock_left",
+    "class": "conflict",
+    "when": "Its holder has not been seen for a while.",
+    "remedy": "Take the lock over with a reason."
+   },
+   {
+    "code": "model_lock_taken_over",
+    "class": "conflict",
+    "when": "Someone took the lock over.",
+    "remedy": "Your work is kept on this device: read the project again before saving."
+   },
+   {
+    "code": "model_lock_not_held",
+    "class": "conflict",
+    "when": "The lock is not held by this person.",
+    "remedy": "Take the lock first."
+   },
+   {
+    "code": "backend_unavailable",
+    "class": "unavailable",
+    "when": "The project's server or its storage did not answer. What it holds of the file is kept.",
+    "remedy": "Nothing to do: the file goes on from there when the connection is back."
+   },
+   {
+    "code": "session_ended",
+    "class": "unauthorized",
+    "when": "The sign-in has ended.",
+    "remedy": "Sign in again; the file then goes on."
+   },
+   {
+    "code": "right_refused",
+    "class": "unauthorized",
+    "when": "You may not put or read files in this part of the project.",
+    "remedy": "Ask someone who manages the project's members for that right."
+   },
+   {
+    "code": "project_archived",
+    "class": "conflict",
+    "when": "The project is archived: it accepts no new files.",
+    "remedy": "Restore the project, then send again."
+   },
+   {
+    "code": "uploads_frozen",
+    "class": "conflict",
+    "when": "The project is frozen for uploads.",
+    "remedy": "The file waits here and goes when the freeze is lifted."
+   },
+   {
+    "code": "upload_mismatch",
+    "class": "conflict",
+    "when": "What the storage holds is not the file that was sent. The project recorded it as failed.",
+    "remedy": "Send again (Sync, Try again)."
+   },
+   {
+    "code": "upload_refused",
+    "class": "invalid_input",
+    "when": "The project's server or its storage refused the file, and recorded why.",
+    "remedy": "Read why in the detail, change what it says, then send again."
+   },
+   {
+    "code": "file_not_fetched",
+    "class": "unavailable",
+    "when": "The file is not on this device, and it could not be fetched now.",
+    "remedy": "Ask again when the project's server can be reached."
+   }
+  ],
+  "requires": []
+ },
+ {
+  "usage": "ds gateway share_open --backend <text> --token <text>",
+  "id": "gateway.share_open",
+  "summary": "Open a share link as its signed-in recipient.",
+  "purpose": "List the items available to the signed-in recipient.",
+  "arguments": {
+   "type": "object",
+   "properties": {
+    "backend": {
+     "type": "string",
+     "description": "The backend that issued the link."
+    },
+    "token": {
+     "type": "string",
+     "description": "The token in the share link.",
+     "secret": true
+    }
+   },
+   "required": [
+    "backend",
+    "token"
+   ]
+  },
+  "output": "The link's title, expiry and numbered items.",
+  "effect": "read",
+  "destructive": false,
+  "confirmation": "none",
+  "authority": "signed_in",
+  "refusals": [
+   {
+    "code": "link_refused",
+    "class": "invalid_input",
+    "when": "The project's server did not make or change the link, and says why.",
+    "remedy": "Read what it says, change what it names, then share again."
+   },
+   {
+    "code": "changed_at_deployment",
+    "class": "conflict",
+    "when": "The project holds something newer than what this change rests on.",
+    "remedy": "Nothing is lost: the change is kept on this device. Read the project again, then save on top or keep it as your own copy."
+   },
+   {
+    "code": "deployment_refused",
+    "class": "invalid_input",
+    "when": "The project's server cannot keep this change as it is, and says why.",
+    "remedy": "Read why in the detail, change what it says, then send again."
+   },
+   {
+    "code": "model_locked",
+    "class": "conflict",
+    "when": "Someone else is editing it.",
+    "remedy": "Open it read-only, or take the lock over with a reason."
+   },
+   {
+    "code": "model_lock_left",
+    "class": "conflict",
+    "when": "Its holder has not been seen for a while.",
+    "remedy": "Take the lock over with a reason."
+   },
+   {
+    "code": "model_lock_taken_over",
+    "class": "conflict",
+    "when": "Someone took the lock over.",
+    "remedy": "Your work is kept on this device: read the project again before saving."
+   },
+   {
+    "code": "model_lock_not_held",
+    "class": "conflict",
+    "when": "The lock is not held by this person.",
+    "remedy": "Take the lock first."
+   },
+   {
+    "code": "backend_unavailable",
+    "class": "unavailable",
+    "when": "The project's server or its storage did not answer. What it holds of the file is kept.",
+    "remedy": "Nothing to do: the file goes on from there when the connection is back."
+   },
+   {
+    "code": "session_ended",
+    "class": "unauthorized",
+    "when": "The sign-in has ended.",
+    "remedy": "Sign in again; the file then goes on."
+   },
+   {
+    "code": "right_refused",
+    "class": "unauthorized",
+    "when": "You may not put or read files in this part of the project.",
+    "remedy": "Ask someone who manages the project's members for that right."
+   },
+   {
+    "code": "project_archived",
+    "class": "conflict",
+    "when": "The project is archived: it accepts no new files.",
+    "remedy": "Restore the project, then send again."
+   },
+   {
+    "code": "uploads_frozen",
+    "class": "conflict",
+    "when": "The project is frozen for uploads.",
+    "remedy": "The file waits here and goes when the freeze is lifted."
+   },
+   {
+    "code": "upload_mismatch",
+    "class": "conflict",
+    "when": "What the storage holds is not the file that was sent. The project recorded it as failed.",
+    "remedy": "Send again (Sync, Try again)."
+   },
+   {
+    "code": "upload_refused",
+    "class": "invalid_input",
+    "when": "The project's server or its storage refused the file, and recorded why.",
+    "remedy": "Read why in the detail, change what it says, then send again."
+   },
+   {
+    "code": "file_not_fetched",
+    "class": "unavailable",
+    "when": "The file is not on this device, and it could not be fetched now.",
+    "remedy": "Ask again when the project's server can be reached."
+   }
+  ],
+  "requires": []
+ },
+ {
+  "usage": "ds gateway sign --project <text> [--files <json>…] [--stream <text>]",
+  "id": "gateway.sign",
+  "summary": "Ask a project's server to sign where several of a stream's files are read, in one ask.",
+  "purpose": "Called by the core before it reads several files of one stream together: the project's server signs one short-lived address for each, and nothing is read yet. A person fetches with file.get.",
+  "arguments": {
+   "type": "object",
+   "properties": {
+    "files": {
+     "type": "array",
+     "description": "The files, each {key, blob}: its document's key and its entry in that document's blobs.",
+     "items": {
+      "type": "object"
+     }
+    },
+    "project": {
+     "type": "string",
+     "description": "The project the file belongs to."
+    },
+    "stream": {
+     "type": "string",
+     "description": "The stream whose documents name the files."
+    }
+   },
+   "required": [
+    "project"
+   ]
+  },
+  "output": "{addresses: [{key, file, signed, seconds}]}: one for each file the server would give; a file it refused has none.",
+  "effect": "read",
+  "destructive": false,
+  "confirmation": "none",
+  "authority": "signed_in",
+  "refusals": [
+   {
+    "code": "link_refused",
+    "class": "invalid_input",
+    "when": "The project's server did not make or change the link, and says why.",
+    "remedy": "Read what it says, change what it names, then share again."
+   },
+   {
+    "code": "changed_at_deployment",
+    "class": "conflict",
+    "when": "The project holds something newer than what this change rests on.",
+    "remedy": "Nothing is lost: the change is kept on this device. Read the project again, then save on top or keep it as your own copy."
+   },
+   {
+    "code": "deployment_refused",
+    "class": "invalid_input",
+    "when": "The project's server cannot keep this change as it is, and says why.",
+    "remedy": "Read why in the detail, change what it says, then send again."
+   },
+   {
+    "code": "model_locked",
+    "class": "conflict",
+    "when": "Someone else is editing it.",
+    "remedy": "Open it read-only, or take the lock over with a reason."
+   },
+   {
+    "code": "model_lock_left",
+    "class": "conflict",
+    "when": "Its holder has not been seen for a while.",
+    "remedy": "Take the lock over with a reason."
+   },
+   {
+    "code": "model_lock_taken_over",
+    "class": "conflict",
+    "when": "Someone took the lock over.",
+    "remedy": "Your work is kept on this device: read the project again before saving."
+   },
+   {
+    "code": "model_lock_not_held",
+    "class": "conflict",
+    "when": "The lock is not held by this person.",
+    "remedy": "Take the lock first."
+   },
+   {
+    "code": "backend_unavailable",
+    "class": "unavailable",
+    "when": "The project's server or its storage did not answer. What it holds of the file is kept.",
+    "remedy": "Nothing to do: the file goes on from there when the connection is back."
+   },
+   {
+    "code": "session_ended",
+    "class": "unauthorized",
+    "when": "The sign-in has ended.",
+    "remedy": "Sign in again; the file then goes on."
+   },
+   {
+    "code": "right_refused",
+    "class": "unauthorized",
+    "when": "You may not put or read files in this part of the project.",
+    "remedy": "Ask someone who manages the project's members for that right."
+   },
+   {
+    "code": "project_archived",
+    "class": "conflict",
+    "when": "The project is archived: it accepts no new files.",
+    "remedy": "Restore the project, then send again."
+   },
+   {
+    "code": "uploads_frozen",
+    "class": "conflict",
+    "when": "The project is frozen for uploads.",
+    "remedy": "The file waits here and goes when the freeze is lifted."
+   },
+   {
+    "code": "upload_mismatch",
+    "class": "conflict",
+    "when": "What the storage holds is not the file that was sent. The project recorded it as failed.",
+    "remedy": "Send again (Sync, Try again)."
+   },
+   {
+    "code": "upload_refused",
+    "class": "invalid_input",
+    "when": "The project's server or its storage refused the file, and recorded why.",
+    "remedy": "Read why in the detail, change what it says, then send again."
+   },
+   {
+    "code": "file_not_fetched",
+    "class": "unavailable",
+    "when": "The file is not on this device, and it could not be fetched now.",
+    "remedy": "Ask again when the project's server can be reached."
+   }
+  ],
+  "requires": []
+ }
+]

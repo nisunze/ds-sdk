@@ -1,0 +1,2481 @@
+[
+ {
+  "usage": "ds model delete --model <key> --project <text> --reason <text> [--revision <text>]",
+  "id": "model.delete",
+  "summary": "Delete a model: it leaves the project's lists.",
+  "purpose": "Marks the model deleted over the revision looked at, with who, when and why. The project keeps it, with its versions and files; it is not brought back from here.",
+  "arguments": {
+   "type": "object",
+   "properties": {
+    "model": {
+     "type": "document",
+     "description": "The model's id.",
+     "stream": "model.heads"
+    },
+    "project": {
+     "type": "string",
+     "description": "The project the model is in."
+    },
+    "reason": {
+     "type": "string",
+     "description": "Why the model is deleted (up to 512 UTF-8 bytes)."
+    },
+    "revision": {
+     "type": "string",
+     "description": "The revision the person looked at; the latest held unless given."
+    }
+   },
+   "required": [
+    "project",
+    "model",
+    "reason"
+   ]
+  },
+  "output": "{model, deleted: true, waiting: true}",
+  "effect": "write_local",
+  "destructive": true,
+  "confirmation": "required",
+  "question": {
+   "title": "Delete the model “{model}”?",
+   "detail": "It leaves the lists. The project keeps it, with its versions and files, but it cannot be brought back from here.",
+   "yes": "Delete the model",
+   "no": "Cancel"
+  },
+  "authority": "signed_in",
+  "refusals": [
+   {
+    "code": "model_base_moved",
+    "class": "conflict",
+    "when": "Someone saved this model since the revision looked at.",
+    "remedy": "Look at the latest revision, then ask again."
+   },
+   {
+    "code": "model_unknown",
+    "class": "invalid_input",
+    "when": "This device holds no such model in the project.",
+    "remedy": "List the project's models with model.list."
+   },
+   {
+    "code": "model_reason_missing",
+    "class": "invalid_input",
+    "when": "A reason is needed.",
+    "remedy": "Say why, in a few words."
+   },
+   {
+    "code": "model_deleted",
+    "class": "conflict",
+    "when": "This model is already deleted.",
+    "remedy": "Refresh the project's models."
+   },
+   {
+    "code": "model_deletion_fence",
+    "class": "conflict",
+    "when": "The exact revision or digest is missing.",
+    "remedy": "Refresh the project's models."
+   }
+  ],
+  "requires": [],
+  "writes": [
+   "model.heads"
+  ]
+ },
+ {
+  "usage": "ds model edit discard --model <text> --project <text> [--number <number>] [--version <number>]",
+  "id": "model.edit.discard",
+  "summary": "Discard a model's unsaved work: its last revision back, its lease let go.",
+  "purpose": "Puts the bytes of the model's last revision back as the working copy, as the project holds it now (a newer revision saved meanwhile is the one put back), through the command its kind declares to take them, and lets the lease go. Works from any state: in Edit, after leaving it, after a restart, with no session. Nothing is saved and nothing is numbered.",
+  "arguments": {
+   "type": "object",
+   "properties": {
+    "model": {
+     "type": "string",
+     "description": "The model's id: the key of its head."
+    },
+    "number": {
+     "type": "integer",
+     "description": "A recent save to put back instead of the last, by its number as model.versions numbers it (r3 is 3). Its content becomes the working copy over the latest, unsaved: Save makes it the next save."
+    },
+    "project": {
+     "type": "string",
+     "description": "The project the model is in."
+    },
+    "version": {
+     "type": "integer",
+     "description": "The version that save belongs to; the model's present version unless given."
+    }
+   },
+   "required": [
+    "project",
+    "model"
+   ]
+  },
+  "output": "{model, restored: {base, digest}, put_back?: {version, number}, let_go, said}",
+  "effect": "write_remote",
+  "destructive": false,
+  "confirmation": "none",
+  "authority": "none",
+  "refusals": [
+   {
+    "code": "model_unknown",
+    "class": "invalid_input",
+    "when": "This device holds no such model in the project.",
+    "remedy": "List the project's models with model.list."
+   },
+   {
+    "code": "model_not_taken_back",
+    "class": "unavailable",
+    "when": "Its kind could not take its last revision back on this device.",
+    "remedy": "Install or update the plugin of its kind, then Discard again."
+   }
+  ],
+  "requires": []
+ },
+ {
+  "usage": "ds model edit leave --model <text> --project <text> [--digest <text>]",
+  "id": "model.edit.leave",
+  "summary": "Leave editing a model: its lease let go, or kept for unsaved work.",
+  "purpose": "Ends Edit. When the working copy's bytes are the last revision's, the lease is let go. When they differ, the lease stays the person's, said as unsaved since now: nobody else changes the model under their work, and nobody is shown editing it.",
+  "arguments": {
+   "type": "object",
+   "properties": {
+    "digest": {
+     "type": "string",
+     "description": "The SHA-256 of the working copy's bytes as the kind wrote them; none when the kind changed nothing."
+    },
+    "model": {
+     "type": "string",
+     "description": "The model's id: the key of its head."
+    },
+    "project": {
+     "type": "string",
+     "description": "The project the model is in."
+    }
+   },
+   "required": [
+    "project",
+    "model"
+   ]
+  },
+  "output": "{model, unsaved, let_go, lock?, said}",
+  "effect": "write_remote",
+  "destructive": false,
+  "confirmation": "none",
+  "authority": "none",
+  "refusals": [],
+  "requires": []
+ },
+ {
+  "usage": "ds model edit start --model <text> --project <text>",
+  "id": "model.edit.start",
+  "summary": "Start editing a model: its lease taken, for any kind.",
+  "purpose": "Takes the model's lease, saying its holder is editing. Only another person's live lease stops it: it opens read-only, saying who and since when. Never refused for a model's size. Its holder is let in on any of their devices. With no connection it starts and says the lease was not taken.",
+  "arguments": {
+   "type": "object",
+   "properties": {
+    "model": {
+     "type": "string",
+     "description": "The model's id: the key of its head."
+    },
+    "project": {
+     "type": "string",
+     "description": "The project the model is in."
+    }
+   },
+   "required": [
+    "project",
+    "model"
+   ]
+  },
+  "output": "{model, lock: {by, at, hold, ...} | null, notice?, lock_fault?: {code, said}, said?}",
+  "effect": "write_remote",
+  "destructive": false,
+  "confirmation": "none",
+  "authority": "none",
+  "refusals": [
+   {
+    "code": "model_locked",
+    "class": "conflict",
+    "when": "Someone else holds this model's lease: it opens read-only.",
+    "remedy": "Read it, or take it over with a reason if you may."
+   },
+   {
+    "code": "model_lock_left",
+    "class": "conflict",
+    "when": "Its holder changed nothing under the lease for an hour or more.",
+    "remedy": "Take it over with a reason; they are told."
+   },
+   {
+    "code": "model_lock_taken_over",
+    "class": "conflict",
+    "when": "Someone took this model over from you.",
+    "remedy": "Your work stays on this device: Discard brings the latest back."
+   },
+   {
+    "code": "right_refused",
+    "class": "unauthorized",
+    "when": "You may not edit this project's models.",
+    "remedy": "Ask the project's owner for the right."
+   }
+  ],
+  "requires": []
+ },
+ {
+  "usage": "ds model edit unsaved --model <text> --project <text> [--digest <text>]",
+  "id": "model.edit.unsaved",
+  "summary": "Whether a model's work is unsaved: its working copy against its last revision.",
+  "purpose": "The judgement leaving Edit makes, asked before leaving and changing nothing: the working copy's bytes differ from the last revision's. Asked when a person leaves Edit, so the question Save, Ignore or Discard is asked only when there is something to lose.",
+  "arguments": {
+   "type": "object",
+   "properties": {
+    "digest": {
+     "type": "string",
+     "description": "The SHA-256 of the working copy's bytes as the kind wrote them; none when the kind changed nothing."
+    },
+    "model": {
+     "type": "string",
+     "description": "The model's id: the key of its head."
+    },
+    "project": {
+     "type": "string",
+     "description": "The project the model is in."
+    }
+   },
+   "required": [
+    "project",
+    "model"
+   ]
+  },
+  "output": "{model, unsaved}",
+  "effect": "read",
+  "destructive": false,
+  "confirmation": "none",
+  "authority": "none",
+  "refusals": [],
+  "requires": []
+ },
+ {
+  "usage": "ds model list --project <text> [--after <text>] [--descending] [--held] [--kind <text>] [--limit <number>] [--order name|saved] [--search <text>]",
+  "id": "model.list",
+  "summary": "List a project's models, of every kind or of one, from what the device holds.",
+  "purpose": "Answers a page of the project's models found by a search, in name order or by when each was last saved, how many match in all, and for each model whether its content is on this device. It reads the heads the device holds a page at a time and asks for no content and no artifact.",
+  "arguments": {
+   "type": "object",
+   "properties": {
+    "after": {
+     "type": "string",
+     "description": "The id the answer before gave as after, for the page that follows it."
+    },
+    "descending": {
+     "type": "boolean",
+     "description": "Order from the last to the first.",
+     "default": false
+    },
+    "held": {
+     "type": "boolean",
+     "description": "Read only the heads this device already holds, without asking the project's deployment.",
+     "default": false
+    },
+    "kind": {
+     "type": "string",
+     "description": "Only the models of this kind, as a row names it."
+    },
+    "limit": {
+     "type": "integer",
+     "description": "How many rows a page holds, from 1 to 200.",
+     "default": 50
+    },
+    "order": {
+     "type": "string",
+     "description": "What to order by: name, or saved (when each was last saved).",
+     "enum": [
+      "name",
+      "saved"
+     ],
+     "default": "name"
+    },
+    "project": {
+     "type": "string",
+     "description": "The project whose models to list."
+    },
+    "search": {
+     "type": "string",
+     "description": "Words to find in a name, an id or a tag of the models, in any case; separators count as spaces."
+    }
+   },
+   "required": [
+    "project"
+   ]
+  },
+  "output": "{models: [{id, kind, name, version, revision?, revisions?, size?, saved: {by, at}, tags, lock, state, origin?, own?, here?, content: [{name, media_type, size, digest, held}], held?: {revision, version, save, digest, saved: {by, at}, taken_at}, newer?: {revision, version, save, saved: {by, at}}, said}], matching, after?, reading?, as_of?, held?: {as_of, why, streams, said, next}}: a person's act brings the heads up to date first (store-and-sync.md)",
+  "effect": "read",
+  "destructive": false,
+  "confirmation": "none",
+  "authority": "none",
+  "refusals": [],
+  "requires": [],
+  "reads": [
+   {
+    "stream": "model.heads",
+    "where": [
+     {
+      "member": "kind",
+      "is": "kind"
+     }
+    ],
+    "order": {
+     "by": "sort"
+    },
+    "limit": 200,
+    "limit_by": "limit"
+   }
+  ]
+ },
+ {
+  "usage": "ds model lock --model <text> --project <text> [--hold editing|unsaved] [--reason <text>] [--revision <text>] [--take] [--take-over]",
+  "id": "model.lock",
+  "summary": "Take or let go of a project model's lock, to edit it.",
+  "purpose": "Takes the one lock a project's model has, so that only its holder edits it, or lets go of it. The project judges it at once. With no connection no lock is taken and the answer says so: the edit starts all the same, and its save is judged when it reaches the project. A model on this device that belongs to no project is never locked.",
+  "arguments": {
+   "type": "object",
+   "properties": {
+    "hold": {
+     "type": "string",
+     "description": "What the holder does under the lock: editing (in Edit) or unsaved (left Edit with unsaved changes). None keeps what it holds.",
+     "enum": [
+      "editing",
+      "unsaved"
+     ]
+    },
+    "model": {
+     "type": "string",
+     "description": "The model's id."
+    },
+    "project": {
+     "type": "string",
+     "description": "The project the model is in."
+    },
+    "reason": {
+     "type": "string",
+     "description": "Why the lock is taken over."
+    },
+    "revision": {
+     "type": "string",
+     "description": "The revision the person looked at; to take the lock with none named, the one of the head this device holds."
+    },
+    "take": {
+     "type": "boolean",
+     "description": "True (the default) takes the lock, to edit; false lets go of it.",
+     "default": true
+    },
+    "take_over": {
+     "type": "boolean",
+     "description": "Take over another person's lock, with a reason: they are told."
+    }
+   },
+   "required": [
+    "project",
+    "model"
+   ]
+  },
+  "output": "{model, lock: {by, at, ...} | null, notice?, local?}",
+  "effect": "write_remote",
+  "destructive": false,
+  "confirmation": "none",
+  "authority": "none",
+  "refusals": [
+   {
+    "code": "model_locked",
+    "class": "conflict",
+    "when": "{by} holds this model's lock since {since_said}.",
+    "remedy": "Open it read-only, or take the lock over with a reason."
+   },
+   {
+    "code": "model_lock_left",
+    "class": "conflict",
+    "when": "The lock was left by its holder an hour or more ago.",
+    "remedy": "Take it over with a reason; they are told."
+   },
+   {
+    "code": "model_lock_taken_over",
+    "class": "conflict",
+    "when": "Someone took this model's lock over.",
+    "remedy": "Keep your work on this device and save it once you hold the lock again."
+   },
+   {
+    "code": "model_lock_not_held",
+    "class": "conflict",
+    "when": "You do not hold this model's lock.",
+    "remedy": "Take the lock first."
+   },
+   {
+    "code": "model_lock_unavailable",
+    "class": "unavailable",
+    "when": "This project's deployment keeps no lock for its models.",
+    "remedy": "Ask the deployment's administrator."
+   },
+   {
+    "code": "model_unknown",
+    "class": "invalid_input",
+    "when": "This model is not in the project, or was removed.",
+    "remedy": "List the project's models with model.list."
+   },
+   {
+    "code": "model_deleted",
+    "class": "conflict",
+    "when": "This model is deleted and cannot be locked.",
+    "remedy": "Create a new model instead; a deleted model cannot be edited."
+   },
+   {
+    "code": "right_refused",
+    "class": "unauthorized",
+    "when": "You may not edit this project's models.",
+    "remedy": "Ask the project's owner for the right."
+   },
+   {
+    "code": "changed_at_deployment",
+    "class": "conflict",
+    "when": "This model was saved since this device read it.",
+    "remedy": "List the project's models again with model.list, open the latest, then take the lock."
+   },
+   {
+    "code": "deployment_refused",
+    "class": "invalid_input",
+    "when": "The project did not take the lock as it was asked.",
+    "remedy": "List the project's models again with model.list, then take the lock; detail.said gives the project's own reason."
+   },
+   {
+    "code": "backend_unavailable",
+    "class": "unavailable",
+    "when": "The project cannot be reached now, so no lock is taken or let go.",
+    "remedy": "Go on working: your save goes up once the connection is back, and the project keeps it."
+   },
+   {
+    "code": "session_expired",
+    "class": "unauthorized",
+    "when": "Your session has ended.",
+    "remedy": "Sign in again."
+   },
+   {
+    "code": "project_unknown",
+    "class": "invalid_input",
+    "when": "This device does not know that project.",
+    "remedy": "Open Projects and refresh the list once connected."
+   }
+  ],
+  "requires": []
+ },
+ {
+  "usage": "ds model lock_release [--project <text>]",
+  "id": "model.lock_release",
+  "summary": "Let go of every model lock this device holds.",
+  "purpose": "Lets go, at each project's deployment, of every lock of a model this device took for the person and still holds, as its window closes or before signing out (signing out does it itself). The lock of a model with work not saved stays the person's, held as \"unsaved\". One the deployment cannot be reached for stays held here and goes with the next release; its lock ends with its life there.",
+  "arguments": {
+   "type": "object",
+   "properties": {
+    "project": {
+     "type": "string",
+     "description": "Only the locks of this project; none, every project's."
+    }
+   }
+  },
+  "output": "{let_go: [{project, model}], kept: [{project, model, code}]}",
+  "effect": "write_remote",
+  "destructive": false,
+  "confirmation": "none",
+  "authority": "none",
+  "refusals": [],
+  "requires": []
+ },
+ {
+  "usage": "ds model make_latest --model <key> --number <number> --project <text> [--reason <text>] [--version <number>]",
+  "id": "model.make_latest",
+  "summary": "Bring an earlier save back as the model's next save.",
+  "purpose": "Saves the content of the save named by its number as the model's next save, over the latest: nothing is rewound or lost, and the new save says which one it was restored from (8 restored from 3). Its content is brought onto this device first. A later Save never saves over a restore: it is the next save.",
+  "arguments": {
+   "type": "object",
+   "properties": {
+    "model": {
+     "type": "document",
+     "description": "The model's id.",
+     "stream": "model.heads"
+    },
+    "number": {
+     "type": "integer",
+     "description": "The number of the save to bring back, as the model's saves are numbered (r3 is 3)."
+    },
+    "project": {
+     "type": "string",
+     "description": "The project the model is in."
+    },
+    "reason": {
+     "type": "string",
+     "description": "Why it is brought back, in a few words."
+    },
+    "version": {
+     "type": "integer",
+     "description": "The version that save belongs to; the model's present version unless given."
+    }
+   },
+   "required": [
+    "project",
+    "model",
+    "number"
+   ]
+  },
+  "output": "{model, revision, number, said, restored_from: {version, number}, state: waiting}",
+  "effect": "write_local",
+  "destructive": false,
+  "confirmation": "none",
+  "authority": "none",
+  "refusals": [
+   {
+    "code": "model_unknown",
+    "class": "invalid_input",
+    "when": "The project keeps no such save of that model.",
+    "remedy": "List the model's saves with model.versions."
+   },
+   {
+    "code": "model_save_number_needed",
+    "class": "invalid_input",
+    "when": "Say which save to bring back, by its number.",
+    "remedy": "Give the save's number, as model.versions numbers it."
+   },
+   {
+    "code": "model_save_already_latest",
+    "class": "invalid_input",
+    "when": "That save is already the model's latest.",
+    "remedy": "Nothing to bring back: open the model."
+   },
+   {
+    "code": "model_deleted",
+    "class": "conflict",
+    "when": "This model is already deleted.",
+    "remedy": "Create a new model instead; a deleted model cannot be revived."
+   }
+  ],
+  "requires": [],
+  "writes": [
+   "model.heads",
+   "model.held"
+  ]
+ },
+ {
+  "usage": "ds model open --model <key> --project <text>",
+  "id": "model.open",
+  "summary": "Open a model: its head read fresh and its content brought onto this device.",
+  "purpose": "Reads the model's head from the project as it is now, brings the latest revision's content onto this device when it is not here, and answers both: the head, and each content file with its digest, size and type, now held. With no connection it answers what the device holds and says since when.",
+  "arguments": {
+   "type": "object",
+   "properties": {
+    "model": {
+     "type": "document",
+     "description": "The model's id: the key of its head.",
+     "stream": "model.heads",
+     "bytes": true,
+     "fetch": true
+    },
+    "project": {
+     "type": "string",
+     "description": "The project the model is in."
+    }
+   },
+   "required": [
+    "project",
+    "model"
+   ]
+  },
+  "output": "{model: {id, kind, name, version, revision?, revisions?, size?, saved: {by, at}, tags, lock, state, origin?, own?, here?, content: [{name, media_type, size, digest, held}]}}",
+  "effect": "read",
+  "destructive": false,
+  "confirmation": "none",
+  "authority": "none",
+  "refusals": [
+   {
+    "code": "model_unknown",
+    "class": "invalid_input",
+    "when": "This device holds no such model in the project.",
+    "remedy": "List the project's models with model.list."
+   }
+  ],
+  "requires": []
+ },
+ {
+  "usage": "ds model revision --project <text> --revision <key>",
+  "id": "model.revision",
+  "summary": "Open one exact save of a model: its content brought onto this device.",
+  "purpose": "Reads the save from the project and brings its content onto this device when it is not here, then answers the save as the project keeps it and each content file with its digest, size and type, now held: what Make latest and Compare open.",
+  "arguments": {
+   "type": "object",
+   "properties": {
+    "project": {
+     "type": "string",
+     "description": "The project the model is in."
+    },
+    "revision": {
+     "type": "document",
+     "description": "The save: <model>/<revision>, as model.versions lists it.",
+     "stream": "model.revisions",
+     "bytes": true,
+     "fetch": true
+    }
+   },
+   "required": [
+    "project",
+    "revision"
+   ]
+  },
+  "output": "{model, revision, save: <the save as the project keeps it>, content: [{name, media_type, size, digest, held}]}",
+  "effect": "read",
+  "destructive": false,
+  "confirmation": "none",
+  "authority": "none",
+  "refusals": [
+   {
+    "code": "model_unknown",
+    "class": "invalid_input",
+    "when": "The project keeps no such save of that model.",
+    "remedy": "List the model's saves with model.versions."
+   }
+  ],
+  "requires": []
+ },
+ {
+  "usage": "ds model save --file <file> --project <text> [--base <text>] [--facts <json>] [--files <file>…] [--kind <text>] [--member <text>] [--model <key>] [--name <text>] [--names <text>…] [--operation-id <text>] [--reason <text>] [--sent <text>]",
+  "id": "model.save",
+  "summary": "Save a model's next revision over the revision the work rests on.",
+  "purpose": "Records the next revision of a model of any kind, kept on the device at once and sent with the project's next sync. A save over the device's own earlier save not yet sent rests on it. A save whose base is no longer the project's latest is refused, saying both revisions: nothing is merged; the work stays on the device to compare and save again.",
+  "arguments": {
+   "type": "object",
+   "properties": {
+    "base": {
+     "type": "string",
+     "description": "The revision the work rests on, as the model was taken; none for a new model."
+    },
+    "facts": {
+     "type": "object",
+     "description": "What the kind's engine says of this content (its schema, its engine's version, its own ids), carried as given to the project and onto the revision, never read here."
+    },
+    "file": {
+     "type": "file",
+     "description": "The model's content as this save leaves it."
+    },
+    "files": {
+     "type": "array",
+     "description": "The kind's other content members as this save leaves them, each named in names, at most 16.",
+     "items": {
+      "type": "file"
+     }
+    },
+    "kind": {
+     "type": "string",
+     "description": "Its kind, as its plugin declares it; needed for a new model."
+    },
+    "member": {
+     "type": "string",
+     "description": "Which of the kind's content members the file is; its first unless said."
+    },
+    "model": {
+     "type": "document",
+     "description": "The model's id: the key of its head. Omit for a new model so the core allocates a fresh opaque id; required when saving over a base.",
+     "stream": "model.heads"
+    },
+    "name": {
+     "type": "string",
+     "description": "What a person calls it; for a new model, or to rename it with this save."
+    },
+    "names": {
+     "type": "array",
+     "description": "The content member of each of files, in the same order.",
+     "items": {
+      "type": "string"
+     }
+    },
+    "operation_id": {
+     "type": "string",
+     "description": "Optional idempotency key for this save: persists a durable local save receipt keyed by (project, kind, model, operation_id) and base revision so retries reconcile idempotently across restarts and sync."
+    },
+    "project": {
+     "type": "string",
+     "description": "The project the model is saved in."
+    },
+    "reason": {
+     "type": "string",
+     "description": "Why it is saved, in a few words."
+    },
+    "sent": {
+     "type": "string",
+     "description": "The digest of the content this copy last saved, so a save over its own recorded save rests on it."
+    }
+   },
+   "required": [
+    "project",
+    "file"
+   ]
+  },
+  "output": "{model, content_digest, base?, version?, version_started?: false, state, idempotent?, receipt?}",
+  "effect": "write_local",
+  "destructive": false,
+  "confirmation": "none",
+  "authority": "none",
+  "refusals": [
+   {
+    "code": "model_base_moved",
+    "class": "conflict",
+    "when": "{by} saved this model at {saved_at}, after the revision your work rests on. Your work is kept on this device.",
+    "remedy": "Open the latest revision, then save your change over it."
+   },
+   {
+    "code": "model_unknown",
+    "class": "invalid_input",
+    "when": "This device holds no such model in the project.",
+    "remedy": "List the project's models with model.list, or save it as a new model without a base."
+   },
+   {
+    "code": "model_member_unnamed",
+    "class": "invalid_input",
+    "when": "A content file was given without the member it is.",
+    "remedy": "Name each of files in names, in the same order."
+   },
+   {
+    "code": "model_exists",
+    "class": "conflict",
+    "when": "A model with this id is already in the project.",
+    "remedy": "Save it over that model's latest revision, or give the new model another id."
+   },
+   {
+    "code": "model_deleted",
+    "class": "conflict",
+    "when": "This model is deleted and cannot be saved.",
+    "remedy": "Create a new model instead; a deleted model cannot be revived."
+   },
+   {
+    "code": "operation_id_conflict",
+    "class": "conflict",
+    "when": "This operation_id was already used for a different save of this model.",
+    "remedy": "Use a new operation_id for a different base or content, or read the existing receipt with model.save_receipt."
+   }
+  ],
+  "requires": [],
+  "writes": [
+   "model.heads",
+   "model.held"
+  ]
+ },
+ {
+  "usage": "ds model save_receipt --model <text> --project <text> [--kind <text>] [--limit <number>] [--operation-id <text>]",
+  "id": "model.save_receipt",
+  "summary": "Read a durable local save receipt for a model, or list recent receipts for it.",
+  "purpose": "Reads durable save receipts kept in this device's store for saves made with operation_id, surviving restarts and reflecting sync acceptance, conflict or refusal without asking the backend.",
+  "arguments": {
+   "type": "object",
+   "properties": {
+    "kind": {
+     "type": "string",
+     "description": "Optional model kind filter."
+    },
+    "limit": {
+     "type": "integer",
+     "description": "How many receipts to list when operation_id is omitted, from 1 to 200.",
+     "default": 50
+    },
+    "model": {
+     "type": "string",
+     "description": "The model's id."
+    },
+    "operation_id": {
+     "type": "string",
+     "description": "The operation_id passed to model.save; omit to list recent receipts for this model."
+    },
+    "project": {
+     "type": "string",
+     "description": "The project the model is in."
+    }
+   },
+   "required": [
+    "project",
+    "model"
+   ]
+  },
+  "output": "{receipt?: {operation_id, project, kind, model, base_revision, status, content_digest, digest?, revision?, version?, revisions?, commit_id?, detail?, created_at, updated_at}, receipts?: [...]}",
+  "effect": "read",
+  "destructive": false,
+  "confirmation": "none",
+  "authority": "none",
+  "refusals": [],
+  "requires": []
+ },
+ {
+  "usage": "ds model save_unsaved [--kind <text>] [--model <text>] [--project <text>]",
+  "id": "model.save_unsaved",
+  "summary": "Save what is not saved in a project: all of it, or one.",
+  "purpose": "Runs the save of each row of model.unsaved, one after the other. One that is refused, or that has none, stops none of the others: what is still not saved is said once, each with why.",
+  "arguments": {
+   "type": "object",
+   "properties": {
+    "kind": {
+     "type": "string",
+     "description": "Only work of this kind, as its plugin names it."
+    },
+    "model": {
+     "type": "string",
+     "description": "Only this model, by its id or the one its kind gives it."
+    },
+    "project": {
+     "type": "string",
+     "description": "The project; the open one when left out."
+    }
+   }
+  },
+  "output": "{saved: [name], said}.",
+  "effect": "write_local",
+  "destructive": false,
+  "confirmation": "none",
+  "authority": "none",
+  "refusals": [
+   {
+    "code": "work_not_saved",
+    "class": "conflict",
+    "when": "{name} was not saved: {why}",
+    "remedy": "Your work is still here and nothing was closed: open it to settle this, or leave it without saving."
+   }
+  ],
+  "requires": []
+ },
+ {
+  "usage": "ds model tag --definition <text> --model <key> --project <text> --values <text>… [--expected-version <number>] [--object <text>]",
+  "id": "model.tag",
+  "summary": "Set a tag on a model.",
+  "purpose": "Sets one project-managed tag on a model of any kind: kept on this device at once as a fenced move over the version read, refusing system-managed definitions and stale concurrent edits. No values clear it.",
+  "arguments": {
+   "type": "object",
+   "properties": {
+    "definition": {
+     "type": "string",
+     "description": "The tag, by its definition's id."
+    },
+    "expected_version": {
+     "type": "integer",
+     "description": "Optional optimistic-concurrency fence: expected assignment version (0 for absent)."
+    },
+    "model": {
+     "type": "document",
+     "description": "The model's id.",
+     "stream": "model.heads"
+    },
+    "object": {
+     "type": "string",
+     "description": "What the project's records call the model's kind: filled by the core from the kind's declaration."
+    },
+    "project": {
+     "type": "string",
+     "description": "The project the model is in."
+    },
+    "values": {
+     "type": "array",
+     "description": "Its values; none clears it.",
+     "items": {
+      "type": "string"
+     }
+    }
+   },
+   "required": [
+    "project",
+    "model",
+    "definition",
+    "values"
+   ]
+  },
+  "output": "{model, object_kind, definition, values, value_ids?, typed_values?, said}",
+  "effect": "write_local",
+  "destructive": false,
+  "confirmation": "none",
+  "authority": "none",
+  "refusals": [
+   {
+    "code": "tag_project_local",
+    "class": "conflict",
+    "when": "Tags are a shared project's: this project is on this device only.",
+    "remedy": "Perform this action in a shared project."
+   },
+   {
+    "code": "model_unknown",
+    "class": "invalid_input",
+    "when": "This device holds no such model in the project.",
+    "remedy": "List the project's models with model.list."
+   },
+   {
+    "code": "model_deleted",
+    "class": "conflict",
+    "when": "This model is deleted.",
+    "remedy": "Refresh the project's models."
+   },
+   {
+    "code": "tag_definition_unknown",
+    "class": "invalid_input",
+    "when": "The project defines no such tag.",
+    "remedy": "Read the project's tags with model.tags, or refresh the project."
+   },
+   {
+    "code": "tag_definition_archived",
+    "class": "conflict",
+    "when": "This tag is archived in the project.",
+    "remedy": "Choose a tag in use."
+   },
+   {
+    "code": "tag_system_managed",
+    "class": "conflict",
+    "when": "This tag definition is system-managed and cannot be changed by ordinary tag writes.",
+    "remedy": "Use the governed enrichment flow for system-managed tags."
+   },
+   {
+    "code": "tag_not_for_kind",
+    "class": "invalid_input",
+    "when": "This tag is not set on this kind of model.",
+    "remedy": "Choose a tag that applies to it."
+   },
+   {
+    "code": "tag_one_value",
+    "class": "invalid_input",
+    "when": "This tag takes one value.",
+    "remedy": "Give one value."
+   },
+   {
+    "code": "tag_value_unknown",
+    "class": "invalid_input",
+    "when": "A value is not one this tag allows.",
+    "remedy": "Choose among its values, as model.tags lists them."
+   },
+   {
+    "code": "tag_value_case_mismatch",
+    "class": "invalid_input",
+    "when": "A value matches an allowed choice only with different letter casing.",
+    "remedy": "Use the exact canonical casing listed by model.tags."
+   },
+   {
+    "code": "tag_value_invalid",
+    "class": "invalid_input",
+    "when": "A value does not satisfy this tag definition's type or constraints.",
+    "remedy": "Provide values matching the definition's value_type and constraints."
+   },
+   {
+    "code": "tag_version_conflict",
+    "class": "conflict",
+    "when": "The record changed since the version you read.",
+    "remedy": "Read model.tags again and retry with the latest version."
+   }
+  ],
+  "requires": [],
+  "reads": [
+   "model.tag_definitions",
+   "model.tags"
+  ],
+  "writes": [
+   "model.tags"
+  ]
+ },
+ {
+  "usage": "ds model tag_batch_apply --definition <text> --digest <text> --models <key>… --project <text> --values <text>… [--kind-objects <json>]",
+  "id": "model.tag_batch_apply",
+  "summary": "Apply a previewed batch tag change across multiple models.",
+  "purpose": "Verifies the preview fencing digest against current versions and commits one fenced move per changed model to model.tags (zero commits when unchanged). Refuses tag_batch_stale if anything moved.",
+  "arguments": {
+   "type": "object",
+   "properties": {
+    "definition": {
+     "type": "string",
+     "description": "Exact tag definition id (never display name)."
+    },
+    "digest": {
+     "type": "string",
+     "description": "Fencing digest returned by model.tag_batch_preview."
+    },
+    "kind_objects": {
+     "type": "object",
+     "description": "Map from model kind id to project record object kind; filled by the core from installed manifests."
+    },
+    "models": {
+     "type": "array",
+     "description": "Explicit immutable model ids to preview or update.",
+     "items": {
+      "type": "document"
+     },
+     "stream": "model.heads"
+    },
+    "project": {
+     "type": "string",
+     "description": "The shared project containing the target models."
+    },
+    "values": {
+     "type": "array",
+     "description": "Values to set; an empty array clears the tag on every applicable model.",
+     "items": {
+      "type": "string"
+     }
+    }
+   },
+   "required": [
+    "project",
+    "models",
+    "definition",
+    "values",
+    "digest"
+   ]
+  },
+  "output": "{definition, values, counts, applied, outcomes, digest}",
+  "effect": "write_local",
+  "destructive": false,
+  "confirmation": "none",
+  "authority": "none",
+  "refusals": [
+   {
+    "code": "tag_project_local",
+    "class": "conflict",
+    "when": "Tags are a shared project's: this project is on this device only.",
+    "remedy": "Perform this action in a shared project."
+   },
+   {
+    "code": "tag_definition_unknown",
+    "class": "invalid_input",
+    "when": "The project defines no such tag.",
+    "remedy": "Read the project's tags with model.tags, or refresh the project."
+   },
+   {
+    "code": "tag_definition_archived",
+    "class": "conflict",
+    "when": "This tag is archived in the project.",
+    "remedy": "Choose a tag in use."
+   },
+   {
+    "code": "tag_system_managed",
+    "class": "conflict",
+    "when": "This tag definition is system-managed and cannot be changed by ordinary tag writes.",
+    "remedy": "Use the governed enrichment flow for system-managed tags."
+   },
+   {
+    "code": "tag_one_value",
+    "class": "invalid_input",
+    "when": "This tag takes one value.",
+    "remedy": "Give one value."
+   },
+   {
+    "code": "tag_value_unknown",
+    "class": "invalid_input",
+    "when": "A value is not one this tag allows.",
+    "remedy": "Choose among its values, as model.tags lists them."
+   },
+   {
+    "code": "tag_value_case_mismatch",
+    "class": "invalid_input",
+    "when": "A value matches an allowed choice only with different letter casing.",
+    "remedy": "Use the exact canonical casing listed by model.tags."
+   },
+   {
+    "code": "tag_value_invalid",
+    "class": "invalid_input",
+    "when": "A value does not satisfy this tag definition's type or constraints.",
+    "remedy": "Provide values matching the definition's value_type and constraints."
+   },
+   {
+    "code": "tag_batch_stale",
+    "class": "conflict",
+    "when": "One or more target models or tag records changed since model.tag_batch_preview.",
+    "remedy": "Run model.tag_batch_preview again and apply with the new digest."
+   }
+  ],
+  "requires": [],
+  "reads": [
+   "model.tag_definitions",
+   "model.tags"
+  ],
+  "writes": [
+   "model.tags"
+  ]
+ },
+ {
+  "usage": "ds model tag_batch_preview --definition <text> --models <key>… --project <text> --values <text>… [--kind-objects <json>]",
+  "id": "model.tag_batch_preview",
+  "summary": "Preview setting or clearing a tag across multiple models.",
+  "purpose": "Evaluates setting or clearing one project-managed tag definition across explicit model ids, reporting per-model assign, reassign, clear, unchanged, or refused outcomes and a fencing digest.",
+  "arguments": {
+   "type": "object",
+   "properties": {
+    "definition": {
+     "type": "string",
+     "description": "Exact tag definition id (never display name)."
+    },
+    "kind_objects": {
+     "type": "object",
+     "description": "Map from model kind id to project record object kind; filled by the core from installed manifests."
+    },
+    "models": {
+     "type": "array",
+     "description": "Explicit immutable model ids to preview or update.",
+     "items": {
+      "type": "document"
+     },
+     "stream": "model.heads"
+    },
+    "project": {
+     "type": "string",
+     "description": "The shared project containing the target models."
+    },
+    "values": {
+     "type": "array",
+     "description": "Values to set; an empty array clears the tag on every applicable model.",
+     "items": {
+      "type": "string"
+     }
+    }
+   },
+   "required": [
+    "project",
+    "models",
+    "definition",
+    "values"
+   ]
+  },
+  "output": "{definition, values, counts, outcomes: [{model, object_kind?, action, was, next, version, code?, message?}], digest}",
+  "effect": "read",
+  "destructive": false,
+  "confirmation": "none",
+  "authority": "none",
+  "refusals": [
+   {
+    "code": "tag_project_local",
+    "class": "conflict",
+    "when": "Tags are a shared project's: this project is on this device only.",
+    "remedy": "Perform this action in a shared project."
+   },
+   {
+    "code": "tag_definition_unknown",
+    "class": "invalid_input",
+    "when": "The project defines no such tag.",
+    "remedy": "Read the project's tags with model.tags, or refresh the project."
+   },
+   {
+    "code": "tag_definition_archived",
+    "class": "conflict",
+    "when": "This tag is archived in the project.",
+    "remedy": "Choose a tag in use."
+   },
+   {
+    "code": "tag_system_managed",
+    "class": "conflict",
+    "when": "This tag definition is system-managed and cannot be changed by ordinary tag writes.",
+    "remedy": "Use the governed enrichment flow for system-managed tags."
+   },
+   {
+    "code": "tag_one_value",
+    "class": "invalid_input",
+    "when": "This tag takes one value.",
+    "remedy": "Give one value."
+   },
+   {
+    "code": "tag_value_unknown",
+    "class": "invalid_input",
+    "when": "A value is not one this tag allows.",
+    "remedy": "Choose among its values, as model.tags lists them."
+   },
+   {
+    "code": "tag_value_case_mismatch",
+    "class": "invalid_input",
+    "when": "A value matches an allowed choice only with different letter casing.",
+    "remedy": "Use the exact canonical casing listed by model.tags."
+   },
+   {
+    "code": "tag_value_invalid",
+    "class": "invalid_input",
+    "when": "A value does not satisfy this tag definition's type or constraints.",
+    "remedy": "Provide values matching the definition's value_type and constraints."
+   }
+  ],
+  "requires": [],
+  "reads": [
+   "model.tag_definitions",
+   "model.tags"
+  ]
+ },
+ {
+  "usage": "ds model tag_define --name <text> --project <text> [--applies-to <text>…] [--cardinality single|multiple] [--constraints <json>] [--definition-id <text>] [--description <text>] [--expected-version <number>] [--input-control <text>] [--jurisdiction <text>] [--parent-definition-id <text>] [--semantic-key <text>] [--semantic-namespace <text>] [--state active|archived] [--value-type choice|text|integer|number] [--values <json>…]",
+  "id": "model.tag_define",
+  "summary": "Create, edit, or archive a project tag definition.",
+  "purpose": "Writes a project-managed tag definition via a fenced move to model.tag_definitions. Validates ids, choice uniqueness, hierarchy depth/cycles, and refuses overwriting existing definitions without expected_version or touching system-managed definitions.",
+  "arguments": {
+   "type": "object",
+   "properties": {
+    "applies_to": {
+     "type": "array",
+     "description": "Object kinds this definition applies to (empty means all kinds).",
+     "items": {
+      "type": "string"
+     }
+    },
+    "cardinality": {
+     "type": "string",
+     "description": "Cardinality: single or multiple.",
+     "enum": [
+      "single",
+      "multiple"
+     ]
+    },
+    "constraints": {
+     "type": "object",
+     "description": "Optional value constraints ({min?, max?, min_length?, max_length?})."
+    },
+    "definition_id": {
+     "type": "string",
+     "description": "Explicit stable definition id (^[a-z0-9][a-z0-9_-]{1,127}$); derived from name if omitted on create."
+    },
+    "description": {
+     "type": "string",
+     "description": "Optional description of how this tag is used."
+    },
+    "expected_version": {
+     "type": "integer",
+     "description": "Required when updating or archiving an existing definition (optimistic concurrency)."
+    },
+    "input_control": {
+     "type": "string",
+     "description": "Optional UI control hint (select, radio, multiselect, text, number)."
+    },
+    "jurisdiction": {
+     "type": "string",
+     "description": "Optional jurisdiction scope."
+    },
+    "name": {
+     "type": "string",
+     "description": "Display name of the tag definition."
+    },
+    "parent_definition_id": {
+     "type": "string",
+     "description": "Optional parent definition id for hierarchical vocabularies."
+    },
+    "project": {
+     "type": "string",
+     "description": "The shared project where the tag definition lives."
+    },
+    "semantic_key": {
+     "type": "string",
+     "description": "Optional semantic key."
+    },
+    "semantic_namespace": {
+     "type": "string",
+     "description": "Optional semantic namespace."
+    },
+    "state": {
+     "type": "string",
+     "description": "Lifecycle state: active or archived.",
+     "enum": [
+      "active",
+      "archived"
+     ]
+    },
+    "value_type": {
+     "type": "string",
+     "description": "Value type: choice, text, integer, or number.",
+     "enum": [
+      "choice",
+      "text",
+      "integer",
+      "number"
+     ]
+    },
+    "values": {
+     "type": "array",
+     "description": "Choice options [{value, label?, value_id?, parent_value_id?, order?, color?}].",
+     "items": {
+      "type": "object"
+     }
+    }
+   },
+   "required": [
+    "project",
+    "name"
+   ]
+  },
+  "output": "{definition, created, said}",
+  "effect": "write_local",
+  "destructive": false,
+  "confirmation": "none",
+  "authority": "none",
+  "refusals": [
+   {
+    "code": "tag_project_local",
+    "class": "conflict",
+    "when": "Tags are a shared project's: this project is on this device only.",
+    "remedy": "Perform this action in a shared project."
+   },
+   {
+    "code": "tag_system_managed",
+    "class": "conflict",
+    "when": "This tag definition is system-managed and cannot be changed by ordinary tag writes.",
+    "remedy": "Use the governed enrichment flow for system-managed tags."
+   },
+   {
+    "code": "tag_definition_exists",
+    "class": "conflict",
+    "when": "A tag definition with this id already exists.",
+    "remedy": "Pass expected_version to update it, or choose another definition_id."
+   },
+   {
+    "code": "tag_definition_unknown",
+    "class": "invalid_input",
+    "when": "The project defines no such tag.",
+    "remedy": "Read the project's tags with model.tags, or refresh the project."
+   },
+   {
+    "code": "tag_version_conflict",
+    "class": "conflict",
+    "when": "The record changed since the version you read.",
+    "remedy": "Read model.tags again and retry with the latest version."
+   },
+   {
+    "code": "tag_value_case_mismatch",
+    "class": "invalid_input",
+    "when": "Two choice values differ only by letter casing.",
+    "remedy": "Ensure every choice value is unique ignoring letter case."
+   },
+   {
+    "code": "tag_hierarchy_invalid",
+    "class": "invalid_input",
+    "when": "The definition hierarchy has a cycle, exceeds depth 8, mismatches jurisdiction, or references an unknown parent_value_id.",
+    "remedy": "Fix parent_definition_id, jurisdiction, and parent_value_id links."
+   },
+   {
+    "code": "tag_parent_unknown",
+    "class": "invalid_input",
+    "when": "The parent_definition_id does not exist or is archived.",
+    "remedy": "Create or activate the parent definition before referencing it."
+   },
+   {
+    "code": "tag_definition_invalid",
+    "class": "invalid_input",
+    "when": "The tag definition id, name, constraints, or choice list is invalid.",
+    "remedy": "Check definition_id format, non-empty name, choice count <= 100, and valid constraints."
+   }
+  ],
+  "requires": [],
+  "reads": [
+   "model.tag_definitions"
+  ],
+  "writes": [
+   "model.tag_definitions"
+  ]
+ },
+ {
+  "usage": "ds model tag_enrich_apply --digest <text> --levels <json>… --managed-by <text> --models <json>… --project <text> --supported [--jurisdiction <text>] [--kind-objects <json>] [--reference-revision <text>] [--target-models <key>…]",
+  "id": "model.tag_enrich_apply",
+  "summary": "Apply a previewed system-managed tag enrichment plan.",
+  "purpose": "Verifies the preview fencing digest and commits additive management=system definitions and fenced model.tags moves. Reapplying after completion yields unchanged with zero commits.",
+  "arguments": {
+   "type": "object",
+   "properties": {
+    "digest": {
+     "type": "string",
+     "description": "Fencing digest returned by model.tag_enrich_preview."
+    },
+    "jurisdiction": {
+     "type": "string",
+     "description": "Optional jurisdiction code for this enrichment run."
+    },
+    "kind_objects": {
+     "type": "object",
+     "description": "Map from model kind id to project record object kind; filled by the core from installed manifests."
+    },
+    "levels": {
+     "type": "array",
+     "description": "Governed level definitions [{definition_id, name, semantic_namespace?, semantic_key?, parent_definition_id?, applies_to?}].",
+     "items": {
+      "type": "object"
+     }
+    },
+    "managed_by": {
+     "type": "string",
+     "description": "Identifier of the enrichment authority owning these system-managed definitions."
+    },
+    "models": {
+     "type": "array",
+     "description": "Per-model evidence [{model, located, levels?: {definition_id: {value, value_id?, parent_value_id?}}}].",
+     "items": {
+      "type": "object"
+     }
+    },
+    "project": {
+     "type": "string",
+     "description": "The shared project to enrich."
+    },
+    "reference_revision": {
+     "type": "string",
+     "description": "Optional reference dataset revision pinned into enrichment provenance."
+    },
+    "supported": {
+     "type": "boolean",
+     "description": "Whether the project's jurisdiction is supported by the supplied evidence."
+    },
+    "target_models": {
+     "type": "array",
+     "description": "Target model head ids filled by the core from models[*].model.",
+     "items": {
+      "type": "document"
+     },
+     "stream": "model.heads"
+    }
+   },
+   "required": [
+    "project",
+    "managed_by",
+    "supported",
+    "levels",
+    "models",
+    "digest"
+   ]
+  },
+  "output": "{managed_by, jurisdiction?, reference_revision?, supported, counts, definitions_applied, tags_applied, outcomes, digest}",
+  "effect": "write_local",
+  "destructive": false,
+  "confirmation": "none",
+  "authority": "none",
+  "refusals": [
+   {
+    "code": "tag_project_local",
+    "class": "conflict",
+    "when": "Tags are a shared project's: this project is on this device only.",
+    "remedy": "Perform this action in a shared project."
+   },
+   {
+    "code": "tag_definition_project_owned",
+    "class": "conflict",
+    "when": "An existing project-managed definition already uses a governed enrichment definition_id.",
+    "remedy": "Archive or rename the project-managed definition before running governed enrichment."
+   },
+   {
+    "code": "tag_vocabulary_limit",
+    "class": "invalid_input",
+    "when": "A governed system-managed definition would exceed the 2,000-value vocabulary ceiling.",
+    "remedy": "Reduce the distinct values supplied in this enrichment batch."
+   },
+   {
+    "code": "tag_hierarchy_invalid",
+    "class": "invalid_input",
+    "when": "The governed level definitions contain an invalid id, cycle, depth > 8, or missing parent.",
+    "remedy": "Provide valid acyclic level definitions ordered within depth 8."
+   },
+   {
+    "code": "enrich_plan_changed",
+    "class": "conflict",
+    "when": "Definitions, models, or tag records changed since model.tag_enrich_preview.",
+    "remedy": "Run model.tag_enrich_preview again and apply with the fresh digest."
+   }
+  ],
+  "requires": [],
+  "reads": [
+   "model.tag_definitions",
+   "model.tags"
+  ],
+  "writes": [
+   "model.tag_definitions",
+   "model.tags"
+  ]
+ },
+ {
+  "usage": "ds model tag_enrich_preview --levels <json>… --managed-by <text> --models <json>… --project <text> --supported [--jurisdiction <text>] [--kind-objects <json>] [--reference-revision <text>] [--target-models <key>…]",
+  "id": "model.tag_enrich_preview",
+  "summary": "Preview governed system-managed tag enrichment from evidence.",
+  "purpose": "Validates caller-supplied enrichment evidence, refuses takeover of project-managed definitions, computes additive system vocabularies and per-model outcomes, and returns a fencing digest.",
+  "arguments": {
+   "type": "object",
+   "properties": {
+    "jurisdiction": {
+     "type": "string",
+     "description": "Optional jurisdiction code for this enrichment run."
+    },
+    "kind_objects": {
+     "type": "object",
+     "description": "Map from model kind id to project record object kind; filled by the core from installed manifests."
+    },
+    "levels": {
+     "type": "array",
+     "description": "Governed level definitions [{definition_id, name, semantic_namespace?, semantic_key?, parent_definition_id?, applies_to?}].",
+     "items": {
+      "type": "object"
+     }
+    },
+    "managed_by": {
+     "type": "string",
+     "description": "Identifier of the enrichment authority owning these system-managed definitions."
+    },
+    "models": {
+     "type": "array",
+     "description": "Per-model evidence [{model, located, levels?: {definition_id: {value, value_id?, parent_value_id?}}}].",
+     "items": {
+      "type": "object"
+     }
+    },
+    "project": {
+     "type": "string",
+     "description": "The shared project to enrich."
+    },
+    "reference_revision": {
+     "type": "string",
+     "description": "Optional reference dataset revision pinned into enrichment provenance."
+    },
+    "supported": {
+     "type": "boolean",
+     "description": "Whether the project's jurisdiction is supported by the supplied evidence."
+    },
+    "target_models": {
+     "type": "array",
+     "description": "Target model head ids filled by the core from models[*].model.",
+     "items": {
+      "type": "document"
+     },
+     "stream": "model.heads"
+    }
+   },
+   "required": [
+    "project",
+    "managed_by",
+    "supported",
+    "levels",
+    "models"
+   ]
+  },
+  "output": "{managed_by, jurisdiction?, reference_revision?, supported, counts, definitions_changed, outcomes, digest}",
+  "effect": "read",
+  "destructive": false,
+  "confirmation": "none",
+  "authority": "none",
+  "refusals": [
+   {
+    "code": "tag_project_local",
+    "class": "conflict",
+    "when": "Tags are a shared project's: this project is on this device only.",
+    "remedy": "Perform this action in a shared project."
+   },
+   {
+    "code": "tag_definition_project_owned",
+    "class": "conflict",
+    "when": "An existing project-managed definition already uses a governed enrichment definition_id.",
+    "remedy": "Archive or rename the project-managed definition before running governed enrichment."
+   },
+   {
+    "code": "tag_vocabulary_limit",
+    "class": "invalid_input",
+    "when": "A governed system-managed definition would exceed the 2,000-value vocabulary ceiling.",
+    "remedy": "Reduce the distinct values supplied in this enrichment batch."
+   },
+   {
+    "code": "tag_hierarchy_invalid",
+    "class": "invalid_input",
+    "when": "The governed level definitions contain an invalid id, cycle, depth > 8, or missing parent.",
+    "remedy": "Provide valid acyclic level definitions ordered within depth 8."
+   }
+  ],
+  "requires": [],
+  "reads": [
+   "model.tag_definitions",
+   "model.tags"
+  ]
+ },
+ {
+  "usage": "ds model tag_grouping_apply --definition-ids <text>… --models <key>… --object-kind <text> --plan-digest <text> --project <text> --projection-sha256 <text> --purpose <text> [--bindings <json>] [--kind-objects <json>]",
+  "id": "model.tag_grouping_apply",
+  "summary": "Apply a previewed consumer grouping plan to model.tag_groupings.",
+  "purpose": "Verifies plan_digest and projection_sha256 against current held records and commits a fenced move to model.tag_groupings.",
+  "arguments": {
+   "type": "object",
+   "properties": {
+    "bindings": {
+     "type": "object",
+     "description": "Optional explicit bindings map from canonical group_key to target identifier."
+    },
+    "definition_ids": {
+     "type": "array",
+     "description": "Ordered single-valued definition ids (empty list produces an intentionally ungrouped projection).",
+     "items": {
+      "type": "string"
+     }
+    },
+    "kind_objects": {
+     "type": "object",
+     "description": "Map from model kind id to project record object kind; filled by the core from installed manifests."
+    },
+    "models": {
+     "type": "array",
+     "description": "Explicit immutable model ids included in this projection.",
+     "items": {
+      "type": "document"
+     },
+     "stream": "model.heads"
+    },
+    "object_kind": {
+     "type": "string",
+     "description": "Target model object kind for every model in the projection."
+    },
+    "plan_digest": {
+     "type": "string",
+     "description": "Fencing plan_digest returned by model.tag_grouping_preview."
+    },
+    "project": {
+     "type": "string",
+     "description": "The project id."
+    },
+    "projection_sha256": {
+     "type": "string",
+     "description": "Expected SHA-256 returned by model.tag_projection."
+    },
+    "purpose": {
+     "type": "string",
+     "description": "Consumer purpose key (e.g. report_archive or portfolio)."
+    }
+   },
+   "required": [
+    "project",
+    "object_kind",
+    "models",
+    "definition_ids",
+    "purpose",
+    "projection_sha256",
+    "plan_digest"
+   ]
+  },
+  "output": "{grouping_id, plan, plan_digest, revision}",
+  "effect": "write_local",
+  "destructive": false,
+  "confirmation": "none",
+  "authority": "none",
+  "refusals": [
+   {
+    "code": "model_unknown",
+    "class": "invalid_input",
+    "when": "This device holds no such model in the project.",
+    "remedy": "List the project's models with model.list."
+   },
+   {
+    "code": "model_deleted",
+    "class": "conflict",
+    "when": "This model is deleted.",
+    "remedy": "Refresh the project's models."
+   },
+   {
+    "code": "tag_definition_unknown",
+    "class": "invalid_input",
+    "when": "The project defines no such tag.",
+    "remedy": "Read the project's tags with model.tags, or refresh the project."
+   },
+   {
+    "code": "tag_definition_archived",
+    "class": "conflict",
+    "when": "This tag is archived in the project.",
+    "remedy": "Choose a tag in use."
+   },
+   {
+    "code": "tag_not_for_kind",
+    "class": "invalid_input",
+    "when": "This tag is not set on this kind of model.",
+    "remedy": "Choose a tag that applies to it."
+   },
+   {
+    "code": "tag_one_value",
+    "class": "invalid_input",
+    "when": "This tag takes one value.",
+    "remedy": "Give one value."
+   },
+   {
+    "code": "consumer_grouping_projection_stale",
+    "class": "conflict",
+    "when": "The project's tags changed since the supplied projection_sha256 was computed.",
+    "remedy": "Recompute model.tag_projection and preview the grouping again."
+   },
+   {
+    "code": "consumer_grouping_unmapped",
+    "class": "invalid_input",
+    "when": "The grouping plan does not cover every selected model or active group.",
+    "remedy": "Provide bindings covering all active groups or refresh the model set."
+   },
+   {
+    "code": "tag_project_local",
+    "class": "conflict",
+    "when": "Tags are a shared project's: this project is on this device only.",
+    "remedy": "Perform this action in a shared project."
+   },
+   {
+    "code": "consumer_grouping_stale",
+    "class": "conflict",
+    "when": "The grouping record or underlying tags changed since model.tag_grouping_preview.",
+    "remedy": "Run model.tag_grouping_preview again and apply with the new plan_digest."
+   }
+  ],
+  "requires": [],
+  "reads": [
+   "model.tag_definitions",
+   "model.tags",
+   "model.tag_groupings"
+  ],
+  "writes": [
+   "model.tag_groupings"
+  ]
+ },
+ {
+  "usage": "ds model tag_grouping_preview --definition-ids <text>… --models <key>… --object-kind <text> --project <text> --projection-sha256 <text> --purpose <text> [--bindings <json>] [--kind-objects <json>]",
+  "id": "model.tag_grouping_preview",
+  "summary": "Preview a consumer grouping plan pinned to a tag projection.",
+  "purpose": "Validates projection_sha256 freshness and coverage, computes canonical group_key tuples or preserves an intentionally ungrouped selection, and returns a fencing plan_digest.",
+  "arguments": {
+   "type": "object",
+   "properties": {
+    "bindings": {
+     "type": "object",
+     "description": "Optional explicit bindings map from canonical group_key to target identifier."
+    },
+    "definition_ids": {
+     "type": "array",
+     "description": "Ordered single-valued definition ids (empty list produces an intentionally ungrouped projection).",
+     "items": {
+      "type": "string"
+     }
+    },
+    "kind_objects": {
+     "type": "object",
+     "description": "Map from model kind id to project record object kind; filled by the core from installed manifests."
+    },
+    "models": {
+     "type": "array",
+     "description": "Explicit immutable model ids included in this projection.",
+     "items": {
+      "type": "document"
+     },
+     "stream": "model.heads"
+    },
+    "object_kind": {
+     "type": "string",
+     "description": "Target model object kind for every model in the projection."
+    },
+    "project": {
+     "type": "string",
+     "description": "The project id."
+    },
+    "projection_sha256": {
+     "type": "string",
+     "description": "Expected SHA-256 returned by model.tag_projection."
+    },
+    "purpose": {
+     "type": "string",
+     "description": "Consumer purpose key (e.g. report_archive or portfolio)."
+    }
+   },
+   "required": [
+    "project",
+    "object_kind",
+    "models",
+    "definition_ids",
+    "purpose",
+    "projection_sha256"
+   ]
+  },
+  "output": "{plan, plan_digest, revision}",
+  "effect": "read",
+  "destructive": false,
+  "confirmation": "none",
+  "authority": "none",
+  "refusals": [
+   {
+    "code": "model_unknown",
+    "class": "invalid_input",
+    "when": "This device holds no such model in the project.",
+    "remedy": "List the project's models with model.list."
+   },
+   {
+    "code": "model_deleted",
+    "class": "conflict",
+    "when": "This model is deleted.",
+    "remedy": "Refresh the project's models."
+   },
+   {
+    "code": "tag_definition_unknown",
+    "class": "invalid_input",
+    "when": "The project defines no such tag.",
+    "remedy": "Read the project's tags with model.tags, or refresh the project."
+   },
+   {
+    "code": "tag_definition_archived",
+    "class": "conflict",
+    "when": "This tag is archived in the project.",
+    "remedy": "Choose a tag in use."
+   },
+   {
+    "code": "tag_not_for_kind",
+    "class": "invalid_input",
+    "when": "This tag is not set on this kind of model.",
+    "remedy": "Choose a tag that applies to it."
+   },
+   {
+    "code": "tag_one_value",
+    "class": "invalid_input",
+    "when": "This tag takes one value.",
+    "remedy": "Give one value."
+   },
+   {
+    "code": "consumer_grouping_projection_stale",
+    "class": "conflict",
+    "when": "The project's tags changed since the supplied projection_sha256 was computed.",
+    "remedy": "Recompute model.tag_projection and preview the grouping again."
+   },
+   {
+    "code": "consumer_grouping_unmapped",
+    "class": "invalid_input",
+    "when": "The grouping plan does not cover every selected model or active group.",
+    "remedy": "Provide bindings covering all active groups or refresh the model set."
+   }
+  ],
+  "requires": [],
+  "reads": [
+   "model.tag_definitions",
+   "model.tags",
+   "model.tag_groupings"
+  ]
+ },
+ {
+  "usage": "ds model tag_grouping_read --object-kind <text> --project <text> --purpose <text> [--expected-projection-sha256 <text>] [--kind-objects <json>] [--models <key>…]",
+  "id": "model.tag_grouping_read",
+  "summary": "Read a saved consumer grouping plan and optionally check freshness.",
+  "purpose": "Reads the saved ds.consumer-grouping/v1 record for (object_kind, purpose) and optionally rejects stale projection_sha256 or partial model coverage.",
+  "arguments": {
+   "type": "object",
+   "properties": {
+    "expected_projection_sha256": {
+     "type": "string",
+     "description": "Optional live projection SHA-256 to verify freshness against the saved grouping."
+    },
+    "kind_objects": {
+     "type": "object",
+     "description": "Map from model kind id to project record object kind; filled by the core from installed manifests."
+    },
+    "models": {
+     "type": "array",
+     "description": "Optional model ids to verify exact coverage against the saved grouping.",
+     "items": {
+      "type": "document"
+     },
+     "stream": "model.heads"
+    },
+    "object_kind": {
+     "type": "string",
+     "description": "Target model object kind."
+    },
+    "project": {
+     "type": "string",
+     "description": "The project id."
+    },
+    "purpose": {
+     "type": "string",
+     "description": "Consumer purpose key."
+    }
+   },
+   "required": [
+    "project",
+    "purpose",
+    "object_kind"
+   ]
+  },
+  "output": "{found, grouping_id, grouping, grouping_sha256?}",
+  "effect": "read",
+  "destructive": false,
+  "confirmation": "none",
+  "authority": "none",
+  "refusals": [
+   {
+    "code": "model_unknown",
+    "class": "invalid_input",
+    "when": "This device holds no such model in the project.",
+    "remedy": "List the project's models with model.list."
+   },
+   {
+    "code": "model_deleted",
+    "class": "conflict",
+    "when": "This model is deleted.",
+    "remedy": "Refresh the project's models."
+   },
+   {
+    "code": "tag_definition_unknown",
+    "class": "invalid_input",
+    "when": "The project defines no such tag.",
+    "remedy": "Read the project's tags with model.tags, or refresh the project."
+   },
+   {
+    "code": "tag_definition_archived",
+    "class": "conflict",
+    "when": "This tag is archived in the project.",
+    "remedy": "Choose a tag in use."
+   },
+   {
+    "code": "tag_not_for_kind",
+    "class": "invalid_input",
+    "when": "This tag is not set on this kind of model.",
+    "remedy": "Choose a tag that applies to it."
+   },
+   {
+    "code": "tag_one_value",
+    "class": "invalid_input",
+    "when": "This tag takes one value.",
+    "remedy": "Give one value."
+   },
+   {
+    "code": "consumer_grouping_projection_stale",
+    "class": "conflict",
+    "when": "The project's tags changed since the supplied projection_sha256 was computed.",
+    "remedy": "Recompute model.tag_projection and preview the grouping again."
+   },
+   {
+    "code": "consumer_grouping_unmapped",
+    "class": "invalid_input",
+    "when": "The grouping plan does not cover every selected model or active group.",
+    "remedy": "Provide bindings covering all active groups or refresh the model set."
+   }
+  ],
+  "requires": [],
+  "reads": [
+   "model.tag_definitions",
+   "model.tags",
+   "model.tag_groupings"
+  ]
+ },
+ {
+  "usage": "ds model tag_migrate_apply --plan-digest <text> --project <text> --source-stream <text> [--default-object-kind <text>] [--resolutions <json>]",
+  "id": "model.tag_migrate_apply",
+  "summary": "Apply a previewed legacy tag migration with read-back reconciliation.",
+  "purpose": "Verifies plan_digest, commits fenced moves to model.tag_definitions and model.tags without creating model revisions or versions, preserves unresolved records, and reconciles by read-back.",
+  "arguments": {
+   "type": "object",
+   "properties": {
+    "default_object_kind": {
+     "type": "string",
+     "description": "Optional fallback object kind used only when a legacy definition omits applies_to or a model head lacks kind."
+    },
+    "plan_digest": {
+     "type": "string",
+     "description": "Fencing plan_digest returned by model.tag_migrate_preview."
+    },
+    "project": {
+     "type": "string",
+     "description": "The project whose legacy tag records to migrate."
+    },
+    "resolutions": {
+     "type": "object",
+     "description": "Optional explicit operator resolutions: {targets?: {legacy_ref: model_id}, conflicts?: {\"model::def\": \"keep_shared\"|\"take_legacy\"}}."
+    },
+    "source_stream": {
+     "type": "string",
+     "description": "Retired legacy stream id to read from this device's store."
+    }
+   },
+   "required": [
+    "project",
+    "source_stream",
+    "plan_digest"
+   ]
+  },
+  "output": "{project, source_stream, reconciled, definitions_written, tags_written, expected_counts, readback_counts, mismatches, unresolved_preserved, plan_digest}",
+  "effect": "write_local",
+  "destructive": false,
+  "confirmation": "none",
+  "authority": "none",
+  "refusals": [
+   {
+    "code": "tag_project_local",
+    "class": "conflict",
+    "when": "Tags are a shared project's: this project is on this device only.",
+    "remedy": "Perform this action in a shared project."
+   },
+   {
+    "code": "tags_not_held",
+    "class": "unavailable",
+    "when": "This device does not yet hold the complete tag records for this project.",
+    "remedy": "Synchronize the project and try again."
+   },
+   {
+    "code": "tag_migration_plan_stale",
+    "class": "conflict",
+    "when": "Legacy or shared tag records changed since model.tag_migrate_preview.",
+    "remedy": "Run model.tag_migrate_preview again and apply with the fresh plan_digest."
+   }
+  ],
+  "requires": []
+ },
+ {
+  "usage": "ds model tag_migrate_inventory --source-stream <text> [--project <text>]",
+  "id": "model.tag_migrate_inventory",
+  "summary": "Inventory legacy tag records per device and project and archive raw bytes.",
+  "purpose": "Scans local, device-own, published, pending, and set-aside tables for source_stream without mutating legacy rows, snapshotting every discovered row into the read-only upgrade archive.",
+  "arguments": {
+   "type": "object",
+   "properties": {
+    "project": {
+     "type": "string",
+     "description": "Optional project id; omit to scan every project holding the legacy stream on this device."
+    },
+    "source_stream": {
+     "type": "string",
+     "description": "Retired legacy stream id to inventory across local, device-own, published, and waiting tables."
+    }
+   },
+   "required": [
+    "source_stream"
+   ]
+  },
+  "output": "{source_stream, locations?, project?, archived_new?, raw_rows?, definitions_found?, targets_found?, explicit_clears?}",
+  "effect": "read",
+  "destructive": false,
+  "confirmation": "none",
+  "authority": "none",
+  "refusals": [],
+  "requires": []
+ },
+ {
+  "usage": "ds model tag_migrate_legacy_read --project <text> --source-stream <text>",
+  "id": "model.tag_migrate_legacy_read",
+  "summary": "Read preserved raw legacy tag records from the one-time upgrade archive.",
+  "purpose": "One-time upgrade reader outside normal plugin runtime paths: returns all preserved raw legacy snapshots and migration timestamps for audit or manual recovery.",
+  "arguments": {
+   "type": "object",
+   "properties": {
+    "project": {
+     "type": "string",
+     "description": "The project id."
+    },
+    "source_stream": {
+     "type": "string",
+     "description": "Retired legacy stream id whose preserved archive to inspect."
+    }
+   },
+   "required": [
+    "project",
+    "source_stream"
+   ]
+  },
+  "output": "{project, source_stream, records: [{source, key, sha256, value, captured_at, migrated_at?}]}",
+  "effect": "read",
+  "destructive": false,
+  "confirmation": "none",
+  "authority": "none",
+  "refusals": [],
+  "requires": []
+ },
+ {
+  "usage": "ds model tag_migrate_preview --project <text> --source-stream <text> [--default-object-kind <text>] [--resolutions <json>]",
+  "id": "model.tag_migrate_preview",
+  "summary": "Preview idempotent migration from a legacy tag stream to shared model tags.",
+  "purpose": "Snapshots raw legacy records, matches strictly by immutable ids (never labels), reports ambiguities, incompatible definitions, and conflicts without silent overrides, and returns plan_digest.",
+  "arguments": {
+   "type": "object",
+   "properties": {
+    "default_object_kind": {
+     "type": "string",
+     "description": "Optional fallback object kind used only when a legacy definition omits applies_to or a model head lacks kind."
+    },
+    "project": {
+     "type": "string",
+     "description": "The project whose legacy tag records to migrate."
+    },
+    "resolutions": {
+     "type": "object",
+     "description": "Optional explicit operator resolutions: {targets?: {legacy_ref: model_id}, conflicts?: {\"model::def\": \"keep_shared\"|\"take_legacy\"}}."
+    },
+    "source_stream": {
+     "type": "string",
+     "description": "Retired legacy stream id to read from this device's store."
+    }
+   },
+   "required": [
+    "project",
+    "source_stream"
+   ]
+  },
+  "output": "{project, source_stream, governed, counts, definitions, assignments, unresolved, plan_digest}",
+  "effect": "read",
+  "destructive": false,
+  "confirmation": "none",
+  "authority": "none",
+  "refusals": [
+   {
+    "code": "tags_not_held",
+    "class": "unavailable",
+    "when": "This device does not yet hold the complete tag records for this project.",
+    "remedy": "Synchronize the project and try again."
+   }
+  ],
+  "requires": []
+ },
+ {
+  "usage": "ds model tag_projection --definition-ids <text>… --models <key>… --object-kind <text> --project <text> [--kind-objects <json>]",
+  "id": "model.tag_projection",
+  "summary": "Build a canonical tag projection and SHA-256 for selected models.",
+  "purpose": "Produces a deterministic ds-report.design-tags/v3 projection over pinned ordered single-valued definition ids (empty list = ungrouped) and its exact SHA-256.",
+  "arguments": {
+   "type": "object",
+   "properties": {
+    "definition_ids": {
+     "type": "array",
+     "description": "Ordered single-valued definition ids (empty list produces an intentionally ungrouped projection).",
+     "items": {
+      "type": "string"
+     }
+    },
+    "kind_objects": {
+     "type": "object",
+     "description": "Map from model kind id to project record object kind; filled by the core from installed manifests."
+    },
+    "models": {
+     "type": "array",
+     "description": "Explicit immutable model ids included in this projection.",
+     "items": {
+      "type": "document"
+     },
+     "stream": "model.heads"
+    },
+    "object_kind": {
+     "type": "string",
+     "description": "Target model object kind for every model in the projection."
+    },
+    "project": {
+     "type": "string",
+     "description": "The project id."
+    }
+   },
+   "required": [
+    "project",
+    "object_kind",
+    "models",
+    "definition_ids"
+   ]
+  },
+  "output": "{schema, object_kind, definition_ids, ungrouped, projection, projection_sha256, model_count}",
+  "effect": "read",
+  "destructive": false,
+  "confirmation": "none",
+  "authority": "none",
+  "refusals": [
+   {
+    "code": "model_unknown",
+    "class": "invalid_input",
+    "when": "This device holds no such model in the project.",
+    "remedy": "List the project's models with model.list."
+   },
+   {
+    "code": "model_deleted",
+    "class": "conflict",
+    "when": "This model is deleted.",
+    "remedy": "Refresh the project's models."
+   },
+   {
+    "code": "tag_definition_unknown",
+    "class": "invalid_input",
+    "when": "The project defines no such tag.",
+    "remedy": "Read the project's tags with model.tags, or refresh the project."
+   },
+   {
+    "code": "tag_definition_archived",
+    "class": "conflict",
+    "when": "This tag is archived in the project.",
+    "remedy": "Choose a tag in use."
+   },
+   {
+    "code": "tag_not_for_kind",
+    "class": "invalid_input",
+    "when": "This tag is not set on this kind of model.",
+    "remedy": "Choose a tag that applies to it."
+   },
+   {
+    "code": "tag_one_value",
+    "class": "invalid_input",
+    "when": "This tag takes one value.",
+    "remedy": "Give one value."
+   }
+  ],
+  "requires": [],
+  "reads": [
+   "model.tag_definitions",
+   "model.tags"
+  ]
+ },
+ {
+  "usage": "ds model tag_query --filters <json>… --project <text> [--after <text>] [--kind-objects <json>] [--limit <number>] [--match all|any] [--object-kind <text>]",
+  "id": "model.tag_query",
+  "summary": "Query models by typed tag filters across any model kind.",
+  "purpose": "Evaluates typed tag predicates (exists, missing, equals, not_equals, any_of, all_of, contains, prefix, gt, gte, lt, lte) across project models while enforcing choice vocabulary and exact casing.",
+  "arguments": {
+   "type": "object",
+   "properties": {
+    "after": {
+     "type": "string",
+     "description": "Pagination cursor returned by a previous model.tag_query page."
+    },
+    "filters": {
+     "type": "array",
+     "description": "Up to 20 typed tag filters [{definition, op, value?, values?}].",
+     "items": {
+      "type": "object"
+     }
+    },
+    "kind_objects": {
+     "type": "object",
+     "description": "Map from model kind id to project record object kind; filled by the core from installed manifests."
+    },
+    "limit": {
+     "type": "integer",
+     "description": "Maximum models to return."
+    },
+    "match": {
+     "type": "string",
+     "description": "Combine filters with all (AND) or any (OR); defaults to all.",
+     "enum": [
+      "all",
+      "any"
+     ],
+     "default": "all"
+    },
+    "object_kind": {
+     "type": "string",
+     "description": "Optional object kind filter; omit to query across every model kind."
+    },
+    "project": {
+     "type": "string",
+     "description": "The project whose models to query."
+    }
+   },
+   "required": [
+    "project",
+    "filters"
+   ]
+  },
+  "output": "{models: [{model, object_kind, kind, name, tags}], count, total_scanned, after?}",
+  "effect": "read",
+  "destructive": false,
+  "confirmation": "none",
+  "authority": "none",
+  "refusals": [
+   {
+    "code": "tag_definition_unknown",
+    "class": "invalid_input",
+    "when": "The project defines no such tag.",
+    "remedy": "Read the project's tags with model.tags, or refresh the project."
+   },
+   {
+    "code": "tag_value_case_mismatch",
+    "class": "invalid_input",
+    "when": "A value matches an allowed choice only with different letter casing.",
+    "remedy": "Use the exact canonical casing listed by model.tags."
+   },
+   {
+    "code": "tag_value_unknown",
+    "class": "invalid_input",
+    "when": "A value is not one this tag allows.",
+    "remedy": "Choose among its values, as model.tags lists them."
+   },
+   {
+    "code": "tag_query_invalid",
+    "class": "invalid_input",
+    "when": "The filter list is malformed, exceeds 20 filters, or uses an invalid operator/operand.",
+    "remedy": "Provide at most 20 valid filters matching each definition's value_type."
+   }
+  ],
+  "requires": [],
+  "reads": [
+   {
+    "stream": "model.heads",
+    "limit": 1000
+   },
+   "model.tag_definitions",
+   "model.tags"
+  ]
+ },
+ {
+  "usage": "ds model tags --project <text> [--definition <text>] [--include-archived] [--kind <text>] [--model <text>] [--require-complete]",
+  "id": "model.tags",
+  "summary": "Read the project's tags.",
+  "purpose": "Answers the project's tag definitions (including governance, hierarchy, applicability, and stable value ids) and model assignments, plus whether held tag streams are complete. Nothing is fetched.",
+  "arguments": {
+   "type": "object",
+   "properties": {
+    "definition": {
+     "type": "string",
+     "description": "Only this tag definition and its assignments, by definition id."
+    },
+    "include_archived": {
+     "type": "boolean",
+     "description": "Include archived tag definitions in the response."
+    },
+    "kind": {
+     "type": "string",
+     "description": "Only definitions and tags applicable to this object kind."
+    },
+    "model": {
+     "type": "string",
+     "description": "Only the tags of this model, by its id."
+    },
+    "project": {
+     "type": "string",
+     "description": "The project whose tags to read."
+    },
+    "require_complete": {
+     "type": "boolean",
+     "description": "Refuse with tags_not_held if the device has not finished pulling tag streams."
+    }
+   },
+   "required": [
+    "project"
+   ]
+  },
+  "output": "{complete, definitions: [{definition, name, value_type, cardinality, state, management, writable, values, applies_to, version, ...}], tags: [{assignment_id, model, object_kind, definition, values, value_ids?, typed_values?, management, managed_by?, version}]}",
+  "effect": "read",
+  "destructive": false,
+  "confirmation": "none",
+  "authority": "none",
+  "refusals": [
+   {
+    "code": "tags_not_held",
+    "class": "unavailable",
+    "when": "This device does not yet hold the complete tag records for this project.",
+    "remedy": "Synchronize the project and try again."
+   }
+  ],
+  "requires": [],
+  "reads": [
+   "model.tag_definitions",
+   "model.tags"
+  ]
+ },
+ {
+  "usage": "ds model unsaved [--project <text>]",
+  "id": "model.unsaved",
+  "summary": "List what is not saved in a project.",
+  "purpose": "Every model and other work a person changed on this device and has not saved, of every plugin, as each plugin says it now (its manifest's `leaving`). A row carries its save and its opening; one that cannot be saved now says why and what to do. Read on this device alone.",
+  "arguments": {
+   "type": "object",
+   "properties": {
+    "project": {
+     "type": "string",
+     "description": "The project; the open one when left out."
+    }
+   }
+  },
+  "output": "{unsaved: [{project, plugin, name, kind?, model?, id?, save?: {command, args}, open?: {command, args}, said?}]}.",
+  "effect": "read",
+  "destructive": false,
+  "confirmation": "none",
+  "authority": "none",
+  "refusals": [],
+  "requires": []
+ },
+ {
+  "usage": "ds model version --model <key> --project <text> --reason <text> [--milestone <text>] [--revision <text>]",
+  "id": "model.version",
+  "summary": "Start a model's next version, deliberately, for a submission.",
+  "purpose": "Starts the model's next version on its latest revision, with its reason (a submission). A save never starts one.",
+  "arguments": {
+   "type": "object",
+   "properties": {
+    "milestone": {
+     "type": "string",
+     "description": "What this version is called where it is handed over, such as the submission's name."
+    },
+    "model": {
+     "type": "document",
+     "description": "The model's id.",
+     "stream": "model.heads"
+    },
+    "project": {
+     "type": "string",
+     "description": "The project the model is in."
+    },
+    "reason": {
+     "type": "string",
+     "description": "Why this version, such as the submission it is for."
+    },
+    "revision": {
+     "type": "string",
+     "description": "The revision the person looked at; the latest held unless given."
+    }
+   },
+   "required": [
+    "project",
+    "model",
+    "reason"
+   ]
+  },
+  "output": "{model, state, version_started, base, waiting: true}",
+  "effect": "write_local",
+  "destructive": false,
+  "confirmation": "none",
+  "authority": "none",
+  "refusals": [
+   {
+    "code": "model_base_moved",
+    "class": "conflict",
+    "when": "Someone saved this model since the revision looked at.",
+    "remedy": "Look at the latest revision, then ask again."
+   },
+   {
+    "code": "model_unknown",
+    "class": "invalid_input",
+    "when": "This device holds no such model in the project.",
+    "remedy": "List the project's models with model.list."
+   },
+   {
+    "code": "model_reason_missing",
+    "class": "invalid_input",
+    "when": "A reason is needed.",
+    "remedy": "Say why, in a few words."
+   },
+   {
+    "code": "model_deleted",
+    "class": "conflict",
+    "when": "This model is already deleted.",
+    "remedy": "Refresh the project's models."
+   }
+  ],
+  "requires": [],
+  "writes": [
+   "model.heads"
+  ]
+ },
+ {
+  "usage": "ds model versions --model <key> --project <text>",
+  "id": "model.versions",
+  "summary": "List a model's versions and saves, as the project keeps them now.",
+  "purpose": "Asks the project for the model's versions and saves on each press, keeps what it answers, and answers each save as the project lists it, newest version first, with whether its file is on this device. With no connection it answers what the device holds and says since when; it brings no file.",
+  "arguments": {
+   "type": "object",
+   "properties": {
+    "model": {
+     "type": "document",
+     "description": "The model's id.",
+     "stream": "model.versions",
+     "fetch": true
+    },
+    "project": {
+     "type": "string",
+     "description": "The project the model is in."
+    }
+   },
+   "required": [
+    "project",
+    "model"
+   ]
+  },
+  "output": "{model, rows: [<the save as the project lists it: version, revision_id, revision_ordinal_within_version, ...>], more, files: [{revision, digest, size, held}], held: {complete, kept_at}}",
+  "effect": "read",
+  "destructive": false,
+  "confirmation": "none",
+  "authority": "none",
+  "refusals": [
+   {
+    "code": "model_unknown",
+    "class": "invalid_input",
+    "when": "The project keeps no such model.",
+    "remedy": "List the project's models with model.list."
+   }
+  ],
+  "requires": []
+ }
+]

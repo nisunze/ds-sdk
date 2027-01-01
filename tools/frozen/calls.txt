@@ -1,0 +1,11 @@
+# Every frozen call and answer, with the SHA-256 of its bytes. Lines are only added.
+1537f8a5928d8956c1db920b851375e56cab790380839add8e0fd59f7aaac20d  answers/v1.4.528/barest.json
+f2a219c74acf238716fb2f81c865808bd1346b54e4c1d354c4f9761ba724ef32  answers/v1.4.528/envelopes-barest.json
+f82bb95f84a2261f885e523e1b0521b360543f8dee900ee6344e5164f1eb160e  answers/v1.4.528/envelopes-least.json
+13f6a9ef85b6999c8076def23d527bd8b6bc4027464f970abd7518c945e6f853  answers/v1.4.528/envelopes.json
+46870842189325798e6ef43e73d3a370363121ce1099a8766aa81e0840c5580f  answers/v1.4.528/every-member.json
+10fcc960366df2d6f3859e9f9482365361cb29253ffd3d2ec5bdf5e5abfa6dae  answers/v1.4.528/least.json
+b1f4ed06438bf10343c05c29aec44f6074307b9adea0948d74f26113a8595e7f  calls/v1.4.528/barest.json
+ef1cae840453477d46021d2452ad4ad8456a82984127ec3e3e95216fa12ee357  calls/v1.4.528/every-member.json
+f7d04dbd4f43faed6c1525fde9e4e40ea30d4c6a1cdd9624d9f6c10440a23217  calls/v1.4.528/from-a-newer-core.json
+64f8eb8da3fdfb14a870f12f22f7ec66092e57241a3be6c695189714c48a9a32  calls/v1.4.528/least.json

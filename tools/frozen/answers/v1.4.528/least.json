@@ -1,0 +1,31 @@
+[
+{
+"data":null,
+"layers":[{"geojson":null,"empty":{"said":"","next":{"command":""}}}],
+"layers_replace":[],
+"layers_append":[],
+"layers_append_by":{"a name":{"field":"","value":null}},
+"layer_names":{},
+"edits":{"a name":{}},
+"commit":[{"stream":"","put":{"key":"","value":null},"delete":{"key":""}}],
+"made":[{"base64":"AA==","media_type":""}],
+"notify":[{"key":"","said":""}],
+"then":[{"command":""}],
+"upload":[{"stream":"","key":"","name":"","class":"file"}],
+"more":{"command":""},
+"session":{"subject":"","email":"","token":"","expires":0},
+"holds":{"layer":"","area":[0.0,0.0,0.0,0.0],"made":0,"then":[{"from":0,"length":0}]}
+},
+{
+"needs":{"http":[{"method":"","url":"https://example.invalid/a","body_part":{"from":0,"to":0},"save_blob":{"limit":0}}],"documents":[{"stream":"","key":""}],"file_parts":[{"digest":"0000000000000000000000000000000000000000000000000000000000000000","from":0,"length":0}],"layer_ranges":[{"layer":"","from":0,"length":0}],"public_ranges":[{"url":"https://example.invalid/a","from":0,"length":0}],"invocations":[{"key":"","command":""}],"bring":[{"stream":"","key":"","file":""}]}
+},
+{
+"pulled":{"cursor":"","ops":[{"put":{"key":"","value":null},"delete":{"key":""}}],"also":{"a name":{"cursor":"","ops":[{"put":{"key":"","value":null},"delete":{"key":""}}],"export":{"media_type":"","files":[{"url":"https://example.invalid/a","size":0,"checksum":{"algorithm":"","value":""}}]},"refused":{"class":"conflict","code":"","message":"","next":[{"command":""}]}}},"export":{"media_type":"","files":[{"url":"https://example.invalid/a","size":0,"checksum":{"algorithm":"","value":""}}]},"refused":{"class":"conflict","code":"","message":"","next":[{"command":""}]}}
+},
+{"published":{"ops":[{"put":{"key":"","value":null},"delete":{"key":""}}]}},
+{"uploaded":{"ops":[{"put":{"key":"","value":null},"delete":{"key":""}}],"also":{"a name":[{"put":{"key":"","value":null},"delete":{"key":""}}]}}},
+{"uploading":{}},
+{"downloaded":{"digest":"0000000000000000000000000000000000000000000000000000000000000000","addresses":[{"key":"","file":"","signed":null,"seconds":0}]}},
+{"refusal":{"code":"","message":"","next":[{"command":""}]}},
+{"data":null}
+]

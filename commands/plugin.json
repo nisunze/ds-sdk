@@ -1,0 +1,1026 @@
+[
+ {
+  "usage": "ds plugin available [--available-limit <number>] [--find <text>] [--fresh] [--limit <number>] [--selected <text>…] [--show all|installed|available|carried|updates]",
+  "id": "plugin.available",
+  "summary": "Every plugin installed or offered, each with its state and its buttons.",
+  "purpose": "The plugin store, from Settings: the plugins this installation holds or carries and those the deployment's catalogue offers, by name. Each row says its state and the actions it offers, which are the store's buttons. The catalogue is read when it can be and kept, so the store opens with no connection and says from when its list is.",
+  "arguments": {
+   "type": "object",
+   "properties": {
+    "available_limit": {
+     "type": "integer",
+     "description": "How many available plugins to show, 25 by default; installed plugins are always shown whole."
+    },
+    "find": {
+     "type": "string",
+     "description": "Words every plugin listed has in its name or id, accents and case aside."
+    },
+    "fresh": {
+     "type": "boolean",
+     "description": "true: the deployment's catalogue is read now, whatever else is asked, as when a person opens the store or presses Refresh. Without it a look that only finds, shows, pages or selects reads the catalogue as it was read last while this program runs."
+    },
+    "limit": {
+     "type": "integer",
+     "description": "How many plugins to show when paging explicitly; more gives the next 25."
+    },
+    "selected": {
+     "type": "array",
+     "description": "The plugins a person picked, by their ids: the answer then carries `selection`, the buttons that apply to all of them at once, each with its label and one invocation naming them.",
+     "items": {
+      "type": "string"
+     }
+    },
+    "show": {
+     "type": "string",
+     "description": "Which plugins to show: all (by default), installed, available, carried or updates.",
+     "enum": [
+      "all",
+      "installed",
+      "available",
+      "carried",
+      "updates"
+     ]
+    }
+   }
+  },
+  "output": "{layout: \"place\", title, subject, as_of?, find: {label, placeholder}, show: {label, choices: [{show, label, count, pressed, invocation}]}, columns: [{key, label, wide?, num?, strong?, mono?}], groups: [{group, heading, untickable?, action?: {id, label}, tick?, rows: [{row, plugin, actions: [{id, label, icon, enabled, reason?, invocation?}], facts: [{label, text}], cells: {name, from, brings, state: {text, tone}, version, size, updated: {at} | \"\"}}]}], thing: {selected, pick, act, icon}, bulk, empty?, shown, more?, done, plugins: [{plugin, name, summary?, state, installed?: {digest, version?}, offered?: {digest, version?, size?}, commands?: {ready, waiting, conflicted, not_built}, fault?, actions}], catalogue: {fresh, as_of?, problem?}, selection?: {count, actions: [{id, label, icon, count, invocation}]}, ticks: {state, selected, entries: [{id, label, icon, enabled, reason?, invocation}]}}: the store's dialog as drawn, every word in the person's language; a group's action is the row action its button makes, and its tick is its header's box {state, label, invocation}; more is the invocation that shows 25 more; selection, with `selected`, is the buttons that apply to the picked plugins at once; ticks is how much of what is shown is ticked (none, some, all) with Select all and Clear the selection, each one invocation.",
+  "effect": "read",
+  "destructive": false,
+  "confirmation": "none",
+  "authority": "none",
+  "refusals": [],
+  "requires": []
+ },
+ {
+  "usage": "ds plugin consent --address <text> --plugin <text>",
+  "id": "plugin.consent",
+  "summary": "Say yes, once, to a plugin sending what it reads to an address off this computer.",
+  "purpose": "A plugin that may read any command's answer and connects to an address off this computer asks the person once before its first request there (consent_required). This asks the question in the address's words and keeps the yes on this device for that plugin and address, until plugin.consent_revoke takes it back or the plugin is removed.",
+  "arguments": {
+   "type": "object",
+   "properties": {
+    "address": {
+     "type": "string",
+     "description": "One of the addresses the plugin speaks to, as plugin.list shows them under speaks_to."
+    },
+    "plugin": {
+     "type": "string",
+     "description": "The plugin id, as plugin.list shows it."
+    }
+   },
+   "required": [
+    "plugin",
+    "address"
+   ]
+  },
+  "output": "{plugin, address, allowed: true, said}",
+  "effect": "write_local",
+  "destructive": false,
+  "confirmation": "required",
+  "question": {
+   "title": "What this plugin reads may be sent to this address.",
+   "detail": "Your answer is kept on this device; you can take it back.",
+   "yes": "Allow",
+   "no": "Not now"
+  },
+  "authority": "none",
+  "refusals": [
+   {
+    "code": "plugin_unknown",
+    "class": "invalid_input",
+    "when": "No plugin of that id is installed.",
+    "remedy": "List the installed plugins with plugin.list."
+   },
+   {
+    "code": "address_undeclared",
+    "class": "invalid_input",
+    "when": "The plugin does not say it connects to that address.",
+    "remedy": "Name one of the addresses plugin.list shows under the plugin's speaks_to."
+   }
+  ],
+  "requires": []
+ },
+ {
+  "usage": "ds plugin consent_revoke --address <text> --plugin <text>",
+  "id": "plugin.consent_revoke",
+  "summary": "Take back a yes given to a plugin sending what it reads to an address.",
+  "purpose": "Forgets on this device the person's yes for that plugin and address: its next request there asks again. Taking back a yes that was never given changes nothing.",
+  "arguments": {
+   "type": "object",
+   "properties": {
+    "address": {
+     "type": "string",
+     "description": "One of the addresses the plugin speaks to, as plugin.list shows them under speaks_to."
+    },
+    "plugin": {
+     "type": "string",
+     "description": "The plugin id, as plugin.list shows it."
+    }
+   },
+   "required": [
+    "plugin",
+    "address"
+   ]
+  },
+  "output": "{plugin, address, allowed: false, said}",
+  "effect": "write_local",
+  "destructive": false,
+  "confirmation": "none",
+  "authority": "none",
+  "refusals": [],
+  "requires": []
+ },
+ {
+  "usage": "ds plugin conversations",
+  "id": "plugin.conversations",
+  "summary": "List the conversations the plugins here hold: what can be talked to beside people.",
+  "purpose": "Each ready plugin that can be talked to says so in its manifest; this lists them in plugin order, by their words in the person's language and their icon, for whatever draws conversations to list them beside the person's own. Read from this device alone, with no connection.",
+  "arguments": {
+   "type": "object",
+   "properties": {}
+  },
+  "output": "{conversations: [{id, plugin, label, icon}]}: id is <plugin>.<id>.",
+  "effect": "read",
+  "destructive": false,
+  "confirmation": "none",
+  "authority": "none",
+  "refusals": [],
+  "requires": []
+ },
+ {
+  "usage": "ds plugin converse --conversation <text> --text <text> [--project <text>]",
+  "id": "plugin.converse",
+  "summary": "Say something in a conversation a plugin holds, and read its reply.",
+  "purpose": "The text goes to the plugin's own ask, with the project where that ask takes one; its answer is the reply, as the plugin gives it: answer, and as given sources and actions. The core keeps nothing of it: whatever draws the conversation keeps what was said.",
+  "arguments": {
+   "type": "object",
+   "properties": {
+    "conversation": {
+     "type": "string",
+     "description": "The conversation, <plugin>.<id>, as plugin.conversations gives it."
+    },
+    "project": {
+     "type": "string",
+     "description": "The project the conversation is in, handed to an ask that takes one."
+    },
+    "text": {
+     "type": "string",
+     "description": "What the person says, in their words."
+    }
+   },
+   "required": [
+    "conversation",
+    "text"
+   ]
+  },
+  "output": "The ask's answer as it is: {answer, sources?: [{label, invocation?}], actions?: [{label, invocation}], ...}.",
+  "effect": "read",
+  "destructive": false,
+  "confirmation": "none",
+  "authority": "none",
+  "refusals": [
+   {
+    "code": "conversation_unknown",
+    "class": "invalid_input",
+    "when": "No plugin on this device holds that conversation.",
+    "remedy": "List the conversations with plugin.conversations."
+   },
+   {
+    "code": "conversation_unanswered",
+    "class": "unavailable",
+    "when": "The conversation did not answer: {said}",
+    "remedy": "Do what detail.remedy says, then say it again."
+   }
+  ],
+  "requires": []
+ },
+ {
+  "usage": "ds plugin fetch --plugin <text> [--item <text>] [--part <number>]",
+  "id": "plugin.fetch",
+  "summary": "Fetch the files and programs an installed plugin brings onto this device.",
+  "purpose": "A plugin may bring large files and a program it runs beside the application, each named in its manifest by its address, SHA-256, size and licence, and certified with its file. Installing it fetches them as work shown in Processing, one part at a time, and a fetch that stops goes on from what arrived; bytes that are not the file named are refused and nothing of them is kept. Without item, it leaves that work for what this device lacks; with item, it is one piece of it.",
+  "arguments": {
+   "type": "object",
+   "properties": {
+    "item": {
+     "type": "string",
+     "description": "One thing the plugin brings, as its row in plugin.list names it (file:<id>, program:<id>:<n>); without it, every thing this device lacks."
+    },
+    "part": {
+     "type": "integer",
+     "description": "The bytes the next request asks for; each piece sets it for the next.",
+     "asked": false
+    },
+    "plugin": {
+     "type": "string",
+     "description": "The plugin id, as plugin.list shows it."
+    }
+   },
+   "required": [
+    "plugin"
+   ]
+  },
+  "output": "Without item, {plugin, fetching: [{item, name, size, licence, work, said}], held: [item]}; with item, {progress: {done, total, said}} while it goes on, then {plugin, item, held: true}.",
+  "effect": "write_local",
+  "destructive": false,
+  "confirmation": "none",
+  "authority": "none",
+  "refusals": [
+   {
+    "code": "plugin_unknown",
+    "class": "invalid_input",
+    "when": "No plugin of that id is installed.",
+    "remedy": "List the installed plugins with plugin.list."
+   },
+   {
+    "code": "brought_unknown",
+    "class": "invalid_input",
+    "when": "The plugin brings no such item to this device.",
+    "remedy": "Read the plugin's row in plugin.list for what it brings."
+   },
+   {
+    "code": "brought_digest_mismatch",
+    "class": "failed",
+    "when": "The bytes fetched are not the file the plugin names; nothing of them was kept.",
+    "remedy": "Tell the plugin's publisher: the address no longer serves the file its manifest names."
+   },
+   {
+    "code": "program_not_laid",
+    "class": "failed",
+    "when": "The program the plugin brings could not be laid out on this computer; nothing of it was kept.",
+    "remedy": "Read detail.reason; free some space or tell the plugin's publisher."
+   },
+   {
+    "code": "programs_not_here",
+    "class": "unavailable",
+    "when": "This plugin runs a program beside the application, which this device does not do.",
+    "remedy": "Use it in the application installed on a computer (Linux, Windows or macOS)."
+   }
+  ],
+  "requires": []
+ },
+ {
+  "usage": "ds plugin file get --file <text> --plugin <text>",
+  "id": "plugin.file.get",
+  "summary": "Fetch one file an installed plugin brings, as a person chose.",
+  "purpose": "A file a plugin brings only when asked (a model, a helper few need) is fetched as work shown in Processing, a part at a time, its bytes checked against the digest its certified manifest names; one this device has not the room for is refused first, in words. A file already here is said so.",
+  "arguments": {
+   "type": "object",
+   "properties": {
+    "file": {
+     "type": "string",
+     "description": "One file the plugin brings, by its id, as plugin.files lists it."
+    },
+    "plugin": {
+     "type": "string",
+     "description": "The plugin id, as plugin.list shows it."
+    }
+   },
+   "required": [
+    "plugin",
+    "file"
+   ]
+  },
+  "output": "{plugin, file, held, fetching?: {item, name, size, licence, work, said}, said?}",
+  "effect": "write_local",
+  "destructive": false,
+  "confirmation": "none",
+  "authority": "none",
+  "refusals": [
+   {
+    "code": "plugin_unknown",
+    "class": "invalid_input",
+    "when": "No plugin of that id is installed.",
+    "remedy": "List the installed plugins with plugin.list."
+   },
+   {
+    "code": "brought_unknown",
+    "class": "invalid_input",
+    "when": "The plugin brings no such item to this device.",
+    "remedy": "List what it brings with plugin.files."
+   },
+   {
+    "code": "programs_not_here",
+    "class": "unavailable",
+    "when": "This plugin runs a program beside the application, which this device does not do.",
+    "remedy": "Use it in the application installed on a computer (Linux, Windows or macOS)."
+   },
+   {
+    "code": "not_enough_space",
+    "class": "failed",
+    "when": "This device has not the room for the file.",
+    "remedy": "Free some space, then fetch it again."
+   }
+  ],
+  "requires": []
+ },
+ {
+  "usage": "ds plugin file remove --file <text> --plugin <text>",
+  "id": "plugin.file.remove",
+  "summary": "Let go of one file a plugin brings, on this device.",
+  "purpose": "Frees the room a file a plugin brought takes on this device; another plugin that brings the same file keeps it. It can be fetched again with plugin.file.get.",
+  "arguments": {
+   "type": "object",
+   "properties": {
+    "file": {
+     "type": "string",
+     "description": "One file the plugin brings, by its id, as plugin.files lists it."
+    },
+    "plugin": {
+     "type": "string",
+     "description": "The plugin id, as plugin.list shows it."
+    }
+   },
+   "required": [
+    "plugin",
+    "file"
+   ]
+  },
+  "output": "{plugin, file, held: false, said}",
+  "effect": "write_local",
+  "destructive": false,
+  "confirmation": "none",
+  "authority": "none",
+  "refusals": [
+   {
+    "code": "plugin_unknown",
+    "class": "invalid_input",
+    "when": "No plugin of that id is installed.",
+    "remedy": "List the installed plugins with plugin.list."
+   },
+   {
+    "code": "brought_unknown",
+    "class": "invalid_input",
+    "when": "The plugin brings no such item to this device.",
+    "remedy": "List what it brings with plugin.files."
+   },
+   {
+    "code": "programs_not_here",
+    "class": "unavailable",
+    "when": "This plugin runs a program beside the application, which this device does not do.",
+    "remedy": "Use it in the application installed on a computer (Linux, Windows or macOS)."
+   }
+  ],
+  "requires": []
+ },
+ {
+  "usage": "ds plugin files --plugin <text>",
+  "id": "plugin.files",
+  "summary": "List the files an installed plugin brings and which this device holds.",
+  "purpose": "Every file a plugin brings, with its size in the person's words, its licence, whether it comes only when asked, whether this device holds it, and the press that fetches or lets it go. Read from this device alone.",
+  "arguments": {
+   "type": "object",
+   "properties": {
+    "plugin": {
+     "type": "string",
+     "description": "The plugin id, as plugin.list shows it."
+    }
+   },
+   "required": [
+    "plugin"
+   ]
+  },
+  "output": "{plugin, files: [{file, name, size, size_said, licence, on_demand, held, actions: [{id, label, invocation}]}], said?}",
+  "effect": "read",
+  "destructive": false,
+  "confirmation": "none",
+  "authority": "none",
+  "refusals": [
+   {
+    "code": "plugin_unknown",
+    "class": "invalid_input",
+    "when": "No plugin of that id is installed.",
+    "remedy": "List the installed plugins with plugin.list."
+   }
+  ],
+  "requires": []
+ },
+ {
+  "usage": "ds plugin install [--digest <text>] [--from <file>] [--plugin <text>] [--plugins <text>…]",
+  "id": "plugin.install",
+  "summary": "Install one plugin file, so that its commands appear.",
+  "purpose": "Reads one plugin file, checks its digest and its manifest, holds it on this device and registers its commands. Installing the same file again changes nothing; another file of the same plugin replaces it. A module computes only on what a call hands it.",
+  "arguments": {
+   "type": "object",
+   "properties": {
+    "digest": {
+     "type": "string",
+     "description": "The SHA-256 the file must have, in lowercase hex; install this file and no other."
+    },
+    "from": {
+     "type": "file",
+     "description": "One plugin file: a local path, an https address, or on a page a file the person picks."
+    },
+    "plugin": {
+     "type": "string",
+     "description": "A plugin the deployment's catalogue offers, by its id as plugin.available lists it, in place of from."
+    },
+    "plugins": {
+     "type": "array",
+     "description": "Several plugins at once, by their ids, in place of plugin: each is done in turn, and its outcome is said beside its id.",
+     "items": {
+      "type": "string"
+     }
+    }
+   }
+  },
+  "output": "{plugin, digest, changed, waiting?: [{at, id?, reason}]}: waiting lists the parts of the file this application could not take, each by where it is written.",
+  "effect": "write_local",
+  "destructive": false,
+  "confirmation": "none",
+  "authority": "none",
+  "refusals": [
+   {
+    "code": "needs_newer_core",
+    "class": "unavailable",
+    "when": "Needs a newer Data Solutions: update the application.",
+    "remedy": "Update the application; the plugin's file before it stays meanwhile."
+   },
+   {
+    "code": "plugin_dependencies_missing",
+    "class": "unavailable",
+    "when": "A required plugin is unavailable.",
+    "remedy": "Install the plugins named in detail.missing, then try again."
+   },
+   {
+    "code": "plugin_withdrawn",
+    "class": "conflict",
+    "when": "The deployment withdrew this plugin file.",
+    "remedy": "Install the file the catalogue offers now with plugin.install {plugin}."
+   },
+   {
+    "code": "plugin_unoffered",
+    "class": "invalid_input",
+    "when": "The deployment's catalogue offers no plugin of that id.",
+    "remedy": "List what can be installed with plugin.available."
+   },
+   {
+    "code": "plugin_unfit",
+    "class": "unavailable",
+    "when": "This tool needs a larger device than this one.",
+    "remedy": "Use it on a device that has what detail.needs says."
+   },
+   {
+    "code": "from_unreachable",
+    "class": "unavailable",
+    "when": "The file could not be read from the path or address given.",
+    "remedy": "Check the path or the address and try again."
+   },
+   {
+    "code": "digest_mismatch",
+    "class": "failed",
+    "when": "The file's SHA-256 is not the digest given.",
+    "remedy": "Check that this is the file meant, or give its own digest."
+   },
+   {
+    "code": "plugin_unreadable",
+    "class": "failed",
+    "when": "The file is not a WebAssembly module with one ds.manifest section of JSON.",
+    "remedy": "Install a plugin file built for this product."
+   },
+   {
+    "code": "manifest_refused",
+    "class": "invalid_input",
+    "when": "The plugin's manifest breaks a rule of the plugin door.",
+    "remedy": "Read detail.faults; the plugin's authors fix its manifest."
+   },
+   {
+    "code": "plugin_carried",
+    "class": "conflict",
+    "when": "The host carries a plugin of that id inside itself; no file replaces or removes it.",
+    "remedy": "Give the plugin another id, or use the one the host carries."
+   },
+   {
+    "code": "programs_not_here",
+    "class": "unavailable",
+    "when": "This plugin runs a program beside the application, which this device does not do.",
+    "remedy": "Use it in the application installed on a computer (Linux, Windows or macOS)."
+   }
+  ],
+  "requires": []
+ },
+ {
+  "usage": "ds plugin list",
+  "id": "plugin.list",
+  "summary": "List the installed plugins and how many of their commands are ready.",
+  "purpose": "Shows each plugin this device holds: its id, its file's digest, how many of its commands are ready, waiting, conflicted or not built (a command that declares only not_built refuses every call, so it is never counted ready), and why a held plugin registered nothing.",
+  "arguments": {
+   "type": "object",
+   "properties": {}
+  },
+  "output": "{plugins: [{plugin, digest, carried, deployment?, commands: {ready, waiting, conflicted, not_built}, fault?, waiting?: [{at, id?, reason}], speaks_to?: [{address, on_this_computer, asks, allowed?, said, action?}]}]}, sorted by plugin. carried says the host carries it inside itself; deployment marks the plugin the signed-in backend names to speak for it; waiting lists the parts of its file this application could not take; speaks_to, the addresses it connects to, and for one the person is asked about, their answer and the invocation that gives or takes it back; brings, the files and programs it brings onto this device: {here, size?, licences?, said, items?: [{item, name, size, licence, held}], held?, programs?: [{program, build, laid}], action?}.",
+  "effect": "read",
+  "destructive": false,
+  "confirmation": "none",
+  "authority": "none",
+  "refusals": [],
+  "requires": []
+ },
+ {
+  "usage": "ds plugin prepare --plugin <text>",
+  "id": "plugin.prepare",
+  "summary": "Make an installed plugin's module ready to call, so its first command is fast.",
+  "purpose": "The core does this itself when a plugin is installed or updated, and after a start for a module the host has not compiled yet, saying a word while it takes a moment.",
+  "arguments": {
+   "type": "object",
+   "properties": {
+    "plugin": {
+     "type": "string",
+     "description": "The plugin id, as plugin.list shows it."
+    }
+   },
+   "required": [
+    "plugin"
+   ]
+  },
+  "output": "{plugin, ready}: ready is false on a host that runs no plugin code.",
+  "effect": "write_local",
+  "destructive": false,
+  "confirmation": "none",
+  "authority": "none",
+  "refusals": [
+   {
+    "code": "plugin_unknown",
+    "class": "invalid_input",
+    "when": "No plugin of that id is installed.",
+    "remedy": "List the installed plugins with plugin.list."
+   },
+   {
+    "code": "plugin_unready",
+    "class": "failed",
+    "when": "The plugin's module could not be loaded.",
+    "remedy": "Read detail for why; updating or reinstalling the plugin may settle it."
+   }
+  ],
+  "requires": []
+ },
+ {
+  "usage": "ds plugin remove [--plugin <text>] [--plugins <text>…]",
+  "id": "plugin.remove",
+  "summary": "Remove an installed plugin and its file from this device.",
+  "purpose": "Removes the plugin's commands and the file this device holds. What required it waits again. The file can be installed again.",
+  "arguments": {
+   "type": "object",
+   "properties": {
+    "plugin": {
+     "type": "string",
+     "description": "The plugin id, as plugin.list shows it."
+    },
+    "plugins": {
+     "type": "array",
+     "description": "Several plugins at once, by their ids, in place of plugin: each is done in turn, and its outcome is said beside its id.",
+     "items": {
+      "type": "string"
+     }
+    }
+   }
+  },
+  "output": "{plugin, removed: true}.",
+  "effect": "write_local",
+  "destructive": true,
+  "confirmation": "required",
+  "question": {
+   "title": "Remove this plugin?",
+   "detail": "Its tabs and commands leave this device; what needs it waits until it is installed again.",
+   "yes": "Remove",
+   "no": "Keep"
+  },
+  "authority": "none",
+  "refusals": [
+   {
+    "code": "plugin_unknown",
+    "class": "invalid_input",
+    "when": "No plugin of that id is installed.",
+    "remedy": "List the installed plugins with plugin.list."
+   },
+   {
+    "code": "plugin_carried",
+    "class": "conflict",
+    "when": "The host carries a plugin of that id inside itself; no file replaces or removes it.",
+    "remedy": "Give the plugin another id, or use the one the host carries."
+   }
+  ],
+  "requires": []
+ },
+ {
+  "usage": "ds plugin renew [--plugin <text>] [--plugins <text>…]",
+  "id": "plugin.renew",
+  "summary": "Update an installed plugin by itself to the certified file the catalogue offers.",
+  "purpose": "Each time the catalogue is read, the core leaves this as work for every installed plugin for which the catalogue offers another file that the deployment certifies: Processing shows it, and the plugin's history says it was updated by itself. The installed file stays when the new one cannot be fetched or is refused. It also installs, from a certified file, a plugin the person's projects call for.",
+  "arguments": {
+   "type": "object",
+   "properties": {
+    "plugin": {
+     "type": "string",
+     "description": "The plugin id, as plugin.available lists it."
+    },
+    "plugins": {
+     "type": "array",
+     "description": "Several plugins at once, by their ids, in place of plugin: each is done in turn, and its outcome is said beside its id.",
+     "items": {
+      "type": "string"
+     }
+    }
+   }
+  },
+  "output": "The plugin's row, as plugin.available lists it.",
+  "effect": "write_local",
+  "destructive": false,
+  "confirmation": "none",
+  "authority": "none",
+  "refusals": [
+   {
+    "code": "plugin_unknown",
+    "class": "invalid_input",
+    "when": "No plugin of that id is installed.",
+    "remedy": "List the plugins with plugin.available."
+   },
+   {
+    "code": "plugin_carried",
+    "class": "conflict",
+    "when": "The host carries a plugin of that id inside itself; no file replaces or removes it.",
+    "remedy": "It is updated with the host itself."
+   },
+   {
+    "code": "plugin_current",
+    "class": "conflict",
+    "when": "The catalogue offers no other file of this plugin.",
+    "remedy": "Nothing to do: the installed file is the one offered, or the catalogue no longer lists it."
+   },
+   {
+    "code": "needs_newer_core",
+    "class": "unavailable",
+    "when": "Needs a newer Data Solutions: update the application.",
+    "remedy": "Update the application; the plugin's file before it stays meanwhile."
+   },
+   {
+    "code": "plugin_dependencies_missing",
+    "class": "unavailable",
+    "when": "A required plugin is unavailable.",
+    "remedy": "Install the plugins named in detail.missing, then try again."
+   },
+   {
+    "code": "from_unreachable",
+    "class": "unavailable",
+    "when": "The file could not be read from the path or address given.",
+    "remedy": "Connect, then try again; the installed file stays until then."
+   },
+   {
+    "code": "digest_mismatch",
+    "class": "failed",
+    "when": "The file's SHA-256 is not the digest given.",
+    "remedy": "Tell whoever runs the deployment: its catalogue names another file."
+   },
+   {
+    "code": "plugin_unreadable",
+    "class": "failed",
+    "when": "The file is not a WebAssembly module with one ds.manifest section of JSON.",
+    "remedy": "Tell whoever runs the deployment: its catalogue offers a file that is no plugin."
+   },
+   {
+    "code": "manifest_refused",
+    "class": "invalid_input",
+    "when": "The plugin's manifest breaks a rule of the plugin door.",
+    "remedy": "The installed file stays; tell the plugin's authors what detail.faults lists."
+   },
+   {
+    "code": "plugin_uncertified",
+    "class": "conflict",
+    "when": "The deployment does not certify the file the catalogue offers.",
+    "remedy": "It is not installed by itself; whoever may install a file nobody vouches for can press Update."
+   }
+  ],
+  "requires": []
+ },
+ {
+  "usage": "ds plugin update [--plugin <text>] [--plugins <text>…]",
+  "id": "plugin.update",
+  "summary": "Install the file the catalogue offers in place of the one installed.",
+  "purpose": "The store's Update button. The offered file is fetched, checked against the catalogue's digest and its manifest, and replaces the installed one; what the plugin kept in projects stays. Nothing changes when the file cannot be fetched or is refused.",
+  "arguments": {
+   "type": "object",
+   "properties": {
+    "plugin": {
+     "type": "string",
+     "description": "The plugin id, as plugin.available lists it."
+    },
+    "plugins": {
+     "type": "array",
+     "description": "Several plugins at once, by their ids, in place of plugin: each is done in turn, and its outcome is said beside its id.",
+     "items": {
+      "type": "string"
+     }
+    }
+   }
+  },
+  "output": "The plugin's row, as plugin.available lists it.",
+  "effect": "write_local",
+  "destructive": false,
+  "confirmation": "none",
+  "authority": "none",
+  "refusals": [
+   {
+    "code": "plugin_unknown",
+    "class": "invalid_input",
+    "when": "No plugin of that id is installed.",
+    "remedy": "List the plugins with plugin.available."
+   },
+   {
+    "code": "plugin_carried",
+    "class": "conflict",
+    "when": "The host carries a plugin of that id inside itself; no file replaces or removes it.",
+    "remedy": "It is updated with the host itself."
+   },
+   {
+    "code": "plugin_current",
+    "class": "conflict",
+    "when": "The catalogue offers no other file of this plugin.",
+    "remedy": "Nothing to do: the installed file is the one offered, or the catalogue no longer lists it."
+   },
+   {
+    "code": "needs_newer_core",
+    "class": "unavailable",
+    "when": "Needs a newer Data Solutions: update the application.",
+    "remedy": "Update the application; the plugin's file before it stays meanwhile."
+   },
+   {
+    "code": "plugin_dependencies_missing",
+    "class": "unavailable",
+    "when": "A required plugin is unavailable.",
+    "remedy": "Install the plugins named in detail.missing, then try again."
+   },
+   {
+    "code": "from_unreachable",
+    "class": "unavailable",
+    "when": "The file could not be read from the path or address given.",
+    "remedy": "Connect, then try again; the installed file stays until then."
+   },
+   {
+    "code": "digest_mismatch",
+    "class": "failed",
+    "when": "The file's SHA-256 is not the digest given.",
+    "remedy": "Tell whoever runs the deployment: its catalogue names another file."
+   },
+   {
+    "code": "plugin_unreadable",
+    "class": "failed",
+    "when": "The file is not a WebAssembly module with one ds.manifest section of JSON.",
+    "remedy": "Tell whoever runs the deployment: its catalogue offers a file that is no plugin."
+   },
+   {
+    "code": "manifest_refused",
+    "class": "invalid_input",
+    "when": "The plugin's manifest breaks a rule of the plugin door.",
+    "remedy": "The installed file stays; tell the plugin's authors what detail.faults lists."
+   }
+  ],
+  "requires": []
+ },
+ {
+  "usage": "ds plugin visibility list [--fresh]",
+  "id": "plugin.visibility.list",
+  "summary": "List plugin visibility policies with catalogue and device status.",
+  "purpose": "Reads every plugin's public/private policy, allowlist, and revision from the backend and joins it with the deployment's catalogue and this device's installed plugins.",
+  "arguments": {
+   "type": "object",
+   "properties": {
+    "fresh": {
+     "type": "boolean",
+     "description": "Read the latest visibility policies from the backend instead of the cached list."
+    }
+   }
+  },
+  "output": "{version, preview_standard_user, policies: [{plugin, name, summary, version?, serves, namespaces, start, brought_only, installed, visibility, shared_with, revision, updated_by?, updated_at?, protected}]}.",
+  "effect": "read",
+  "destructive": false,
+  "confirmation": "none",
+  "authority": "software:plugins:write",
+  "refusals": [
+   {
+    "code": "session_expired",
+    "class": "unauthorized",
+    "when": "The session has ended and could not be renewed.",
+    "remedy": "Sign in again with account.sign_in."
+   },
+   {
+    "code": "call_unserved",
+    "class": "unavailable",
+    "when": "The backend does not serve plugin visibility calls.",
+    "remedy": "Update the deployment backend to a release that serves plugin visibility."
+   },
+   {
+    "code": "backend_unreachable",
+    "class": "unavailable",
+    "when": "The backend did not answer or offline mode is on.",
+    "remedy": "Check the connection and try again."
+   },
+   {
+    "code": "backend_refused",
+    "class": "failed",
+    "when": "The backend refused the request.",
+    "remedy": "Try again; if it keeps failing, report it from the menu under your name ▸ Help ▸ Report issue."
+   }
+  ],
+  "requires": []
+ },
+ {
+  "usage": "ds plugin visibility preview [--active] [--enabled]",
+  "id": "plugin.visibility.preview",
+  "summary": "Toggle local preview as a standard user with private plugins hidden.",
+  "purpose": "Hides all private plugins in this session without changing server policies or deleting data. Owned by the core so exiting preview always succeeds.",
+  "arguments": {
+   "type": "object",
+   "properties": {
+    "active": {
+     "type": "boolean",
+     "description": "Whether to preview the application as a standard user with private plugins hidden."
+    },
+    "enabled": {
+     "type": "boolean",
+     "description": "Alias for active: whether standard-user preview mode is enabled."
+    }
+   }
+  },
+  "output": "{active, enabled}.",
+  "effect": "write_local",
+  "destructive": false,
+  "confirmation": "none",
+  "authority": "software:plugins:write",
+  "refusals": [
+   {
+    "code": "preview_active_missing",
+    "class": "invalid_input",
+    "when": "Neither active nor enabled was provided as a boolean.",
+    "remedy": "Pass active: true or active: false."
+   }
+  ],
+  "requires": []
+ },
+ {
+  "usage": "ds plugin visibility set --plugin <text> --visibility public|private [--expected-revision <number>]",
+  "id": "plugin.visibility.set",
+  "summary": "Set a plugin's visibility to public or private.",
+  "purpose": "Updates the deployment visibility policy for one plugin, refreshes discovery and the signed software statement, and refreshes every open surface.",
+  "arguments": {
+   "type": "object",
+   "properties": {
+    "expected_revision": {
+     "type": "integer",
+     "description": "Optional optimistic-concurrency revision from plugin.visibility.list."
+    },
+    "plugin": {
+     "type": "string",
+     "description": "The plugin id to change visibility for."
+    },
+    "visibility": {
+     "type": "string",
+     "description": "Target visibility: public or private.",
+     "enum": [
+      "public",
+      "private"
+     ]
+    }
+   },
+   "required": [
+    "plugin",
+    "visibility"
+   ]
+  },
+  "output": "{plugin, visibility, shared_with, revision, version}.",
+  "effect": "write_remote",
+  "destructive": false,
+  "confirmation": "none",
+  "authority": "software:plugins:write",
+  "refusals": [
+   {
+    "code": "plugin_id_invalid",
+    "class": "invalid_input",
+    "when": "The plugin id is empty, malformed, or names the core.",
+    "remedy": "Provide a valid non-core plugin id."
+   },
+   {
+    "code": "policy_conflict",
+    "class": "conflict",
+    "when": "Another administrator updated this plugin's visibility policy meanwhile.",
+    "remedy": "Refresh plugin.visibility.list and apply the change again."
+   },
+   {
+    "code": "plugin_protected",
+    "class": "conflict",
+    "when": "This plugin is protected and cannot be restricted or made private.",
+    "remedy": "Choose a plugin that is not marked protected by the deployment."
+   },
+   {
+    "code": "session_expired",
+    "class": "unauthorized",
+    "when": "The session has ended and could not be renewed.",
+    "remedy": "Sign in again with account.sign_in."
+   },
+   {
+    "code": "call_unserved",
+    "class": "unavailable",
+    "when": "The backend does not serve plugin visibility calls.",
+    "remedy": "Update the deployment backend to a release that serves plugin visibility."
+   },
+   {
+    "code": "backend_unreachable",
+    "class": "unavailable",
+    "when": "The backend did not answer or offline mode is on.",
+    "remedy": "Check the connection and try again."
+   },
+   {
+    "code": "backend_refused",
+    "class": "failed",
+    "when": "The backend refused the request.",
+    "remedy": "Try again; if it keeps failing, report it from the menu under your name ▸ Help ▸ Report issue."
+   }
+  ],
+  "requires": []
+ },
+ {
+  "usage": "ds plugin visibility share --plugin <text> [--add <text>…] [--expected-revision <number>] [--remove <text>…]",
+  "id": "plugin.visibility.share",
+  "summary": "Add or remove emails allowed to access a private plugin.",
+  "purpose": "Updates the per-plugin email allowlist on the deployment backend and invalidates the cached visibility policy list.",
+  "arguments": {
+   "type": "object",
+   "properties": {
+    "add": {
+     "type": "array",
+     "description": "Email addresses to add to the private plugin allowlist.",
+     "items": {
+      "type": "string"
+     }
+    },
+    "expected_revision": {
+     "type": "integer",
+     "description": "Optional optimistic-concurrency revision from plugin.visibility.list."
+    },
+    "plugin": {
+     "type": "string",
+     "description": "The plugin id whose private allowlist is updated."
+    },
+    "remove": {
+     "type": "array",
+     "description": "Email addresses to remove from the private plugin allowlist.",
+     "items": {
+      "type": "string"
+     }
+    }
+   },
+   "required": [
+    "plugin"
+   ]
+  },
+  "output": "{plugin, visibility, shared_with, revision, version}.",
+  "effect": "write_remote",
+  "destructive": false,
+  "confirmation": "none",
+  "authority": "software:plugins:write",
+  "refusals": [
+   {
+    "code": "plugin_id_invalid",
+    "class": "invalid_input",
+    "when": "The plugin id is empty, malformed, or names the core.",
+    "remedy": "Provide a valid non-core plugin id."
+   },
+   {
+    "code": "policy_conflict",
+    "class": "conflict",
+    "when": "Another administrator updated this plugin's visibility policy meanwhile.",
+    "remedy": "Refresh plugin.visibility.list and apply the change again."
+   },
+   {
+    "code": "plugin_protected",
+    "class": "conflict",
+    "when": "This plugin is protected and cannot be restricted or made private.",
+    "remedy": "Choose a plugin that is not marked protected by the deployment."
+   },
+   {
+    "code": "session_expired",
+    "class": "unauthorized",
+    "when": "The session has ended and could not be renewed.",
+    "remedy": "Sign in again with account.sign_in."
+   },
+   {
+    "code": "call_unserved",
+    "class": "unavailable",
+    "when": "The backend does not serve plugin visibility calls.",
+    "remedy": "Update the deployment backend to a release that serves plugin visibility."
+   },
+   {
+    "code": "backend_unreachable",
+    "class": "unavailable",
+    "when": "The backend did not answer or offline mode is on.",
+    "remedy": "Check the connection and try again."
+   },
+   {
+    "code": "backend_refused",
+    "class": "failed",
+    "when": "The backend refused the request.",
+    "remedy": "Try again; if it keeps failing, report it from the menu under your name ▸ Help ▸ Report issue."
+   }
+  ],
+  "requires": []
+ }
+]

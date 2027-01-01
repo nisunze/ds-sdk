@@ -1,0 +1,183 @@
+[
+ {
+  "usage": "ds artifact keep --file <file> --kind <text> --project <text> --record <key> [--digest <text>] [--facts <json>] [--files <file>…] [--member <text>] [--names <text>…] [--revision <text>] [--role report|export|attachment] [--slot <text>] [--source <key>] [--sources <json>…]",
+  "id": "artifact.keep",
+  "summary": "Keep what an exporter made from exact sources, replacing what its key held.",
+  "purpose": "Keeps an artifact made from one exact revision of its source model (and the other exact sources it read): one current record per key, replaced by each make (CHOICES: a make replaces what its key held), never edited. A make from a revision that is no longer the latest is refused. A kind's exporter asks it with then, once its files are kept in its own stream.",
+  "arguments": {
+   "type": "object",
+   "properties": {
+    "digest": {
+     "type": "string",
+     "description": "The source model's content digest it was made from."
+    },
+    "facts": {
+     "type": "object",
+     "description": "What a list line of it shows without its files (a state, a figure or two), at most 4 KiB, kept as given and never read here."
+    },
+    "file": {
+     "type": "file",
+     "description": "The artifact's main file."
+    },
+    "files": {
+     "type": "array",
+     "description": "Its other files, each named in names.",
+     "items": {
+      "type": "file"
+     }
+    },
+    "kind": {
+     "type": "string",
+     "description": "The artifact's kind, as its plugin declares it."
+    },
+    "member": {
+     "type": "string",
+     "description": "The content member the main file is, as the kind declares it."
+    },
+    "names": {
+     "type": "array",
+     "description": "The content member of each of files.",
+     "items": {
+      "type": "string"
+     }
+    },
+    "project": {
+     "type": "string",
+     "description": "The project the artifact is made in."
+    },
+    "record": {
+     "type": "document",
+     "description": "The record this make replaces: <source>/<kind>[/<slot>].",
+     "stream": "artifact.records"
+    },
+    "revision": {
+     "type": "string",
+     "description": "The source model's revision it was made from."
+    },
+    "role": {
+     "type": "string",
+     "description": "Whether this artifact is a generated report, a snapshot export, or an attachment (defaults to report).",
+     "enum": [
+      "report",
+      "export",
+      "attachment"
+     ]
+    },
+    "slot": {
+     "type": "string",
+     "description": "Which of the kind's named slots, when it has several."
+    },
+    "source": {
+     "type": "document",
+     "description": "The model it is made from (its id), or none for a project-wide kind.",
+     "stream": "model.heads"
+    },
+    "sources": {
+     "type": "array",
+     "description": "Every exact source it read: {project?, kind?, model, revision, digest?}, {artifact, edition} or {document: {stream, key}, sha256}.",
+     "items": {
+      "type": "object"
+     }
+    }
+   },
+   "required": [
+    "project",
+    "kind",
+    "record",
+    "file"
+   ]
+  },
+  "output": "{record, kind, source, edition, state: waiting}",
+  "effect": "write_local",
+  "destructive": false,
+  "confirmation": "none",
+  "authority": "none",
+  "refusals": [
+   {
+    "code": "artifact_source_stale",
+    "class": "conflict",
+    "when": "It was made from a revision that is no longer the source's latest.",
+    "remedy": "Make it again from the latest revision."
+   },
+   {
+    "code": "model_unknown",
+    "class": "invalid_input",
+    "when": "This device holds no such model in the project.",
+    "remedy": "List the project's models with model.list."
+   },
+   {
+    "code": "artifact_facts_too_large",
+    "class": "invalid_input",
+    "when": "Its facts are more than the 4 KiB a list line carries.",
+    "remedy": "Keep only what a list line shows in facts; the rest belongs in its files."
+   }
+  ],
+  "requires": [],
+  "writes": [
+   "artifact.records"
+  ]
+ },
+ {
+  "usage": "ds artifact list --project <text> [--after <text>] [--kind <text>] [--limit <number>] [--source <text>]",
+  "id": "artifact.list",
+  "summary": "List what was made from a model, or for the project, and whether each is stale.",
+  "purpose": "Answers a page of the artifacts kept in the project, of one source or of every one, newest first, each with the exact revision it was made from, whether its source has since saved a newer one (stale), and each file with whether it is on this device. Nothing is fetched.",
+  "arguments": {
+   "type": "object",
+   "properties": {
+    "after": {
+     "type": "string",
+     "description": "The record the answer before gave as after, for the page that follows it."
+    },
+    "kind": {
+     "type": "string",
+     "description": "Only this kind."
+    },
+    "limit": {
+     "type": "integer",
+     "description": "How many one page holds: 100 unless given, 200 at most.",
+     "default": 100
+    },
+    "project": {
+     "type": "string",
+     "description": "The project."
+    },
+    "source": {
+     "type": "string",
+     "description": "Only what was made from this model (its id), or project for the project's own; every source unless given."
+    }
+   },
+   "required": [
+    "project"
+   ]
+  },
+  "output": "{artifacts: [{record, project, kind, source, slot, sources: [{project, kind?, model, revision, digest?}], pinned: true|false, role?, edition, made: {by, at}, facts, stale: true|false|null, content: [{name, member, media_type, size, digest, held}]}], matching, after?, reading?, as_of?, held?: {as_of, why, streams, said, next}}: a person's act brings the records and heads up to date first (store-and-sync.md)",
+  "effect": "read",
+  "destructive": false,
+  "confirmation": "none",
+  "authority": "none",
+  "refusals": [],
+  "requires": [],
+  "reads": [
+   {
+    "stream": "artifact.records",
+    "where": [
+     {
+      "member": "source",
+      "is": "source"
+     },
+     {
+      "member": "kind",
+      "is": "kind"
+     }
+    ],
+    "order": {
+     "by": "made",
+     "descending": true
+    },
+    "limit": 200,
+    "limit_by": "limit"
+   }
+  ]
+ }
+]

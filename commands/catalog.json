@@ -1,0 +1,208 @@
+[
+ {
+  "usage": "ds catalog call --tool <text> [--input <json>]",
+  "id": "catalog.call",
+  "summary": "Run one of the tools catalog.tools lists, and answer the envelope of what it calls.",
+  "purpose": "MCP's tools/call and WebMCP's tool calls come here. The command it calls is checked as any invocation: its rights, and its confirmation, refused with the confirmed call in next. It changes what that command changes.",
+  "arguments": {
+   "type": "object",
+   "properties": {
+    "input": {
+     "type": "object",
+     "description": "The tool's input, as its inputSchema says."
+    },
+    "tool": {
+     "type": "string",
+     "description": "The tool's name, as catalog.tools lists it."
+    }
+   },
+   "required": [
+    "tool"
+   ]
+  },
+  "output": "The envelope of the command the tool calls.",
+  "effect": "write_remote",
+  "destructive": false,
+  "confirmation": "none",
+  "authority": "none",
+  "refusals": [],
+  "requires": []
+ },
+ {
+  "usage": "ds catalog complete --line <text>",
+  "id": "catalog.complete",
+  "summary": "Complete a typed command line's words from the catalogue.",
+  "purpose": "Gives the words that can follow what is typed, from the installed commands, and the line completed as far as they agree. A line that has reached its flags gets none.",
+  "arguments": {
+   "type": "object",
+   "properties": {
+    "line": {
+     "type": "string",
+     "description": "The line as typed so far."
+    }
+   },
+   "required": [
+    "line"
+   ]
+  },
+  "output": "{line, candidates: [word]}.",
+  "effect": "read",
+  "destructive": false,
+  "confirmation": "none",
+  "authority": "none",
+  "refusals": [],
+  "requires": []
+ },
+ {
+  "usage": "ds catalog describe --command <text>",
+  "id": "catalog.describe",
+  "summary": "Describe one command: its arguments, effect, authority, refusals and state.",
+  "purpose": "Read before calling a command for the first time, or when it refuses. Gives the full descriptor, the state, what a waiting command is missing, and who claims a conflicted one.",
+  "arguments": {
+   "type": "object",
+   "properties": {
+    "command": {
+     "type": "string",
+     "description": "The command id, such as catalog.list."
+    }
+   },
+   "required": [
+    "command"
+   ]
+  },
+  "output": "{usage?, descriptor, state, missing?, owners?}: usage is the line that writes the command, each argument with the kind of value it takes, the ones not required in brackets.",
+  "effect": "read",
+  "destructive": false,
+  "confirmation": "none",
+  "authority": "none",
+  "refusals": [],
+  "requires": []
+ },
+ {
+  "usage": "ds catalog history [--before <number>] [--limit <number>]",
+  "id": "catalog.history",
+  "summary": "Read the commands people and assistants ran on this device, as lines to run again.",
+  "purpose": "The command history of this device: each command a person or an assistant ran, typed on the command line or in the page, done on the screen, called through MCP or WebMCP, or asked by an assistant on this device, as the ds line that does the same, with where it came from, when, how long and how it ended. The screen's own readings are not kept; what it changes is. A secret is written ***. The newest 2,000 rows of the last 30 days are kept.",
+  "arguments": {
+   "type": "object",
+   "properties": {
+    "before": {
+     "type": "integer",
+     "description": "Only rows written before the one with this seq, for the next page."
+    },
+    "limit": {
+     "type": "integer",
+     "description": "How many rows to answer, the newest; 50 unless given, 500 at most."
+    }
+   }
+  },
+  "output": "{title, columns: [{key, label}], surfaces: {<surface>: label}, lines: [{seq, at, surface, command, line, outcome, ms}], kept: {bound: {lines, days}}}: the newest rows first; more reads the older ones.",
+  "effect": "read",
+  "destructive": false,
+  "confirmation": "none",
+  "authority": "none",
+  "refusals": [],
+  "requires": []
+ },
+ {
+  "usage": "ds catalog line [--line <text>] [--words <text>…]",
+  "id": "catalog.line",
+  "summary": "Read a typed command line into the invocation it makes.",
+  "purpose": "Every host's command line reads its lines here, so a line means the same in ds and on the page. The leading words are the command, each --flag an argument typed by the command's schema; --confirm, --language and --help are the line's own. Invoke what it answers; it refuses invalid_argument_syntax for a line that cannot become arguments.",
+  "arguments": {
+   "type": "object",
+   "properties": {
+    "line": {
+     "type": "string",
+     "description": "The line as typed, such as project list --search north. A leading ds may be written."
+    },
+    "words": {
+     "type": "array",
+     "description": "The line already split into words, as a terminal gives them, in place of line.",
+     "items": {
+      "type": "string"
+     }
+    }
+   }
+  },
+  "output": "{invocation, output?}: output is json or text when the line says how to print.",
+  "effect": "read",
+  "destructive": false,
+  "confirmation": "none",
+  "authority": "none",
+  "refusals": [],
+  "requires": []
+ },
+ {
+  "usage": "ds catalog list [--search <text>]",
+  "id": "catalog.list",
+  "summary": "List every installed command with one line about it and whether it is ready.",
+  "purpose": "Start here. Lists every installed command, sorted, with its summary and its state: ready, waiting, conflicted or not_built. A command that cannot run stays listed; catalog.describe says why.",
+  "arguments": {
+   "type": "object",
+   "properties": {
+    "search": {
+     "type": "string",
+     "description": "Words to find a command by, in any language the product has: a command whose name is the words comes first, then those whose name begins with them, holds them, whose summary holds them, and last those that hold every word in its name, summary or purpose; case, accents and separators do not count. The plugins the catalogue offers that the words find are listed too."
+    }
+   }
+  },
+  "output": "{commands: [{command, summary, state}], guidance?: [{plugin, name, guidance}], offered?: [{plugin, name, summary?, next?}], offered_unknown?: {said, next}}: with search the nearest first, and offered the plugins not on this device the words find, each installed by its next; without, sorted by command, with guidance: what each installed plugin asks an assistant to read first.",
+  "effect": "read",
+  "destructive": false,
+  "confirmation": "none",
+  "authority": "none",
+  "refusals": [],
+  "requires": []
+ },
+ {
+  "usage": "ds catalog refusals [--after <text>] [--commands <text>…] [--limit <number>]",
+  "id": "catalog.refusals",
+  "summary": "Every refusal the commands declare, and the core's own, each in words with what to do.",
+  "purpose": "One read of the words of every refusal: what each installed command declares it may refuse, and the refusals the core gives any command (an unknown command, a missing right, arguments it does not take), each with its class, when it is given and what to do, in the language in force. Read it once to say a refusal a log line names only by its code.",
+  "arguments": {
+   "type": "object",
+   "properties": {
+    "after": {
+     "type": "string",
+     "description": "The next page: the commands after this one, as the last answer's after says."
+    },
+    "commands": {
+     "type": "array",
+     "description": "Only these commands, at most 500; without it, every command, a page at a time.",
+     "items": {
+      "type": "string"
+     }
+    },
+    "limit": {
+     "type": "integer",
+     "description": "How many commands one page reads; 200 unless given, 1,000 at most."
+    }
+   }
+  },
+  "output": "{general: [{code, class, when, remedy}], refusals: [{command, code, class, when, remedy}], after?}: the commands read in order of id; after names the next page when more commands are left.",
+  "effect": "read",
+  "destructive": false,
+  "confirmation": "none",
+  "authority": "none",
+  "refusals": [],
+  "requires": []
+ },
+ {
+  "usage": "ds catalog tools",
+  "id": "catalog.tools",
+  "summary": "List the tools a model is offered: the catalog, then one per namespace.",
+  "purpose": "The one list MCP and WebMCP offer, read from the catalogue each time. Each namespace's tool takes describe or invoke and a full command id; catalog.call runs a tool.",
+  "arguments": {
+   "type": "object",
+   "properties": {}
+  },
+  "output": "{tools: [{name, description, inputSchema, annotations}]}, the catalog first, then by name.",
+  "effect": "read",
+  "destructive": false,
+  "confirmation": "none",
+  "authority": "none",
+  "refusals": [],
+  "requires": []
+ }
+]

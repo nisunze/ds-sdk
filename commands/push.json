@@ -1,0 +1,76 @@
+[
+ {
+  "usage": "ds push arrived --data <json> --topic <text>",
+  "id": "push.arrived",
+  "summary": "Hand a hint the device heard to the plugin that reacts to its topic.",
+  "purpose": "The frame tells it each hint the device heard. The command a plugin declared for the hint's topic is asked with the hint's data, once per hint; that command reads what the hint names through its own authorized read and says what changed. A topic no plugin declares is let go of and logged.",
+  "arguments": {
+   "type": "object",
+   "properties": {
+    "data": {
+     "type": "object",
+     "description": "The hint's data, as the device heard it: names, never a text."
+    },
+    "topic": {
+     "type": "string",
+     "description": "The hint's topic, as the backend sent it."
+    }
+   },
+   "required": [
+    "topic",
+    "data"
+   ]
+  },
+  "output": "{handed: bool, to?: command}",
+  "effect": "write_local",
+  "destructive": false,
+  "confirmation": "none",
+  "authority": "none",
+  "refusals": [
+   {
+    "code": "push_invalid",
+    "class": "invalid_input",
+    "when": "The hint has no topic or no data.",
+    "remedy": "Hand the hint as the device heard it."
+   }
+  ],
+  "requires": []
+ },
+ {
+  "usage": "ds push register --installation-id <text> --platform <text>",
+  "id": "push.register",
+  "summary": "Keep the device's push installation and hand it to the backend's plugin.",
+  "purpose": "The frame tells it when the device names its push installation. It is kept on the device, handed to the plugin that declares push.register while a person is signed in, handed again when another person signs in, and let go of through that plugin before a sign-out. With no such plugin, or nobody signed in, it is only kept.",
+  "arguments": {
+   "type": "object",
+   "properties": {
+    "installation_id": {
+     "type": "string",
+     "description": "The device's push installation, as its platform names it."
+    },
+    "platform": {
+     "type": "string",
+     "description": "android, ios or web."
+    }
+   },
+   "required": [
+    "installation_id",
+    "platform"
+   ]
+  },
+  "output": "{kept: true, handed: bool}",
+  "effect": "write_local",
+  "destructive": false,
+  "confirmation": "none",
+  "authority": "none",
+  "refusals": [
+   {
+    "code": "push_invalid",
+    "class": "invalid_input",
+    "when": "The installation or its platform is not one a device names.",
+    "remedy": "Give the installation id and android, ios or web."
+   }
+  ],
+  "requires": []
+ }
+]

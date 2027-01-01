@@ -1,0 +1,940 @@
+[
+ {
+  "usage": "ds project archive --project <text>",
+  "id": "project.archive",
+  "summary": "Archive a governed project.",
+  "purpose": "An archived project is listed among the archived ones and its content stops changing; its members can still be changed. A software administrator's act.",
+  "arguments": {
+   "type": "object",
+   "properties": {
+    "project": {
+     "type": "string",
+     "description": "The governed project, as project.list shows it.",
+     "governed": true
+    }
+   },
+   "required": [
+    "project"
+   ]
+  },
+  "output": "{project, group, state}; asked again for an archived project, the same answer.",
+  "effect": "write_remote",
+  "destructive": false,
+  "confirmation": "required",
+  "question": {
+   "title": "Archive project “{project}”?",
+   "yes": "Continue",
+   "no": "Cancel"
+  },
+  "authority": "software:project.lifecycle:write",
+  "refusals": [
+   {
+    "code": "project_unknown",
+    "class": "invalid_input",
+    "when": "There is no such project, or the person is not a member of it.",
+    "remedy": "Read the message; it is the backend's own."
+   },
+   {
+    "code": "call_unserved",
+    "class": "unavailable",
+    "when": "The backend offers no way to do this through the product, or the plugin that answers it is not here.",
+    "remedy": "Read detail for which; the backend's operator, or installing its plugin, settles it."
+   },
+   {
+    "code": "backend_unreachable",
+    "class": "unavailable",
+    "when": "The backend did not answer.",
+    "remedy": "Check the network, then try again."
+   },
+   {
+    "code": "session_expired",
+    "class": "unauthorized",
+    "when": "The person's session has ended.",
+    "remedy": "Sign in again with account.sign_in."
+   },
+   {
+    "code": "backend_refused",
+    "class": "failed",
+    "when": "The backend refused in another way.",
+    "remedy": "Try again; if it keeps failing, report it from the menu under your name ▸ Help ▸ Report issue."
+   },
+   {
+    "code": "project_local",
+    "class": "invalid_input",
+    "when": "This project is only on this device: this works on a project shared through your account.",
+    "remedy": "Choose a project shared through your account."
+   }
+  ],
+  "requires": []
+ },
+ {
+  "usage": "ds project create --name <text>",
+  "id": "project.create",
+  "summary": "Make a new project on this device; it needs no account.",
+  "purpose": "Makes a project that belongs to this installation. Its id is read from the name, with a short random tail so that it never collides.",
+  "arguments": {
+   "type": "object",
+   "properties": {
+    "name": {
+     "type": "string",
+     "description": "The project's name, one line of at most 120 characters."
+    }
+   },
+   "required": [
+    "name"
+   ]
+  },
+  "output": "{project, name, state: \"active\", group: \"active\", origin: \"local\", standing, actions}.",
+  "effect": "write_local",
+  "destructive": false,
+  "confirmation": "none",
+  "authority": "none",
+  "refusals": [
+   {
+    "code": "project_name_invalid",
+    "class": "invalid_input",
+    "when": "The name is empty, longer than 120 characters, or more than one line.",
+    "remedy": "Give a name of one line, at most 120 characters."
+   },
+   {
+    "code": "project_id_collided",
+    "class": "internal",
+    "when": "Every random tail drawn for the id was already taken, which should never happen.",
+    "remedy": "Report it; the host's random source may be broken."
+   }
+  ],
+  "requires": []
+ },
+ {
+  "usage": "ds project details --project <text>",
+  "id": "project.details",
+  "summary": "Read a governed project's details.",
+  "purpose": "Its name, client, country, languages, location and description as the deployment holds them, read fresh when asked: what Edit project and Edit details show before anything is typed (20 Nov 2026: every field but the name was empty).",
+  "arguments": {
+   "type": "object",
+   "properties": {
+    "project": {
+     "type": "string",
+     "description": "The governed project, as project.list shows it.",
+     "governed": true
+    }
+   },
+   "required": [
+    "project"
+   ]
+  },
+  "output": "{values: {name, client, country, languages, location, description}, choices?: {country}}: each the project's own, left out where it holds none; the languages its outputs are made in as their codes, the project's own first; the countries the deployment keeps, the present one among them, when it gives them.",
+  "effect": "read",
+  "destructive": false,
+  "confirmation": "none",
+  "authority": "signed_in",
+  "refusals": [
+   {
+    "code": "project_unknown",
+    "class": "invalid_input",
+    "when": "There is no such project, or the person is not a member of it.",
+    "remedy": "Read the message; it is the backend's own."
+   },
+   {
+    "code": "call_unserved",
+    "class": "unavailable",
+    "when": "The backend offers no way to do this through the product, or the plugin that answers it is not here.",
+    "remedy": "Read detail for which; the backend's operator, or installing its plugin, settles it."
+   },
+   {
+    "code": "backend_unreachable",
+    "class": "unavailable",
+    "when": "The backend did not answer.",
+    "remedy": "Check the network, then try again."
+   },
+   {
+    "code": "session_expired",
+    "class": "unauthorized",
+    "when": "The person's session has ended.",
+    "remedy": "Sign in again with account.sign_in."
+   },
+   {
+    "code": "backend_refused",
+    "class": "failed",
+    "when": "The backend refused in another way.",
+    "remedy": "Try again; if it keeps failing, report it from the menu under your name ▸ Help ▸ Report issue."
+   },
+   {
+    "code": "project_local",
+    "class": "invalid_input",
+    "when": "This project is only on this device: this works on a project shared through your account.",
+    "remedy": "Choose a project shared through your account."
+   }
+  ],
+  "requires": []
+ },
+ {
+  "usage": "ds project from_template --name <text> --template <text> [--id <text>]",
+  "id": "project.from_template",
+  "summary": "Make a new project at the backend from one of its templates, with the person as its owner.",
+  "purpose": "Behind From template: the deployment makes the project from the template chosen. Without `id` the core reads one from the name, as project.govern does.",
+  "arguments": {
+   "type": "object",
+   "properties": {
+    "id": {
+     "type": "string",
+     "description": "The id to ask for: lowercase letters, digits, _ or -, at most 128."
+    },
+    "name": {
+     "type": "string",
+     "description": "What to call the project, one line of at most 120 characters."
+    },
+    "template": {
+     "type": "string",
+     "description": "The template to make it from, as project.templates lists them."
+    }
+   },
+   "required": [
+    "template",
+    "name"
+   ]
+  },
+  "output": "{project, name, state: \"active\", origin: \"backend\"}; the project is held for the person at once.",
+  "effect": "write_remote",
+  "destructive": false,
+  "confirmation": "none",
+  "authority": "software:project:write",
+  "refusals": [
+   {
+    "code": "project_name_invalid",
+    "class": "invalid_input",
+    "when": "The name is empty, longer than 120 characters, or more than one line.",
+    "remedy": "Give a name of one line, at most 120 characters."
+   },
+   {
+    "code": "project_id_invalid",
+    "class": "invalid_input",
+    "when": "The id is not lowercase letters, digits, _ or -, at most 128, or the name gives none.",
+    "remedy": "Give an id of lowercase letters, digits, _ or -."
+   },
+   {
+    "code": "project_exists",
+    "class": "conflict",
+    "when": "A project already has that id.",
+    "remedy": "Choose a different project id."
+   },
+   {
+    "code": "template_unknown",
+    "class": "invalid_input",
+    "when": "The deployment has no such template.",
+    "remedy": "Read the message; it is the backend's own."
+   },
+   {
+    "code": "call_unserved",
+    "class": "unavailable",
+    "when": "The backend offers no way to do this through the product, or the plugin that answers it is not here.",
+    "remedy": "Read detail for which; the backend's operator, or installing its plugin, settles it."
+   },
+   {
+    "code": "backend_unreachable",
+    "class": "unavailable",
+    "when": "The backend did not answer.",
+    "remedy": "Check the network, then try again."
+   },
+   {
+    "code": "session_expired",
+    "class": "unauthorized",
+    "when": "The person's session has ended.",
+    "remedy": "Sign in again with account.sign_in."
+   },
+   {
+    "code": "backend_refused",
+    "class": "failed",
+    "when": "The backend refused in another way.",
+    "remedy": "Try again; if it keeps failing, report it from the menu under your name ▸ Help ▸ Report issue."
+   }
+  ],
+  "requires": []
+ },
+ {
+  "usage": "ds project govern --name <text> [--id <text>]",
+  "id": "project.govern",
+  "summary": "Make a new project at the backend, with the person as its owner.",
+  "purpose": "A governed project lives at the backend with its members and roles. Without `id` the core reads one from the name, the same every time, so repeating this answers the same project.",
+  "arguments": {
+   "type": "object",
+   "properties": {
+    "id": {
+     "type": "string",
+     "description": "The id to ask for: lowercase letters, digits, _ or -, at most 128."
+    },
+    "name": {
+     "type": "string",
+     "description": "What to call the project, one line of at most 120 characters."
+    }
+   },
+   "required": [
+    "name"
+   ]
+  },
+  "output": "{project, name, state: \"active\", origin: \"backend\"}; the project is held for the person at once.",
+  "effect": "write_remote",
+  "destructive": false,
+  "confirmation": "none",
+  "authority": "software:project:write",
+  "refusals": [
+   {
+    "code": "project_name_invalid",
+    "class": "invalid_input",
+    "when": "The name is empty, longer than 120 characters, or more than one line.",
+    "remedy": "Give a name of one line, at most 120 characters."
+   },
+   {
+    "code": "project_id_invalid",
+    "class": "invalid_input",
+    "when": "The id is not lowercase letters, digits, _ or -, at most 128, or the name gives none.",
+    "remedy": "Give an id of lowercase letters, digits, _ or -."
+   },
+   {
+    "code": "project_exists",
+    "class": "conflict",
+    "when": "A project already has that id.",
+    "remedy": "Choose a different project id."
+   },
+   {
+    "code": "call_unserved",
+    "class": "unavailable",
+    "when": "The backend offers no way to do this through the product, or the plugin that answers it is not here.",
+    "remedy": "Read detail for which; the backend's operator, or installing its plugin, settles it."
+   },
+   {
+    "code": "backend_unreachable",
+    "class": "unavailable",
+    "when": "The backend did not answer.",
+    "remedy": "Check the network, then try again."
+   },
+   {
+    "code": "session_expired",
+    "class": "unauthorized",
+    "when": "The person's session has ended.",
+    "remedy": "Sign in again with account.sign_in."
+   },
+   {
+    "code": "backend_refused",
+    "class": "failed",
+    "when": "The backend refused in another way.",
+    "remedy": "Try again; if it keeps failing, report it from the menu under your name ▸ Help ▸ Report issue."
+   }
+  ],
+  "requires": []
+ },
+ {
+  "usage": "ds project list [--find <text>] [--force-refresh] [--force-sync] [--kept] [--names] [--show active|testing|template|archived|all…]",
+  "id": "project.list",
+  "summary": "List this device's projects and, for a known person, their governed ones.",
+  "purpose": "Always answers: the projects made on this device are always there. When the device knows a person it adds the governed projects they are a member of, and `governed` says whether those are fresh or held, and why. Every project is in one group; without `show` the list holds the groups a person works in, active and testing, and `groups` always counts all four. `find` keeps those whose name or id holds every word; a refining look asks the backend nothing once this core has read the list.",
+  "arguments": {
+   "type": "object",
+   "properties": {
+    "find": {
+     "type": "string",
+     "description": "Words every project listed has in its name or its id, accents and case aside."
+    },
+    "force_refresh": {
+     "type": "boolean",
+     "description": "Replace the device's held list with the full mirror page."
+    },
+    "force_sync": {
+     "type": "boolean",
+     "description": "Copy the source into the backend mirror from the beginning."
+    },
+    "kept": {
+     "type": "boolean",
+     "description": "Read from what this device already holds without asking the backend."
+    },
+    "names": {
+     "type": "boolean",
+     "description": "Each project's id, name and group only, without its actions, rights or offline state."
+    },
+    "show": {
+     "type": "array",
+     "description": "The groups to list in place of active and testing: any of active, testing, template and archived, or all.",
+     "items": {
+      "type": "string",
+      "enum": [
+       "active",
+       "testing",
+       "template",
+       "archived",
+       "all"
+      ]
+     }
+    }
+   }
+  },
+  "output": "{projects: [{project, name, state, group, origin, standing: {state, label}, line?, tone?, actions}], groups: [{group, label, count}], governed?: {fresh, as_of?, held?, synced?, sync_as_of?, sync_held?, reading?, problem?}}, sorted by name then project. groups are the four in the order a list draws them, each with how many projects it holds, shown or not. standing is held where something of the project is on this device, else cold. line is the person's role there in words, with tone plain or caution. An action that cannot run now has enabled false and a reason; the open project's Activate is Active and armed.",
+  "effect": "read",
+  "destructive": false,
+  "confirmation": "none",
+  "authority": "none",
+  "refusals": [],
+  "requires": []
+ },
+ {
+  "usage": "ds project mark_testing --project <text>",
+  "id": "project.mark_testing",
+  "summary": "Say that a governed project is for testing.",
+  "purpose": "It is listed among the testing projects on every device, and nothing in it is anyone's delivery; its content may still change. A software administrator's act.",
+  "arguments": {
+   "type": "object",
+   "properties": {
+    "project": {
+     "type": "string",
+     "description": "The governed project, as project.list shows it.",
+     "governed": true
+    }
+   },
+   "required": [
+    "project"
+   ]
+  },
+  "output": "{project, group, state}; asked again for a testing project, the same answer.",
+  "effect": "write_remote",
+  "destructive": false,
+  "confirmation": "none",
+  "authority": "software:project.lifecycle:write",
+  "refusals": [
+   {
+    "code": "project_unknown",
+    "class": "invalid_input",
+    "when": "There is no such project, or the person is not a member of it.",
+    "remedy": "Read the message; it is the backend's own."
+   },
+   {
+    "code": "call_unserved",
+    "class": "unavailable",
+    "when": "The backend offers no way to do this through the product, or the plugin that answers it is not here.",
+    "remedy": "Read detail for which; the backend's operator, or installing its plugin, settles it."
+   },
+   {
+    "code": "backend_unreachable",
+    "class": "unavailable",
+    "when": "The backend did not answer.",
+    "remedy": "Check the network, then try again."
+   },
+   {
+    "code": "session_expired",
+    "class": "unauthorized",
+    "when": "The person's session has ended.",
+    "remedy": "Sign in again with account.sign_in."
+   },
+   {
+    "code": "backend_refused",
+    "class": "failed",
+    "when": "The backend refused in another way.",
+    "remedy": "Try again; if it keeps failing, report it from the menu under your name ▸ Help ▸ Report issue."
+   },
+   {
+    "code": "project_local",
+    "class": "invalid_input",
+    "when": "This project is only on this device: this works on a project shared through your account.",
+    "remedy": "Choose a project shared through your account."
+   }
+  ],
+  "requires": []
+ },
+ {
+  "usage": "ds project overview [--kept] [--project <text>]",
+  "id": "project.overview",
+  "summary": "The project at a glance: its details, workspaces and team.",
+  "purpose": "What a project's page shows on its Overview: the project's name and group, its details as the deployment holds them, the workspaces its plugins bring and which it calls for, and its team, read fresh when it is opened; what could not be read is said.",
+  "arguments": {
+   "type": "object",
+   "properties": {
+    "kept": {
+     "type": "boolean",
+     "description": "Read from what this device already holds without asking the backend."
+    },
+    "project": {
+     "type": "string",
+     "description": "The project; the one open on the screen when left out."
+    }
+   }
+  },
+  "output": "{project, name, lifecycle, description, facts: [{label, value, mono?}], workspaces: [{workspace, label, enabled, also?, held?, said?}] (labels: Edit project changes them), team?: {members, roles, owner, hint}, words, problems?}: every word in the person's language.",
+  "effect": "read",
+  "destructive": false,
+  "confirmation": "none",
+  "authority": "none",
+  "refusals": [
+   {
+    "code": "project_unknown",
+    "class": "invalid_input",
+    "when": "There is no such project, or the person is not a member of it.",
+    "remedy": "Read the message; it is the backend's own."
+   },
+   {
+    "code": "call_unserved",
+    "class": "unavailable",
+    "when": "The backend offers no way to do this through the product, or the plugin that answers it is not here.",
+    "remedy": "Read detail for which; the backend's operator, or installing its plugin, settles it."
+   },
+   {
+    "code": "backend_unreachable",
+    "class": "unavailable",
+    "when": "The backend did not answer.",
+    "remedy": "Check the network, then try again."
+   },
+   {
+    "code": "session_expired",
+    "class": "unauthorized",
+    "when": "The person's session has ended.",
+    "remedy": "Sign in again with account.sign_in."
+   },
+   {
+    "code": "backend_refused",
+    "class": "failed",
+    "when": "The backend refused in another way.",
+    "remedy": "Try again; if it keeps failing, report it from the menu under your name ▸ Help ▸ Report issue."
+   }
+  ],
+  "requires": []
+ },
+ {
+  "usage": "ds project remove --project <text>",
+  "id": "project.remove",
+  "summary": "Remove a project made on this device, and everything it holds for it.",
+  "purpose": "Removes a local project for good. A governed project cannot be removed here.",
+  "arguments": {
+   "type": "object",
+   "properties": {
+    "project": {
+     "type": "string",
+     "description": "The id of a project made on this device."
+    }
+   },
+   "required": [
+    "project"
+   ]
+  },
+  "output": "{project, removed: true}.",
+  "effect": "write_local",
+  "destructive": true,
+  "confirmation": "required",
+  "question": {
+   "title": "Delete local project “{project}” and its data from this device?",
+   "yes": "Continue",
+   "no": "Cancel"
+  },
+  "authority": "none",
+  "refusals": [
+   {
+    "code": "project_unknown",
+    "class": "invalid_input",
+    "when": "This device has no local project with that id.",
+    "remedy": "List the projects with project.list."
+   },
+   {
+    "code": "project_governed",
+    "class": "conflict",
+    "when": "The project is governed at a backend; this device cannot remove it.",
+    "remedy": "Leave it in place; a governed project is managed at its backend."
+   },
+   {
+    "code": "project_own_holds",
+    "class": "conflict",
+    "when": "This is this device's own project and it still holds {holds_said}: what it holds exists only on this device.",
+    "remedy": "Save what you want to keep into another project, or delete it here; once this project holds nothing it can be removed, and the device makes its own again by itself."
+   }
+  ],
+  "requires": []
+ },
+ {
+  "usage": "ds project restore --project <text>",
+  "id": "project.restore",
+  "summary": "Bring an archived governed project back.",
+  "purpose": "It is listed in its group again and its content may change again.",
+  "arguments": {
+   "type": "object",
+   "properties": {
+    "project": {
+     "type": "string",
+     "description": "The governed project, as project.list shows it.",
+     "governed": true
+    }
+   },
+   "required": [
+    "project"
+   ]
+  },
+  "output": "{project, group, state}; asked again for a project that is not archived, the same answer.",
+  "effect": "write_remote",
+  "destructive": false,
+  "confirmation": "none",
+  "authority": "software:project.lifecycle:write",
+  "refusals": [
+   {
+    "code": "project_unknown",
+    "class": "invalid_input",
+    "when": "There is no such project, or the person is not a member of it.",
+    "remedy": "Read the message; it is the backend's own."
+   },
+   {
+    "code": "call_unserved",
+    "class": "unavailable",
+    "when": "The backend offers no way to do this through the product, or the plugin that answers it is not here.",
+    "remedy": "Read detail for which; the backend's operator, or installing its plugin, settles it."
+   },
+   {
+    "code": "backend_unreachable",
+    "class": "unavailable",
+    "when": "The backend did not answer.",
+    "remedy": "Check the network, then try again."
+   },
+   {
+    "code": "session_expired",
+    "class": "unauthorized",
+    "when": "The person's session has ended.",
+    "remedy": "Sign in again with account.sign_in."
+   },
+   {
+    "code": "backend_refused",
+    "class": "failed",
+    "when": "The backend refused in another way.",
+    "remedy": "Try again; if it keeps failing, report it from the menu under your name ▸ Help ▸ Report issue."
+   },
+   {
+    "code": "project_local",
+    "class": "invalid_input",
+    "when": "This project is only on this device: this works on a project shared through your account.",
+    "remedy": "Choose a project shared through your account."
+   }
+  ],
+  "requires": []
+ },
+ {
+  "usage": "ds project templates",
+  "id": "project.templates",
+  "summary": "List the templates a governed project may be made from.",
+  "purpose": "The deployment's own templates, as From template lists them; the list is kept for the person, so From template offers them with no connection.",
+  "arguments": {
+   "type": "object",
+   "properties": {}
+  },
+  "output": "{templates: [{template, name, summary?}]}, by name.",
+  "effect": "read",
+  "destructive": false,
+  "confirmation": "none",
+  "authority": "signed_in",
+  "refusals": [
+   {
+    "code": "call_unserved",
+    "class": "unavailable",
+    "when": "The backend offers no way to do this through the product, or the plugin that answers it is not here.",
+    "remedy": "Read detail for which; the backend's operator, or installing its plugin, settles it."
+   },
+   {
+    "code": "backend_unreachable",
+    "class": "unavailable",
+    "when": "The backend did not answer.",
+    "remedy": "Check the network, then try again."
+   },
+   {
+    "code": "session_expired",
+    "class": "unauthorized",
+    "when": "The person's session has ended.",
+    "remedy": "Sign in again with account.sign_in."
+   },
+   {
+    "code": "backend_refused",
+    "class": "failed",
+    "when": "The backend refused in another way.",
+    "remedy": "Try again; if it keeps failing, report it from the menu under your name ▸ Help ▸ Report issue."
+   }
+  ],
+  "requires": []
+ },
+ {
+  "usage": "ds project things",
+  "id": "project.things",
+  "summary": "List the kinds of thing the installed plugins keep and how each is listed.",
+  "purpose": "What a plugin that lists a project's things asks first. Each kind is what its plugin declares: where it sits, the command that lists it, its columns and view, what opening one runs, and the commands that answer the parts of a thing's pane. What acts on a selected thing is its plugin's contextual tab for the kind. With a project open, only the plugins it uses. Read from this device alone.",
+  "arguments": {
+   "type": "object",
+   "properties": {}
+  },
+  "output": "{kinds: [{plugin, plugin_name, kind, label, plural, section, under: [{id, label}], within, list, columns: [{fact, label, kind, shown}], view, open?: {command, argument}, models?, choose?: {command, argument}, edit?: {command, argument, opens?}, pane: {<part>: {command, argument}}, icon?, order?}]}: by section (project, library, mine), then by the groups they are under, then by order, then by name.",
+  "effect": "read",
+  "destructive": false,
+  "confirmation": "none",
+  "authority": "none",
+  "refusals": [],
+  "requires": []
+ },
+ {
+  "usage": "ds project unmark_testing --project <text>",
+  "id": "project.unmark_testing",
+  "summary": "Take a governed project back from testing.",
+  "purpose": "It is listed among the active projects again on every device.",
+  "arguments": {
+   "type": "object",
+   "properties": {
+    "project": {
+     "type": "string",
+     "description": "The governed project, as project.list shows it.",
+     "governed": true
+    }
+   },
+   "required": [
+    "project"
+   ]
+  },
+  "output": "{project, group, state}; asked again for a project that is not for testing, the same answer.",
+  "effect": "write_remote",
+  "destructive": false,
+  "confirmation": "none",
+  "authority": "software:project.lifecycle:write",
+  "refusals": [
+   {
+    "code": "project_unknown",
+    "class": "invalid_input",
+    "when": "There is no such project, or the person is not a member of it.",
+    "remedy": "Read the message; it is the backend's own."
+   },
+   {
+    "code": "call_unserved",
+    "class": "unavailable",
+    "when": "The backend offers no way to do this through the product, or the plugin that answers it is not here.",
+    "remedy": "Read detail for which; the backend's operator, or installing its plugin, settles it."
+   },
+   {
+    "code": "backend_unreachable",
+    "class": "unavailable",
+    "when": "The backend did not answer.",
+    "remedy": "Check the network, then try again."
+   },
+   {
+    "code": "session_expired",
+    "class": "unauthorized",
+    "when": "The person's session has ended.",
+    "remedy": "Sign in again with account.sign_in."
+   },
+   {
+    "code": "backend_refused",
+    "class": "failed",
+    "when": "The backend refused in another way.",
+    "remedy": "Try again; if it keeps failing, report it from the menu under your name ▸ Help ▸ Report issue."
+   },
+   {
+    "code": "project_local",
+    "class": "invalid_input",
+    "when": "This project is only on this device: this works on a project shared through your account.",
+    "remedy": "Choose a project shared through your account."
+   }
+  ],
+  "requires": []
+ },
+ {
+  "usage": "ds project update --project <text> [--name <text>] [--client <text>] [--country <text>] [--languages <text>…] [--location <text>] [--description <text>] [--state active|testing|archived] [--workspaces <text>…]",
+  "id": "project.update",
+  "summary": "Change a governed project's details.",
+  "purpose": "Its name and the details Edit details changes; what is not given stays.",
+  "arguments": {
+   "type": "object",
+   "properties": {
+    "client": {
+     "type": "string",
+     "description": "Who the project is for.",
+     "label": {
+      "en": "Client",
+      "fr": "Client"
+     }
+    },
+    "country": {
+     "type": "string",
+     "description": "The country it is in.",
+     "label": {
+      "en": "Country",
+      "fr": "Pays"
+     }
+    },
+    "description": {
+     "type": "string",
+     "description": "What it is about.",
+     "label": {
+      "en": "Description",
+      "fr": "Description"
+     }
+    },
+    "languages": {
+     "type": "array",
+     "description": "The languages its documents are made in (fr, en, ar-TD): one to eight.",
+     "items": {
+      "type": "string"
+     },
+     "label": {
+      "en": "Languages, the first ticked is its own",
+      "fr": "Langues, la 1re cochée est la sienne"
+     }
+    },
+    "location": {
+     "type": "string",
+     "description": "Where it is.",
+     "label": {
+      "en": "Location",
+      "fr": "Lieu"
+     }
+    },
+    "name": {
+     "type": "string",
+     "description": "What to call the project, one line of at most 120 characters.",
+     "label": {
+      "en": "Name",
+      "fr": "Nom"
+     }
+    },
+    "project": {
+     "type": "string",
+     "description": "The governed project, as project.list shows it.",
+     "governed": true
+    },
+    "state": {
+     "type": "string",
+     "description": "Active; testing, for trying things out; or archived, kept as it is. Only a software administrator moves it.",
+     "enum": [
+      "active",
+      "testing",
+      "archived"
+     ],
+     "label": {
+      "en": "State",
+      "fr": "État"
+     },
+     "choice_labels": {
+      "active": "Active",
+      "archived": "Archived",
+      "testing": "Testing"
+     }
+    },
+    "workspaces": {
+     "type": "array",
+     "description": "What the project works with. Turning one on brings its tools to everyone on the project; turning one off deletes nothing.",
+     "items": {
+      "type": "string"
+     },
+     "label": {
+      "en": "Workspaces",
+      "fr": "Espaces de travail"
+     }
+    }
+   },
+   "required": [
+    "project"
+   ],
+   "order": [
+    "project",
+    "name",
+    "client",
+    "country",
+    "languages",
+    "location",
+    "description",
+    "state",
+    "workspaces"
+   ]
+  },
+  "output": "The project's row as the backend lists it.",
+  "effect": "write_remote",
+  "destructive": false,
+  "confirmation": "none",
+  "authority": "project:project.details:write",
+  "refusals": [
+   {
+    "code": "project_unknown",
+    "class": "invalid_input",
+    "when": "There is no such project, or the person is not a member of it.",
+    "remedy": "Read the message; it is the backend's own."
+   },
+   {
+    "code": "project_workspace_unknown",
+    "class": "invalid_input",
+    "when": "\"{workspace}\" is not a workspace this deployment offers.",
+    "remedy": "Give the workspaces among those Edit project offers."
+   },
+   {
+    "code": "project_workspaces_joined",
+    "class": "invalid_input",
+    "when": "These go on and off together: {names}.",
+    "remedy": "Tick them all, or none of them, then save."
+   },
+   {
+    "code": "project_workspace_unkept",
+    "class": "invalid_input",
+    "when": "{names} cannot be turned on for a project here yet.",
+    "remedy": "Untick it, then save: the rest is kept."
+   },
+   {
+    "code": "project_workspaces_not_kept",
+    "class": "failed",
+    "when": "Not changed: {names}.",
+    "remedy": "Everything else is saved. Try these again later, or ask your administrator."
+   },
+   {
+    "code": "project_name_invalid",
+    "class": "invalid_input",
+    "when": "The name is empty, longer than 120 characters, or more than one line.",
+    "remedy": "Give a name of one line, at most 120 characters."
+   },
+   {
+    "code": "project_state_not_permitted",
+    "class": "unauthorized",
+    "when": "Moving a project to testing, to the archive or back is a software administrator's act.",
+    "remedy": "Leave its state as it is, or ask a software administrator to move it."
+   },
+   {
+    "code": "project_state_template",
+    "class": "invalid_input",
+    "when": "A template is not moved to testing or to the archive from its details.",
+    "remedy": "Leave its state out."
+   },
+   {
+    "code": "project_language_invalid",
+    "class": "invalid_input",
+    "when": "\"{language}\" is not a language's code.",
+    "remedy": "Write each language as its code, such as fr, en or ar-TD."
+   },
+   {
+    "code": "project_languages_count",
+    "class": "invalid_input",
+    "when": "A project holds at least one language and at most 8.",
+    "remedy": "Give the project's own language first, then the others its outputs are made in."
+   },
+   {
+    "code": "project_languages_not_kept",
+    "class": "failed",
+    "when": "The backend answered without the languages given: it does not keep a project's languages yet.",
+    "remedy": "What else was given is kept. Ask whoever runs the backend to update it, then give the languages again."
+   },
+   {
+    "code": "call_unserved",
+    "class": "unavailable",
+    "when": "The backend offers no way to do this through the product, or the plugin that answers it is not here.",
+    "remedy": "Read detail for which; the backend's operator, or installing its plugin, settles it."
+   },
+   {
+    "code": "backend_unreachable",
+    "class": "unavailable",
+    "when": "The backend did not answer.",
+    "remedy": "Check the network, then try again."
+   },
+   {
+    "code": "session_expired",
+    "class": "unauthorized",
+    "when": "The person's session has ended.",
+    "remedy": "Sign in again with account.sign_in."
+   },
+   {
+    "code": "backend_refused",
+    "class": "failed",
+    "when": "The backend refused in another way.",
+    "remedy": "Try again; if it keeps failing, report it from the menu under your name ▸ Help ▸ Report issue."
+   }
+  ],
+  "requires": []
+ }
+]

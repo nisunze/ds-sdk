@@ -1,0 +1,498 @@
+[
+ {
+  "usage": "ds member apply --project <text> [--held <json>] [--presses <json>…]",
+  "id": "member.apply",
+  "summary": "Apply what the Members dialog staged.",
+  "purpose": "Each grant gives its role to every email it names, each role change sets the member's roles, each removal takes the member out; what the backend refuses is listed with its reason, the rest applies.",
+  "arguments": {
+   "type": "object",
+   "properties": {
+    "held": {
+     "type": "object",
+     "description": "The `held` of an earlier answer, handed back so that nothing is read again."
+    },
+    "presses": {
+     "type": "array",
+     "description": "What the person pressed, in order, each as the answer gave it: {grant: {emails, role}}, {ungrant: n}, {role: {email, role}} or {revoke: email}.",
+     "items": {
+      "type": "object"
+     }
+    },
+    "project": {
+     "type": "string",
+     "description": "The governed project.",
+     "governed": true
+    }
+   },
+   "required": [
+    "project"
+   ]
+  },
+  "output": "{applied, rejected: [{email, said}], said}",
+  "effect": "write_remote",
+  "destructive": false,
+  "confirmation": "none",
+  "authority": "project:members:write",
+  "refusals": [
+   {
+    "code": "members_not_kept",
+    "class": "invalid_input",
+    "when": "This device has read nothing of these members yet.",
+    "remedy": "Ask without kept to read them."
+   },
+   {
+    "code": "project_unknown",
+    "class": "invalid_input",
+    "when": "There is no such project, or the person is not a member of it.",
+    "remedy": "Read the message; it is the backend's own."
+   },
+   {
+    "code": "call_unserved",
+    "class": "unavailable",
+    "when": "The backend offers no way to do this through the product, or the plugin that answers it is not here.",
+    "remedy": "Read detail for which; the backend's operator, or installing its plugin, settles it."
+   },
+   {
+    "code": "backend_unreachable",
+    "class": "unavailable",
+    "when": "The backend did not answer.",
+    "remedy": "Check the network, then try again."
+   },
+   {
+    "code": "session_expired",
+    "class": "unauthorized",
+    "when": "The person's session has ended.",
+    "remedy": "Sign in again with account.sign_in."
+   },
+   {
+    "code": "backend_refused",
+    "class": "failed",
+    "when": "The backend refused in another way.",
+    "remedy": "Try again; if it keeps failing, report it from the menu under your name ▸ Help ▸ Report issue."
+   }
+  ],
+  "requires": []
+ },
+ {
+  "usage": "ds member copy --from <text> --project <text>",
+  "id": "member.copy",
+  "summary": "Make another project's members members of this one, in the same roles.",
+  "purpose": "One act at the backend, behind Copy members from: the person needs to change this project's members and to see the other's.",
+  "arguments": {
+   "type": "object",
+   "properties": {
+    "from": {
+     "type": "string",
+     "description": "The governed project whose members to copy.",
+     "governed": true
+    },
+    "project": {
+     "type": "string",
+     "description": "The governed project, as project.list shows it.",
+     "governed": true
+    }
+   },
+   "required": [
+    "project",
+    "from"
+   ]
+  },
+  "output": "{members: [{email, roles}]}: this project's members afterwards, by email.",
+  "effect": "write_remote",
+  "destructive": false,
+  "confirmation": "required",
+  "question": {
+   "title": "Copy all users from project “{from}” to “{project}”?",
+   "yes": "Continue",
+   "no": "Cancel"
+  },
+  "authority": "project:members:write",
+  "refusals": [
+   {
+    "code": "project_unknown",
+    "class": "invalid_input",
+    "when": "There is no such project, or the person is not a member of it.",
+    "remedy": "Read the message; it is the backend's own."
+   },
+   {
+    "code": "role_unknown",
+    "class": "invalid_input",
+    "when": "The deployment has no such role.",
+    "remedy": "Read the message; it is the backend's own."
+   },
+   {
+    "code": "role_not_grantable",
+    "class": "unauthorized",
+    "when": "The person's roles may not give that role, or may not take it away.",
+    "remedy": "Read the message; it is the backend's own."
+   },
+   {
+    "code": "last_manager",
+    "class": "conflict",
+    "when": "The change would leave the project with nobody who may change its members.",
+    "remedy": "Read the message; it is the backend's own."
+   },
+   {
+    "code": "members_changed",
+    "class": "conflict",
+    "when": "Someone else changed the project's members meanwhile; read them again.",
+    "remedy": "Read the message; it is the backend's own."
+   },
+   {
+    "code": "call_unserved",
+    "class": "unavailable",
+    "when": "The backend offers no way to do this through the product, or the plugin that answers it is not here.",
+    "remedy": "Read detail for which; the backend's operator, or installing its plugin, settles it."
+   },
+   {
+    "code": "backend_unreachable",
+    "class": "unavailable",
+    "when": "The backend did not answer.",
+    "remedy": "Check the network, then try again."
+   },
+   {
+    "code": "session_expired",
+    "class": "unauthorized",
+    "when": "The person's session has ended.",
+    "remedy": "Sign in again with account.sign_in."
+   },
+   {
+    "code": "backend_refused",
+    "class": "failed",
+    "when": "The backend refused in another way.",
+    "remedy": "Try again; if it keeps failing, report it from the menu under your name ▸ Help ▸ Report issue."
+   },
+   {
+    "code": "project_local",
+    "class": "invalid_input",
+    "when": "This project is only on this device: this works on a project shared through your account.",
+    "remedy": "Choose a project shared through your account."
+   }
+  ],
+  "requires": []
+ },
+ {
+  "usage": "ds member list --project <text>",
+  "id": "member.list",
+  "summary": "List a governed project's members and their roles.",
+  "purpose": "Who may do what in the project, as the backend holds it.",
+  "arguments": {
+   "type": "object",
+   "properties": {
+    "project": {
+     "type": "string",
+     "description": "The governed project, as project.list shows it.",
+     "governed": true
+    }
+   },
+   "required": [
+    "project"
+   ]
+  },
+  "output": "{members: [{email, roles}]}, by email.",
+  "effect": "read",
+  "destructive": false,
+  "confirmation": "none",
+  "authority": "project:members:read",
+  "refusals": [
+   {
+    "code": "project_unknown",
+    "class": "invalid_input",
+    "when": "There is no such project, or the person is not a member of it.",
+    "remedy": "Read the message; it is the backend's own."
+   },
+   {
+    "code": "call_unserved",
+    "class": "unavailable",
+    "when": "The backend offers no way to do this through the product, or the plugin that answers it is not here.",
+    "remedy": "Read detail for which; the backend's operator, or installing its plugin, settles it."
+   },
+   {
+    "code": "backend_unreachable",
+    "class": "unavailable",
+    "when": "The backend did not answer.",
+    "remedy": "Check the network, then try again."
+   },
+   {
+    "code": "session_expired",
+    "class": "unauthorized",
+    "when": "The person's session has ended.",
+    "remedy": "Sign in again with account.sign_in."
+   },
+   {
+    "code": "backend_refused",
+    "class": "failed",
+    "when": "The backend refused in another way.",
+    "remedy": "Try again; if it keeps failing, report it from the menu under your name ▸ Help ▸ Report issue."
+   }
+  ],
+  "requires": []
+ },
+ {
+  "usage": "ds member page --project <text> [--copy] [--held <json>] [--kept] [--presses <json>…]",
+  "id": "member.page",
+  "summary": "The Members dialog of a governed project, with what the person staged.",
+  "purpose": "Project ▸ Members draws this: each member and their roles, the roles the person may give or take, what is staged by the presses handed and the summary to apply. Without `held` it reads the members and roles at the backend once; with it, nothing.",
+  "arguments": {
+   "type": "object",
+   "properties": {
+    "copy": {
+     "type": "boolean",
+     "description": "True to open the dialog with the copy of another project's users unfolded."
+    },
+    "held": {
+     "type": "object",
+     "description": "The `held` of an earlier answer, handed back so that nothing is read again."
+    },
+    "kept": {
+     "type": "boolean",
+     "description": "True for what this device read last, at once and asking nothing."
+    },
+    "presses": {
+     "type": "array",
+     "description": "What the person pressed, in order, each as the answer gave it: {grant: {emails, role}}, {ungrant: n}, {role: {email, role}} or {revoke: email}.",
+     "items": {
+      "type": "object"
+     }
+    },
+    "project": {
+     "type": "string",
+     "description": "The governed project.",
+     "governed": true
+    }
+   },
+   "required": [
+    "project"
+   ]
+  },
+  "output": "{title, subtitle, held, share, grants, members, copy, pending?, empty?, note?}",
+  "effect": "read",
+  "destructive": false,
+  "confirmation": "none",
+  "authority": "project:members:read",
+  "refusals": [
+   {
+    "code": "members_not_kept",
+    "class": "invalid_input",
+    "when": "This device has read nothing of these members yet.",
+    "remedy": "Ask without kept to read them."
+   },
+   {
+    "code": "project_unknown",
+    "class": "invalid_input",
+    "when": "There is no such project, or the person is not a member of it.",
+    "remedy": "Read the message; it is the backend's own."
+   },
+   {
+    "code": "call_unserved",
+    "class": "unavailable",
+    "when": "The backend offers no way to do this through the product, or the plugin that answers it is not here.",
+    "remedy": "Read detail for which; the backend's operator, or installing its plugin, settles it."
+   },
+   {
+    "code": "backend_unreachable",
+    "class": "unavailable",
+    "when": "The backend did not answer.",
+    "remedy": "Check the network, then try again."
+   },
+   {
+    "code": "session_expired",
+    "class": "unauthorized",
+    "when": "The person's session has ended.",
+    "remedy": "Sign in again with account.sign_in."
+   },
+   {
+    "code": "backend_refused",
+    "class": "failed",
+    "when": "The backend refused in another way.",
+    "remedy": "Try again; if it keeps failing, report it from the menu under your name ▸ Help ▸ Report issue."
+   }
+  ],
+  "requires": []
+ },
+ {
+  "usage": "ds member remove --email <text> --project <text>",
+  "id": "member.remove",
+  "summary": "Take a person out of a governed project.",
+  "purpose": "The person keeps no role in the project.",
+  "arguments": {
+   "type": "object",
+   "properties": {
+    "email": {
+     "type": "string",
+     "description": "The person's email; someone who has never signed in can be named."
+    },
+    "project": {
+     "type": "string",
+     "description": "The governed project, as project.list shows it.",
+     "governed": true
+    }
+   },
+   "required": [
+    "project",
+    "email"
+   ]
+  },
+  "output": "{email, roles: []}.",
+  "effect": "write_remote",
+  "destructive": true,
+  "confirmation": "required",
+  "question": {
+   "title": "Remove {email} from project “{project}”?",
+   "yes": "Continue",
+   "no": "Cancel"
+  },
+  "authority": "project:members:write",
+  "refusals": [
+   {
+    "code": "project_unknown",
+    "class": "invalid_input",
+    "when": "There is no such project, or the person is not a member of it.",
+    "remedy": "Read the message; it is the backend's own."
+   },
+   {
+    "code": "member_unknown",
+    "class": "invalid_input",
+    "when": "That person is not a member of the project.",
+    "remedy": "Read the message; it is the backend's own."
+   },
+   {
+    "code": "role_not_grantable",
+    "class": "unauthorized",
+    "when": "The person's roles may not give that role, or may not take it away.",
+    "remedy": "Read the message; it is the backend's own."
+   },
+   {
+    "code": "last_manager",
+    "class": "conflict",
+    "when": "The change would leave the project with nobody who may change its members.",
+    "remedy": "Read the message; it is the backend's own."
+   },
+   {
+    "code": "members_changed",
+    "class": "conflict",
+    "when": "Someone else changed the project's members meanwhile; read them again.",
+    "remedy": "Read the message; it is the backend's own."
+   },
+   {
+    "code": "call_unserved",
+    "class": "unavailable",
+    "when": "The backend offers no way to do this through the product, or the plugin that answers it is not here.",
+    "remedy": "Read detail for which; the backend's operator, or installing its plugin, settles it."
+   },
+   {
+    "code": "backend_unreachable",
+    "class": "unavailable",
+    "when": "The backend did not answer.",
+    "remedy": "Check the network, then try again."
+   },
+   {
+    "code": "session_expired",
+    "class": "unauthorized",
+    "when": "The person's session has ended.",
+    "remedy": "Sign in again with account.sign_in."
+   },
+   {
+    "code": "backend_refused",
+    "class": "failed",
+    "when": "The backend refused in another way.",
+    "remedy": "Try again; if it keeps failing, report it from the menu under your name ▸ Help ▸ Report issue."
+   }
+  ],
+  "requires": []
+ },
+ {
+  "usage": "ds member set --email <text> --project <text> --roles <text>…",
+  "id": "member.set",
+  "summary": "Make a person a member of a governed project in exactly these roles.",
+  "purpose": "Gives and takes roles so the person holds exactly the ones given. The person's own roles decide which may be given or taken; role.list says which.",
+  "arguments": {
+   "type": "object",
+   "properties": {
+    "email": {
+     "type": "string",
+     "description": "The person's email; someone who has never signed in can be named."
+    },
+    "project": {
+     "type": "string",
+     "description": "The governed project, as project.list shows it.",
+     "governed": true
+    },
+    "roles": {
+     "type": "array",
+     "description": "The roles, at least one, as role.list names them.",
+     "items": {
+      "type": "string"
+     }
+    }
+   },
+   "required": [
+    "project",
+    "email",
+    "roles"
+   ]
+  },
+  "output": "{email, roles}: the member as they are now.",
+  "effect": "write_remote",
+  "destructive": false,
+  "confirmation": "none",
+  "authority": "project:members:write",
+  "refusals": [
+   {
+    "code": "project_unknown",
+    "class": "invalid_input",
+    "when": "There is no such project, or the person is not a member of it.",
+    "remedy": "Read the message; it is the backend's own."
+   },
+   {
+    "code": "role_unknown",
+    "class": "invalid_input",
+    "when": "The deployment has no such role.",
+    "remedy": "Read the message; it is the backend's own."
+   },
+   {
+    "code": "role_not_grantable",
+    "class": "unauthorized",
+    "when": "The person's roles may not give that role, or may not take it away.",
+    "remedy": "Read the message; it is the backend's own."
+   },
+   {
+    "code": "last_manager",
+    "class": "conflict",
+    "when": "The change would leave the project with nobody who may change its members.",
+    "remedy": "Read the message; it is the backend's own."
+   },
+   {
+    "code": "members_changed",
+    "class": "conflict",
+    "when": "Someone else changed the project's members meanwhile; read them again.",
+    "remedy": "Read the message; it is the backend's own."
+   },
+   {
+    "code": "call_unserved",
+    "class": "unavailable",
+    "when": "The backend offers no way to do this through the product, or the plugin that answers it is not here.",
+    "remedy": "Read detail for which; the backend's operator, or installing its plugin, settles it."
+   },
+   {
+    "code": "backend_unreachable",
+    "class": "unavailable",
+    "when": "The backend did not answer.",
+    "remedy": "Check the network, then try again."
+   },
+   {
+    "code": "session_expired",
+    "class": "unauthorized",
+    "when": "The person's session has ended.",
+    "remedy": "Sign in again with account.sign_in."
+   },
+   {
+    "code": "backend_refused",
+    "class": "failed",
+    "when": "The backend refused in another way.",
+    "remedy": "Try again; if it keeps failing, report it from the menu under your name ▸ Help ▸ Report issue."
+   }
+  ],
+  "requires": []
+ }
+]

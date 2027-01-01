@@ -1,0 +1,142 @@
+{
+  "plugin": "specimen_device",
+  "namespaces": ["specimen_device"],
+  "shares": [
+    {
+      "stream": "workbench.models",
+      "pull": "specimen_device.pull",
+      "publish": "specimen_device.publish",
+      "blob_put": "specimen_device.blob_put",
+      "blob_get": "specimen_device.blob_get",
+      "priority": "normal"
+    },
+    {
+      "stream": "workbench.revisions",
+      "pull": "specimen_device.pull",
+      "publish": "specimen_device.publish",
+      "priority": "normal"
+    },
+    {
+      "stream": "workbench.artifacts",
+      "pull": "specimen_device.pull",
+      "publish": "specimen_device.publish",
+      "blob_put": "specimen_device.blob_put",
+      "blob_get": "specimen_device.blob_get",
+      "priority": "low"
+    },
+    {
+      "stream": "workbench.attachments",
+      "pull": "specimen_device.pull",
+      "publish": "specimen_device.publish",
+      "blob_put": "specimen_device.blob_put",
+      "blob_get": "specimen_device.blob_get",
+      "priority": "normal"
+    }
+  ],
+  "commands": [
+    {
+      "id": "specimen_device.pull",
+      "summary": {
+        "en": "Pull a shared stream page for the specimen device fixture.",
+        "fr": "Tirer une page de flux partagé pour le gabarit d’appareil."
+      },
+      "purpose": {
+        "en": "Reads one page of shared stream records from the fixture backend.",
+        "fr": "Lit une page d’enregistrements partagés depuis le serveur de gabarit."
+      },
+      "arguments": {
+        "type": "object",
+        "properties": {
+          "project": {
+            "type": "string",
+            "description": { "en": "Project id.", "fr": "Identifiant du projet." }
+          }
+        },
+        "required": ["project"]
+      },
+      "output": "{pulled}",
+      "effect": "read",
+      "confirmation": "none",
+      "authority": "signed_in",
+      "refusals": []
+    },
+    {
+      "id": "specimen_device.publish",
+      "summary": {
+        "en": "Publish a commit for the specimen device fixture.",
+        "fr": "Publier un envoi pour le gabarit d’appareil."
+      },
+      "purpose": {
+        "en": "Sends one waiting stream commit to the fixture backend.",
+        "fr": "Envoie un lot en attente au serveur de gabarit."
+      },
+      "arguments": {
+        "type": "object",
+        "properties": {
+          "project": {
+            "type": "string",
+            "description": { "en": "Project id.", "fr": "Identifiant du projet." }
+          }
+        },
+        "required": ["project"]
+      },
+      "output": "{published}",
+      "effect": "write_remote",
+      "confirmation": "none",
+      "authority": "signed_in",
+      "refusals": []
+    },
+    {
+      "id": "specimen_device.blob_put",
+      "summary": {
+        "en": "Upload a blob for the specimen device fixture.",
+        "fr": "Téléverser un fichier pour le gabarit d’appareil."
+      },
+      "purpose": {
+        "en": "Sends a binary payload to the fixture storage.",
+        "fr": "Envoie un contenu binaire vers le stockage de gabarit."
+      },
+      "arguments": {
+        "type": "object",
+        "properties": {
+          "project": {
+            "type": "string",
+            "description": { "en": "Project id.", "fr": "Identifiant du projet." }
+          }
+        },
+        "required": ["project"]
+      },
+      "output": "{uploaded}",
+      "effect": "write_remote",
+      "confirmation": "none",
+      "authority": "signed_in",
+      "refusals": []
+    },
+    {
+      "id": "specimen_device.blob_get",
+      "summary": {
+        "en": "Fetch a blob for the specimen device fixture.",
+        "fr": "Télécharger un fichier pour le gabarit d’appareil."
+      },
+      "purpose": {
+        "en": "Retrieves a binary payload from the fixture storage.",
+        "fr": "Récupère un contenu binaire depuis le stockage de gabarit."
+      },
+      "arguments": {
+        "type": "object",
+        "properties": {
+          "project": {
+            "type": "string",
+            "description": { "en": "Project id.", "fr": "Identifiant du projet." }
+          }
+        },
+        "required": ["project"]
+      },
+      "output": "{downloaded}",
+      "effect": "read",
+      "confirmation": "none",
+      "authority": "signed_in",
+      "refusals": []
+    }
+  ]
+}

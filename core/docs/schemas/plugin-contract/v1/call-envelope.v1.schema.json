@@ -1,0 +1,40 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://datasolutions.dev/schemas/plugin-contract/v1/call-envelope.v1.schema.json",
+  "title": "Core Command Envelope (v1)",
+  "oneOf": [
+    {
+      "type": "object",
+      "required": ["status", "command", "data"],
+      "properties": {
+        "status": { "const": "ok" },
+        "command": { "type": "string" },
+        "data": {},
+        "more": { "type": ["object", "null"] }
+      }
+    },
+    {
+      "type": "object",
+      "required": ["status", "command", "error"],
+      "properties": {
+        "status": { "const": "error" },
+        "command": { "type": "string" },
+        "error": {
+          "type": "object",
+          "required": ["code", "class", "message"],
+          "properties": {
+            "code": { "type": "string" },
+            "class": {
+              "type": "string",
+              "enum": ["internal", "invalid_input", "unavailable", "unauthorized", "conflict", "failed"]
+            },
+            "message": { "type": "string" },
+            "remedy": { "type": "string" },
+            "detail": {},
+            "next": { "type": "array" }
+          }
+        }
+      }
+    }
+  ]
+}

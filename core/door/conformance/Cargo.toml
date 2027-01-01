@@ -1,0 +1,18 @@
+[package]
+name = "ds-core-door-conformance"
+version = "0.1.0"
+description = "The conformance of a kind: a plugin's kind made, edited, saved, reopened, run and exported through a stand-in of the core, with the checks every kind is held to."
+# Explicit, not inherited: a plugin takes this crate with the door alone.
+edition = "2024"
+rust-version = "1.95"
+license = "MIT OR Apache-2.0"
+publish = false
+
+[dependencies]
+ds-core-door = { path = ".." }
+ds-core-door-manifest = { path = "../manifest" }
+# Members in the order written, as the door keeps them.
+serde_json = { version = "1", features = ["preserve_order"] }
+# A file is named by the SHA-256 of its bytes and handed as base64, as the core does.
+sha2 = "0.10"
+base64 = "0.22"

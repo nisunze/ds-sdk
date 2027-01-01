@@ -1,0 +1,147 @@
+[
+ {
+  "usage": "ds work cancel [--id <text>] [--project <text>] [--stale] [--stream <text>]",
+  "id": "work.cancel",
+  "summary": "Cancel running work or clear stale work entries.",
+  "purpose": "Cancels a queued or active work item by exact id, project, or stream (locally or across processes on this device), or removes stale entries left behind by exited processes.",
+  "arguments": {
+   "type": "object",
+   "properties": {
+    "id": {
+     "type": "string",
+     "description": "Exact work id to cancel (local, another live process's, or stale)."
+    },
+    "project": {
+     "type": "string",
+     "description": "Cancel all live or stale work scoped to this project."
+    },
+    "stale": {
+     "type": "boolean",
+     "description": "Clear every stale work entry left behind by an exited process."
+    },
+    "stream": {
+     "type": "string",
+     "description": "Cancel live or stale work targeting this stream."
+    }
+   }
+  },
+  "output": "{cancelled: [id], requested: [id], cleared_stale: [id], count}",
+  "effect": "write_local",
+  "destructive": false,
+  "confirmation": "none",
+  "authority": "none",
+  "refusals": [
+   {
+    "code": "work_unknown",
+    "class": "invalid_input",
+    "when": "No work of that id is running or kept.",
+    "remedy": "Run work.running to inspect active, queued, blocked, or stale work ids."
+   },
+   {
+    "code": "cancel_names_none",
+    "class": "invalid_input",
+    "when": "Name a work id, a project, a stream, or stale: true to cancel or clear work.",
+    "remedy": "Pass id, project, stream, or stale: true."
+   }
+  ],
+  "requires": []
+ },
+ {
+  "usage": "ds work result --id <text>",
+  "id": "work.result",
+  "summary": "Read how a piece of work ended, and its result.",
+  "purpose": "A command that takes time answers at once with the id of its work; once work.running shows it ended, this reads what the command answered at its end, or the refusal that stopped it. While it runs, it says how far it is. What ended stays readable after the process that ran it has gone: the device keeps the person's last 100 ended items.",
+  "arguments": {
+   "type": "object",
+   "properties": {
+    "id": {
+     "type": "string",
+     "description": "The work, as its command's answer or work.running gives it."
+    }
+   },
+   "required": [
+    "id"
+   ]
+  },
+  "output": "{id, said, subject?, opens?, with?, state, phase, state_said, progress?, project?, started_at, ended_at?, problem?, result?, refusal?}: as work.running lists it, with the last answer's data once done, or the refusal {class, code, message, remedy?, next?} that ended it.",
+  "effect": "read",
+  "destructive": false,
+  "confirmation": "none",
+  "authority": "none",
+  "refusals": [
+   {
+    "code": "work_unknown",
+    "class": "invalid_input",
+    "when": "No work of that id is running or kept.",
+    "remedy": "Read the ids work.running lists; past the last 100 ended items, an older one is no longer kept."
+   }
+  ],
+  "requires": []
+ },
+ {
+  "usage": "ds work running [--all-sessions] [--ended] [--stale]",
+  "id": "work.running",
+  "summary": "List the work running behind the answers.",
+  "purpose": "What the product is still doing for the person, such as bringing an opened project up to date, each with its words, how far it is where that is known, and when it began. The frame's Processing draws it. An item that ends leaves it and becomes a notification (account.notifications): done, a success; failed, an error with why; work.result still answers it.",
+  "arguments": {
+   "type": "object",
+   "properties": {
+    "all_sessions": {
+     "type": "boolean",
+     "description": "With ended: true, also include recently ended items from other sessions on this device."
+    },
+    "ended": {
+     "type": "boolean",
+     "description": "Also the items that ended, kept a while, the newest first, as work.result answers them."
+    },
+    "stale": {
+     "type": "boolean",
+     "description": "Also the work a process left when it stopped, which nothing runs any more (counted always): what ds work running explains; a screen shows only what runs."
+    }
+   }
+  },
+  "output": "{work: [{id, said, subject?, opens?, with?, command, project?, stream?, state, phase, state_said, progress?: {done, total}, started_at, active_at?, updated_at, ended_at?, problem?, percent?, line, owner: {pid, session, host, this_process, alive}, cancel?, again?}], running, counts: {active, queued, blocked, done, failed, cancelled, stale}, process: {pid, session, host}}",
+  "effect": "read",
+  "destructive": false,
+  "confirmation": "none",
+  "authority": "none",
+  "refusals": [],
+  "requires": []
+ },
+ {
+  "usage": "ds work step --id <text> [--answers <json>…] [--ticket <text>]",
+  "id": "work.step",
+  "summary": "Run the next piece of a work item. The core asks it itself, after an answer.",
+  "purpose": "A host runs it when the core leaves it for later; asking it again for an item that ended changes nothing. A piece that answers `waiting` runs again when the host brings the answers of the requests it handed off, with their ticket; one that answers `more` runs again; one that answers `done: true` ends the item done, though what it read had more pages; one that answers with a `problem`, or refuses, ends the item failed with its words; any other answer ends it done.",
+  "arguments": {
+   "type": "object",
+   "properties": {
+    "answers": {
+     "type": "array",
+     "description": "Their answers, in order: {status, headers, body in base64} or {fault}.",
+     "items": {
+      "type": "object"
+     }
+    },
+    "id": {
+     "type": "string",
+     "description": "The work item, as work.running lists it."
+    },
+    "ticket": {
+     "type": "string",
+     "description": "The ticket of requests the host sent off the core's thread for this item."
+    }
+   },
+   "required": [
+    "id"
+   ]
+  },
+  "output": "{id, state}: the item's state after this piece.",
+  "effect": "write_local",
+  "destructive": false,
+  "confirmation": "none",
+  "authority": "none",
+  "refusals": [],
+  "requires": []
+ }
+]

@@ -1,0 +1,110 @@
+[
+ {
+  "code": "unknown_command",
+  "class": "unavailable",
+  "when": "No command of that name was on this device then.",
+  "remedy": "Install or update the plugin that brings it, from Settings ▸ Plugins."
+ },
+ {
+  "code": "command_waiting",
+  "class": "unavailable",
+  "when": "The command was waiting for a plugin it needs.",
+  "remedy": "Install the plugin it needs; it starts by itself once there."
+ },
+ {
+  "code": "command_conflicted",
+  "class": "conflict",
+  "when": "Two plugins offered the same command.",
+  "remedy": "Remove one of the two from Settings ▸ Plugins."
+ },
+ {
+  "code": "invalid_arguments",
+  "class": "invalid_input",
+  "when": "It was given something it does not take.",
+  "remedy": "Report it if it came from a press on the screen; from the command line, read the command's help."
+ },
+ {
+  "code": "signed_out",
+  "class": "unauthorized",
+  "when": "It needed the person signed in.",
+  "remedy": "Sign in, then do it again."
+ },
+ {
+  "code": "right_missing",
+  "class": "unauthorized",
+  "when": "The person's rights did not allow it.",
+  "remedy": "Ask the project's or the organisation's administrator for the right."
+ },
+ {
+  "code": "rights_unknown",
+  "class": "unavailable",
+  "when": "The person's rights could not be read then.",
+  "remedy": "Do it again once connected."
+ },
+ {
+  "code": "undeclared_refusal",
+  "class": "internal",
+  "when": "It refused in a way it does not declare.",
+  "remedy": "Report it: the plugin should say this refusal."
+ },
+ {
+  "code": "store_unavailable",
+  "class": "unavailable",
+  "when": "This device's store could not be used then.",
+  "remedy": "Do it again; if it lasts, restart the application."
+ },
+ {
+  "code": "store_damaged",
+  "class": "unavailable",
+  "when": "This device's data file was gone, empty or damaged, and was not opened as a new one.",
+  "remedy": "Keep the file aside and start fresh: nothing is deleted. What your projects share comes back from your organisation when you open them."
+ },
+ {
+  "code": "changed_underneath",
+  "class": "conflict",
+  "when": "What it changed had been changed meanwhile.",
+  "remedy": "Read it again, then make the change again."
+ },
+ {
+  "code": "stream_read_only",
+  "class": "unauthorized",
+  "when": "What it would change can only be read here.",
+  "remedy": "Ask for the right to change it."
+ },
+ {
+  "code": "file_unreachable",
+  "class": "unavailable",
+  "when": "A file it needed could not be reached.",
+  "remedy": "Bring the file to this device, then do it again."
+ },
+ {
+  "code": "reference_unknown",
+  "class": "invalid_input",
+  "when": "It named a reference dataset the project is not given.",
+  "remedy": "Name one of the project's reference datasets."
+ },
+ {
+  "code": "reference_not_held",
+  "class": "unavailable",
+  "when": "A reference dataset it needed is not kept on this device.",
+  "remedy": "Keep it on this device, then do it again."
+ },
+ {
+  "code": "file_too_large",
+  "class": "invalid_input",
+  "when": "A file it was given was too large.",
+  "remedy": "Give a smaller file."
+ },
+ {
+  "code": "consent_required",
+  "class": "unauthorized",
+  "when": "A plugin asked to send what it reads to an address off this computer, which you had not allowed.",
+  "remedy": "Answer its question: allow the address once, or leave it."
+ },
+ {
+  "code": "plugin_version_mismatch",
+  "class": "unavailable",
+  "when": "The plugin on this device is older than this screen and its command changed.",
+  "remedy": "Wait a moment while the fitting version is brought, then try again."
+ }
+]

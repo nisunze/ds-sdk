@@ -1,0 +1,751 @@
+[
+ {
+  "usage": "ds layer add --project <text> --from <file> [--name <text>] [--group <text>] [--tags <text>…] [--use web_map|print…] [--default-shown] [--draw features|tiles|none]",
+  "id": "layer.add",
+  "summary": "Add a GeoJSON file to a project as a new layer.",
+  "purpose": "Reads one GeoJSON feature collection in longitude and latitude from a file or an https address and keeps it as a layer at the top of its group.",
+  "arguments": {
+   "type": "object",
+   "properties": {
+    "default_shown": {
+     "type": "boolean",
+     "description": "Whether the map draws it while a person has not chosen; true when not given.",
+     "asked": false
+    },
+    "draw": {
+     "type": "string",
+     "description": "How it is drawn: features, live from its data; tiles, from tiles made of it; none, never. When not given, features up to 50,000 features and 20 MiB, tiles above.",
+     "enum": [
+      "features",
+      "tiles",
+      "none"
+     ],
+     "asked": false
+    },
+    "from": {
+     "type": "file",
+     "description": "A GeoJSON file: a local path, an https address, or on a page a file the person picks."
+    },
+    "group": {
+     "type": "string",
+     "description": "The panel group to put it in; Layers when not given."
+    },
+    "name": {
+     "type": "string",
+     "description": "What to call the layer; the file's name when not given."
+    },
+    "project": {
+     "type": "string",
+     "description": "The id of a project made on this device."
+    },
+    "tags": {
+     "type": "array",
+     "description": "Free words to filter and group by, at most 32, each 1 to 64 characters.",
+     "items": {
+      "type": "string"
+     },
+     "asked": false
+    },
+    "use": {
+     "type": "array",
+     "description": "Where the layer is offered: web_map, print or both; both when not given.",
+     "items": {
+      "type": "string",
+      "enum": [
+       "web_map",
+       "print"
+      ]
+     },
+     "asked": false
+    }
+   },
+   "required": [
+    "project",
+    "from"
+   ],
+   "order": [
+    "project",
+    "from",
+    "name",
+    "group",
+    "tags",
+    "use",
+    "default_shown",
+    "draw"
+   ]
+  },
+  "output": "The layer: {layer, name, kind, data: {digest, size, media_type, count, bounds?}, style, shown, group, order, made_by?, tags, use, default_shown, draw}.",
+  "effect": "write_local",
+  "destructive": false,
+  "confirmation": "none",
+  "authority": "none",
+  "refusals": [
+   {
+    "code": "project_unknown",
+    "class": "invalid_input",
+    "when": "This device has no local project with that id.",
+    "remedy": "List the projects with project.list."
+   },
+   {
+    "code": "from_unreachable",
+    "class": "unavailable",
+    "when": "The file could not be read.",
+    "remedy": "Check the path or address and try again."
+   },
+   {
+    "code": "layer_unreadable",
+    "class": "failed",
+    "when": "The file is not a GeoJSON feature collection in longitude and latitude.",
+    "remedy": "Read the message for the first fault, and give a file in longitude and latitude."
+   },
+   {
+    "code": "layer_too_large",
+    "class": "invalid_input",
+    "when": "The data is over the limit a layer may be today, 64 MiB.",
+    "remedy": "Read detail for the size and the limit; split the data into smaller layers."
+   }
+  ],
+  "requires": []
+ },
+ {
+  "usage": "ds layer bounds --project <text> [--layer <text>] [--layers <text>…]",
+  "id": "layer.bounds",
+  "summary": "Read the bounds a governed project's tiles layers still lack, in each archive's own header.",
+  "purpose": "Where the backend's records hold no bounds for a tiles layer, its archive's header does: the first 127 bytes at its address, and nothing more of it. This reads only what something needs: with no layer, the headers of the project's own archives not yet known, which say where the project lies (by itself after a governed project is opened, where the host runs work later); with a layer, that layer's alone, for a person who goes to it. Data many projects are given is never read because a project was opened. What is read is kept. A project made on this device has none.",
+  "arguments": {
+   "type": "object",
+   "properties": {
+    "layer": {
+     "type": "string",
+     "description": "One layer whose header to read, by its id, whatever it is; without it, the project's own layers that still lack bounds."
+    },
+    "layers": {
+     "type": "array",
+     "description": "Several layers' ids, answered together in one ask, in place of layer.",
+     "items": {
+      "type": "string"
+     }
+    },
+    "project": {
+     "type": "string",
+     "description": "The id of a project made on this device."
+    }
+   },
+   "required": [
+    "project"
+   ]
+  },
+  "output": "{read, without, unread}: headers that gave bounds, headers that place their archive nowhere, and headers that could not be read now. With layers, bounds maps each located archive id to its bounding box.",
+  "effect": "write_local",
+  "destructive": false,
+  "confirmation": "none",
+  "authority": "none",
+  "refusals": [
+   {
+    "code": "project_unknown",
+    "class": "invalid_input",
+    "when": "This device has no local project with that id.",
+    "remedy": "List the projects with project.list."
+   },
+   {
+    "code": "backend_unreachable",
+    "class": "unavailable",
+    "when": "Where to read the archives has run out and the backend did not answer.",
+    "remedy": "Try again when the backend answers."
+   },
+   {
+    "code": "session_expired",
+    "class": "unauthorized",
+    "when": "Where to read the archives has run out and the person's session has ended.",
+    "remedy": "Sign in again with account.sign_in."
+   },
+   {
+    "code": "backend_refused",
+    "class": "failed",
+    "when": "Where to read the archives has run out and the backend refused to say again.",
+    "remedy": "Try again; if it keeps failing, report it from the menu under your name ▸ Help ▸ Report issue."
+   }
+  ],
+  "requires": []
+ },
+ {
+  "usage": "ds layer changes --project <text> [--generation <number>] [--limit <number>] [--since <number>]",
+  "id": "layer.changes",
+  "summary": "Read committed per-project layer changes since a sequence number.",
+  "purpose": "Returns bounded post-commit layer change batches (sequence, generation, affected stable layer and source ids, owner_id, before/after digests, distinct change kinds, reason, and explicit removals) for incremental map and panel updates.",
+  "arguments": {
+   "type": "object",
+   "properties": {
+    "generation": {
+     "type": "integer",
+     "description": "Optional expected project generation; mismatched replies from a previous project are refused."
+    },
+    "limit": {
+     "type": "integer",
+     "description": "Maximum number of committed batches to return (1 to 256; defaults to 64)."
+    },
+    "project": {
+     "type": "string",
+     "description": "The project id (local or governed) whose committed layer change log to read."
+    },
+    "since": {
+     "type": "integer",
+     "description": "Last applied sequence number; returns committed batches with sequence > since."
+    }
+   },
+   "required": [
+    "project"
+   ]
+  },
+  "output": "{project, generation, open_project?, sequence, earliest_sequence, gap, batches: [{sequence, generation, project, reason, owner_id, kinds, affected_layers, affected_sources, removed, changes, at}]}",
+  "effect": "read",
+  "destructive": false,
+  "confirmation": "none",
+  "authority": "none",
+  "refusals": [
+   {
+    "code": "project_unknown",
+    "class": "invalid_input",
+    "when": "This device has no such project, local or held for the person.",
+    "remedy": "List the projects with project.list."
+   },
+   {
+    "code": "generation_mismatch",
+    "class": "conflict",
+    "when": "The project generation moved because another project was opened or closed.",
+    "remedy": "Discard stale work from the previous project and reconcile against the current generation."
+   }
+  ],
+  "requires": []
+ },
+ {
+  "usage": "ds layer data --project <text> [--again] [--bounds <number>…] [--layer <text>] [--layers <text>…] [--lean]",
+  "id": "layer.data",
+  "summary": "Give a layer's data: its GeoJSON, or for tiles where to read them.",
+  "purpose": "What the map draws for this layer: a features layer's feature collection as it was kept; for a tiles layer the address to read the archive at until it expires, and its facts. The tiles never pass through the core.",
+  "arguments": {
+   "type": "object",
+   "properties": {
+    "again": {
+     "type": "boolean",
+     "description": "For a tiles layer: ask the backend where to read it now, whatever its expiry says, because the storage refused the address."
+    },
+    "bounds": {
+     "type": "array",
+     "description": "[west, south, east, north] in degrees. Reads held features whose bounding boxes intersect this area, including the edges, in layer order. Requires a valid box and a local feature layer.",
+     "items": {
+      "type": "number"
+     }
+    },
+    "layer": {
+     "type": "string",
+     "description": "The layer's id, as layer.list shows it."
+    },
+    "layers": {
+     "type": "array",
+     "description": "Several layers' ids, answered together in one ask, in place of layer.",
+     "items": {
+      "type": "string"
+     }
+    },
+    "lean": {
+     "type": "boolean",
+     "description": "For a copy that is only drawn: each feature's nested values larger than 1 KB are left out (a map draws, labels and filters by plain values and holds a nested one as text). What a feature says is read from the layer itself."
+    },
+    "project": {
+     "type": "string",
+     "description": "The id of a project made on this device."
+    }
+   },
+   "required": [
+    "project"
+   ]
+  },
+  "output": "The GeoJSON feature collection, or {address, expires, facts} for tiles; with layers, {layers: {id: that answer, or {refused: {code, message}}}}.",
+  "effect": "read",
+  "destructive": false,
+  "confirmation": "none",
+  "authority": "none",
+  "refusals": [
+   {
+    "code": "project_unknown",
+    "class": "invalid_input",
+    "when": "This device has no local project with that id.",
+    "remedy": "List the projects with project.list."
+   },
+   {
+    "code": "layer_unknown",
+    "class": "invalid_input",
+    "when": "The project has no such layer.",
+    "remedy": "List the project's layers with layer.list."
+   },
+   {
+    "code": "backend_unreachable",
+    "class": "unavailable",
+    "when": "Where to read a tiles layer has run out and the backend did not answer.",
+    "remedy": "Try again when the backend answers."
+   },
+   {
+    "code": "session_expired",
+    "class": "unauthorized",
+    "when": "Where to read a tiles layer has run out and the person's session has ended.",
+    "remedy": "Sign in again with account.sign_in."
+   },
+   {
+    "code": "backend_refused",
+    "class": "failed",
+    "when": "Where to read a tiles layer has run out and the backend refused to say again.",
+    "remedy": "Try again; if it keeps failing, report it from the menu under your name ▸ Help ▸ Report issue."
+   }
+  ],
+  "requires": []
+ },
+ {
+  "usage": "ds layer fetch --layer <text> --project <text> [--again]",
+  "id": "layer.fetch",
+  "summary": "Fetch the next part of an archive this device is holding.",
+  "purpose": "One piece of the work layer.hold leaves: the next part of one archive's bytes, or once all have arrived, the archive kept under its SHA-256 in place of any older revision. A person seldom needs it; holding again goes on from what arrived.",
+  "arguments": {
+   "type": "object",
+   "properties": {
+    "again": {
+     "type": "boolean",
+     "description": "Ask the backend for a new address first: the storage refused the one held."
+    },
+    "layer": {
+     "type": "string",
+     "description": "The layer being held, by its id."
+    },
+    "project": {
+     "type": "string",
+     "description": "The id of a project made on this device."
+    }
+   },
+   "required": [
+    "project",
+    "layer"
+   ]
+  },
+  "output": "{progress: {done, total, said}} while it goes on; then {layer, held: {size, revision?, at}}.",
+  "effect": "write_local",
+  "destructive": false,
+  "confirmation": "none",
+  "authority": "signed_in",
+  "refusals": [
+   {
+    "code": "project_unknown",
+    "class": "invalid_input",
+    "when": "This device has no local project with that id.",
+    "remedy": "List the projects with project.list."
+   },
+   {
+    "code": "layer_unknown",
+    "class": "invalid_input",
+    "when": "The project has no such layer.",
+    "remedy": "List the project's layers with layer.list and name one of them."
+   },
+   {
+    "code": "layer_not_held",
+    "class": "unavailable",
+    "when": "Nothing of this project can be held here: it is a project made on this device, its layers were never read, or this device keeps no files.",
+    "remedy": "Read the project's layers with layer.read, then hold them again."
+   }
+  ],
+  "requires": []
+ },
+ {
+  "usage": "ds layer hold --project <text> [--layer <text>] [--release]",
+  "id": "layer.hold",
+  "summary": "Hold a shared project's archives on this device, to draw them with no connection.",
+  "purpose": "Fetches each archive of the project whole, at the revision the backend lists, as work shown in Processing, one part at a time: a fetch that stops goes on from what arrived. An archive many projects are given is held once on this device for all of them, so holding it again fetches nothing. layer.list then says on each archive what is held and since when, and the map reads a held archive from this device. With release, lets go of what is held.",
+  "arguments": {
+   "type": "object",
+   "properties": {
+    "layer": {
+     "type": "string",
+     "description": "One layer, by its id; without it, every archive of the project."
+    },
+    "project": {
+     "type": "string",
+     "description": "The id of a project made on this device."
+    },
+    "release": {
+     "type": "boolean",
+     "description": "Let go of what this device holds instead of holding it."
+    }
+   },
+   "required": [
+    "project"
+   ]
+  },
+  "output": "{project, holding: [{layer, name, work}], held: [layer]}: the archives being fetched, each its work in Processing, and those already held at their revision; with release, {project, released: [layer]}.",
+  "effect": "write_local",
+  "destructive": false,
+  "confirmation": "none",
+  "authority": "signed_in",
+  "refusals": [
+   {
+    "code": "project_unknown",
+    "class": "invalid_input",
+    "when": "This device has no local project with that id.",
+    "remedy": "List the projects with project.list."
+   },
+   {
+    "code": "layer_unknown",
+    "class": "invalid_input",
+    "when": "The project has no such layer.",
+    "remedy": "List the project's layers with layer.list and name one of them."
+   },
+   {
+    "code": "layer_not_held",
+    "class": "unavailable",
+    "when": "Nothing of this project can be held here: it is a project made on this device, its layers were never read, or this device keeps no files.",
+    "remedy": "Read the project's layers with layer.read, then hold them again."
+   }
+  ],
+  "requires": []
+ },
+ {
+  "usage": "ds layer list --project <text>",
+  "id": "layer.list",
+  "summary": "List a project's layers in the order the layer panel shows them.",
+  "purpose": "Groups by their top layer, and each group's newest layer on top.",
+  "arguments": {
+   "type": "object",
+   "properties": {
+    "project": {
+     "type": "string",
+     "description": "The id of a project made on this device."
+    }
+   },
+   "required": [
+    "project"
+   ]
+  },
+  "output": "{layers: [the layer, …]}, top first. For a governed project, its tiles layers and governed: {fresh, as_of?, problem?}, as project.list says it.",
+  "effect": "read",
+  "destructive": false,
+  "confirmation": "none",
+  "authority": "none",
+  "refusals": [
+   {
+    "code": "project_unknown",
+    "class": "invalid_input",
+    "when": "This device has no local project with that id.",
+    "remedy": "List the projects with project.list."
+   }
+  ],
+  "requires": []
+ },
+ {
+  "usage": "ds layer read --project <text> [--layer <text>] [--layers <text>…]",
+  "id": "layer.read",
+  "summary": "Read which layers a governed project has, and keep them.",
+  "purpose": "Opening a governed project leaves this as work, and a person runs it to see the project's layers fresh: it asks the backend for the project's layers and keeps them. A look at the layers never asks: it answers what the device holds at once, with when it was had, and the panel and the map show what this read from the next answer on.",
+  "arguments": {
+   "type": "object",
+   "properties": {
+    "layer": {
+     "type": "string",
+     "description": "One layer whose header to read, by its id, whatever it is; without it, the project's own layers that still lack bounds."
+    },
+    "layers": {
+     "type": "array",
+     "description": "Several layers' ids, answered together in one ask, in place of layer.",
+     "items": {
+      "type": "string"
+     }
+    },
+    "project": {
+     "type": "string",
+     "description": "The id of a project made on this device."
+    }
+   },
+   "required": [
+    "project"
+   ]
+  },
+  "output": "{count}: how many layers the backend lists.",
+  "effect": "write_local",
+  "destructive": false,
+  "confirmation": "none",
+  "authority": "none",
+  "refusals": [
+   {
+    "code": "project_unknown",
+    "class": "invalid_input",
+    "when": "This device has no local project with that id.",
+    "remedy": "List the projects with project.list."
+   },
+   {
+    "code": "backend_unreachable",
+    "class": "unavailable",
+    "when": "Where to read the archives has run out and the backend did not answer.",
+    "remedy": "Try again when the backend answers."
+   },
+   {
+    "code": "session_expired",
+    "class": "unauthorized",
+    "when": "Where to read the archives has run out and the person's session has ended.",
+    "remedy": "Sign in again with account.sign_in."
+   },
+   {
+    "code": "backend_refused",
+    "class": "failed",
+    "when": "Where to read the archives has run out and the backend refused to say again.",
+    "remedy": "Try again; if it keeps failing, report it from the menu under your name ▸ Help ▸ Report issue."
+   }
+  ],
+  "requires": []
+ },
+ {
+  "usage": "ds layer remove --layer <text> --project <text>",
+  "id": "layer.remove",
+  "summary": "Remove a layer from a project for good.",
+  "purpose": "Removes the layer, and its data when no other layer holds the same data.",
+  "arguments": {
+   "type": "object",
+   "properties": {
+    "layer": {
+     "type": "string",
+     "description": "The layer's id, as layer.list shows it."
+    },
+    "project": {
+     "type": "string",
+     "description": "The id of a project made on this device."
+    }
+   },
+   "required": [
+    "project",
+    "layer"
+   ]
+  },
+  "output": "{layer, removed: true}.",
+  "effect": "write_local",
+  "destructive": true,
+  "confirmation": "required",
+  "question": {
+   "title": "Remove the selected layer from this device?",
+   "yes": "Continue",
+   "no": "Cancel"
+  },
+  "authority": "none",
+  "refusals": [
+   {
+    "code": "project_unknown",
+    "class": "invalid_input",
+    "when": "This device has no local project with that id.",
+    "remedy": "List the projects with project.list."
+   },
+   {
+    "code": "layer_unknown",
+    "class": "invalid_input",
+    "when": "The project has no such layer.",
+    "remedy": "List the project's layers with layer.list."
+   },
+   {
+    "code": "layer_governed",
+    "class": "conflict",
+    "when": "The layer is a governed project's own, at its backend.",
+    "remedy": "Hide it with layer.set instead."
+   }
+  ],
+  "requires": []
+ },
+ {
+  "usage": "ds layer save --layer <text> --project <text> [--to <text>]",
+  "id": "layer.save",
+  "summary": "Save a copy of a layer of features as a GeoJSON file where the person chooses.",
+  "purpose": "Offers the layer's feature collection, as it is kept, to the person to keep outside the product, named after the layer (\"<name>.geojson\"): a window saves it in the downloads folder, a page hands it to the browser's download, a terminal writes it at the path given, never over a file. A layer of tiles is not a file of features.",
+  "arguments": {
+   "type": "object",
+   "properties": {
+    "layer": {
+     "type": "string",
+     "description": "The layer's id, as layer.list shows it."
+    },
+    "project": {
+     "type": "string",
+     "description": "The id of a project made on this device."
+    },
+    "to": {
+     "type": "string",
+     "description": "Where to write it, a path or a folder, on a host that asks nobody where: a terminal. Elsewhere the person chooses."
+    }
+   },
+   "required": [
+    "project",
+    "layer"
+   ]
+  },
+  "output": "{digest, size, media_type, name, saved, path?}: saved is false when the person closed the choice.",
+  "effect": "read",
+  "destructive": false,
+  "confirmation": "none",
+  "authority": "none",
+  "refusals": [
+   {
+    "code": "project_unknown",
+    "class": "invalid_input",
+    "when": "This device has no local project with that id.",
+    "remedy": "List the projects with project.list."
+   },
+   {
+    "code": "layer_unknown",
+    "class": "invalid_input",
+    "when": "The project has no such layer.",
+    "remedy": "List the project's layers with layer.list."
+   },
+   {
+    "code": "file_not_saved",
+    "class": "unavailable",
+    "when": "The file could not be saved.",
+    "remedy": "Choose another place, or use a host that can save a file."
+   }
+  ],
+  "requires": []
+ },
+ {
+  "usage": "ds layer set --layer <text> --project <text> [--after <text>] [--before <text>] [--color <text>] [--dash <text>] [--default-shown] [--draw features|tiles|none] [--drawn-from <json>] [--fill <text>] [--fill-opacity <number>] [--group <text>] [--holds <json>] [--icon <text>] [--name <text>] [--opacity <number>] [--ref <text>] [--shown] [--size <number>] [--tags <text>…] [--use web_map|print…] [--width <number>]",
+  "id": "layer.set",
+  "summary": "Rename, show or hide, regroup, reorder or restyle a layer.",
+  "purpose": "Changes only what is given. A layer moved to another group goes to its top. Given before or after, it goes directly above or below that layer, in that layer's group. Style members merge one by one.",
+  "arguments": {
+   "type": "object",
+   "properties": {
+    "after": {
+     "type": "string",
+     "description": "The id of another layer of the project: this one goes directly below it, in its group."
+    },
+    "before": {
+     "type": "string",
+     "description": "The id of another layer of the project: this one goes directly above it, in its group."
+    },
+    "color": {
+     "type": "string",
+     "description": "The stroke and point colour, as #rrggbb."
+    },
+    "dash": {
+     "type": "string",
+     "description": "The pattern each line is drawn in: solid, dashed, short_dashed, dotted, fine_dotted, sparse_dotted, dash_dot or dash_dot_dot; null draws it solid."
+    },
+    "default_shown": {
+     "type": "boolean",
+     "description": "Whether the map draws it while a person has not chosen; true when not given.",
+     "asked": false
+    },
+    "draw": {
+     "type": "string",
+     "description": "How it is drawn: features, live from its data; tiles, from tiles made of it; none, never. When not given, features up to 50,000 features and 20 MiB, tiles above.",
+     "enum": [
+      "features",
+      "tiles",
+      "none"
+     ],
+     "asked": false
+    },
+    "drawn_from": {
+     "type": "object",
+     "description": "The archive the layer is drawn from in its place, {stream, key, file}: a file a document holds; kept while the layer's data stays the same, {} takes it away.",
+     "asked": false
+    },
+    "fill": {
+     "type": "string",
+     "description": "An area's fill colour, as #rrggbb."
+    },
+    "fill_opacity": {
+     "type": "number",
+     "description": "An area's fill opacity, 0 to 1."
+    },
+    "group": {
+     "type": "string",
+     "description": "The panel group to move it to."
+    },
+    "holds": {
+     "type": "object",
+     "description": "The features of the project's tiles this layer holds and draws itself, {field, values, layer?}: the tiles leave out every feature whose field is one of the values (1 to 50,000), of the tiles' source layer named by layer alone when it is given; null takes it away."
+    },
+    "icon": {
+     "type": "string",
+     "description": "The name of the symbol each point is drawn as, from the map's symbol set (1 to 64 of a-z, 0-9, - and _); null draws a circle again."
+    },
+    "layer": {
+     "type": "string",
+     "description": "The layer's id, as layer.list shows it."
+    },
+    "name": {
+     "type": "string",
+     "description": "A new name, one line of at most 120 characters."
+    },
+    "opacity": {
+     "type": "number",
+     "description": "The whole layer's opacity, 0 to 1."
+    },
+    "project": {
+     "type": "string",
+     "description": "The id of a project made on this device."
+    },
+    "ref": {
+     "type": "string",
+     "description": "A style the map holds, by its reference (1 to 200 characters): the layer is drawn with it where the map holds it, else as the members above say; null takes it away."
+    },
+    "shown": {
+     "type": "boolean",
+     "description": "Whether the map draws it."
+    },
+    "size": {
+     "type": "number",
+     "description": "A point's diameter in screen pixels, 0 to 64."
+    },
+    "tags": {
+     "type": "array",
+     "description": "Free words to filter and group by, at most 32, each 1 to 64 characters.",
+     "items": {
+      "type": "string"
+     },
+     "asked": false
+    },
+    "use": {
+     "type": "array",
+     "description": "Where the layer is offered: web_map, print or both; both when not given.",
+     "items": {
+      "type": "string",
+      "enum": [
+       "web_map",
+       "print"
+      ]
+     },
+     "asked": false
+    },
+    "width": {
+     "type": "number",
+     "description": "The stroke width in screen pixels, 0 to 64."
+    }
+   },
+   "required": [
+    "project",
+    "layer"
+   ]
+  },
+  "output": "The layer: {layer, name, kind, data: {digest, size, media_type, count, bounds?}, style, shown, group, order, made_by?, tags, use, default_shown, draw}.",
+  "effect": "write_local",
+  "destructive": false,
+  "confirmation": "none",
+  "authority": "none",
+  "refusals": [
+   {
+    "code": "project_unknown",
+    "class": "invalid_input",
+    "when": "This device has no local project with that id.",
+    "remedy": "List the projects with project.list."
+   },
+   {
+    "code": "layer_unknown",
+    "class": "invalid_input",
+    "when": "The project has no such layer.",
+    "remedy": "List the project's layers with layer.list."
+   }
+  ],
+  "requires": []
+ }
+]

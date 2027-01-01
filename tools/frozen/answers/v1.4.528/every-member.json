@@ -1,0 +1,37 @@
+[
+{
+"data":{"a member":1},
+"more":{"command":"a word","args":{"a member":1},"confirm":true,"language":"en"},
+"layers":[{"name":"a word","geojson":{"a member":1},"style":{"a member":1},"key":"a word","default_shown":true,"empty":{"said":{"en":"Said","fr":"Dit"},"next":{"command":"a word","args":{"a member":1},"confirm":true,"language":"en"},"opens":"a word","with":{"a member":1}}}],
+"layers_replace":["a word"],
+"layers_append":["a word"],
+"layers_append_by":{"a name":{"field":"a word","value":{"a member":1}}},
+"layer_names":{"a name":{"a name":"a word"}},
+"edits":{"a name":{"add":[{"a member":1}],"change":[{"a member":1}],"remove":[{"a member":1}]}},
+"session":{"subject":"a word","email":"a word","token":"a word","expires":7,"renew":"a word","name":"a word","language":"en","theme":"a word"},
+"commit":[{"stream":"a word","put":{"key":"a word","value":{"a member":1},"base":{"a member":1}},"delete":{"key":"a word","base":{"a member":1}}}],
+"made":[{"base64":"AA==","media_type":"a word","name":"a word"}],
+"holds":{"layer":"a word","area":[1.0,2.0,3.0,4.0],"made":7,"then":[{"from":7,"length":7}]},
+"notify":[{"key":"a word","level":"info","said":{"en":"Said","fr":"Dit"},"opens":"a word","with":{"a member":1}}],
+"then":[{"command":"a word","args":{"a member":1},"confirm":true,"language":"en"}],
+"removal_reason":"a word",
+"upload":[{"stream":"a word","key":"a word","name":"a word","base64":"AA==","digest":"0000000000000000000000000000000000000000000000000000000000000000","media_type":"a word","class":"file","metadata":{"a member":1},"after":"a word","existing":"a word"}]
+},
+{
+"needs":{"http":[{"method":"a word","url":"https://example.invalid/a","headers":{"a name":"a word"},"body":"a word","body_blob":"a word","body_part":{"from":7,"to":7},"save_blob":{"digest":"0000000000000000000000000000000000000000000000000000000000000000","limit":7,"ranged":true}}],"layers":["a word"],"documents":[{"stream":"a word","key":"a word"}],"file_parts":[{"digest":"0000000000000000000000000000000000000000000000000000000000000000","from":7,"length":7}],"layer_ranges":[{"layer":"a word","from":7,"length":7}],"public_ranges":[{"url":"https://example.invalid/a","from":7,"length":7,"immutable":true}],"invocations":[{"key":"a word","command":"a word","args":{"a member":1}}],"bring":[{"stream":"a word","key":"a word","file":"a word"}],"bring_bytes":true,"kept":{"a member":1}}
+},
+{
+"pulled":{"ops":[{"put":{"key":"a word","value":{"a member":1},"base":{"a member":1}},"delete":{"key":"a word","base":{"a member":1}}}],"cursor":"a word","as_of":"a word","held":true,"synced":true,"sync_cursor":"a word","more":true,"reset":true,"also":{"a name":{"ops":[{"put":{"key":"a word","value":{"a member":1},"base":{"a member":1}},"delete":{"key":"a word","base":{"a member":1}}}],"cursor":"a word","as_of":"a word","held":true,"synced":true,"sync_cursor":"a word","reset":true,"export":{"media_type":"a word","files":[{"url":"https://example.invalid/a","size":7,"checksum":{"algorithm":"a word","value":"a word"},"seconds":7}]},"refused":{"class":"conflict","code":"a word","message":"a word","remedy":"a word","next":[{"command":"a word","args":{"a member":1},"confirm":true,"language":"en"}],"detail":{"a member":1}}}},"export":{"media_type":"a word","files":[{"url":"https://example.invalid/a","size":7,"checksum":{"algorithm":"a word","value":"a word"},"seconds":7}]},"refused":{"class":"conflict","code":"a word","message":"a word","remedy":"a word","next":[{"command":"a word","args":{"a member":1},"confirm":true,"language":"en"}],"detail":{"a member":1}}}
+},
+{
+"published":{"ops":[{"put":{"key":"a word","value":{"a member":1},"base":{"a member":1}},"delete":{"key":"a word","base":{"a member":1}}}],"rekeyed":{"a name":"a word"}}
+},
+{
+"uploaded":{"ops":[{"put":{"key":"a word","value":{"a member":1},"base":{"a member":1}},"delete":{"key":"a word","base":{"a member":1}}}],"also":{"a name":[{"put":{"key":"a word","value":{"a member":1},"base":{"a member":1}},"delete":{"key":"a word","base":{"a member":1}}}]}}
+},
+{"uploading":{"kept":{"a member":1},"sent":7,"align":7}},
+{
+"downloaded":{"digest":"0000000000000000000000000000000000000000000000000000000000000000","addresses":[{"key":"a word","file":"a word","signed":{"a member":1},"seconds":7,"size":7}]}
+},
+{"refusal":{"code":"a word","message":"a word","detail":{"a member":1},"next":[{"command":"a word","args":{"a member":1},"confirm":true,"language":"en"}]}}
+]

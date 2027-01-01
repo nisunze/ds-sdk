@@ -1,0 +1,55 @@
+[
+ {
+  "usage": "ds store set_aside",
+  "id": "store.set_aside",
+  "summary": "Keep this device's damaged data file aside and start fresh, deleting nothing.",
+  "purpose": "For a device whose data file is gone, empty or damaged (a power cut, a full disk). Such a file is never opened as a new one by itself, so commands that need it are refused until a person decides. This keeps the file under another name in its folder (store.sqlite.aside-<time>) and makes a new, empty one. Nothing is deleted. The application uses the new one from its next start. What a project shares comes back from its organisation when it is opened; what was only on this device is in the file kept aside.",
+  "arguments": {
+   "type": "object",
+   "properties": {}
+  },
+  "output": "{found: \"emptied\" | \"damaged\", kept?: the name the file was given, folder, said}",
+  "effect": "write_local",
+  "destructive": false,
+  "confirmation": "required",
+  "question": {
+   "title": "Keep the data file aside and start fresh?",
+   "detail": "Nothing is deleted. Shared projects come back when opened; what was only here stays in the file kept aside.",
+   "yes": "Keep aside and start fresh",
+   "no": "Not now"
+  },
+  "authority": "none",
+  "refusals": [
+   {
+    "code": "store_sound",
+    "class": "conflict",
+    "when": "This device's data file is there and opens: nothing is to be set aside.",
+    "remedy": "Nothing to do."
+   },
+   {
+    "code": "store_not_set_aside",
+    "class": "failed",
+    "when": "The file could not be set aside, or the new one could not be made.",
+    "remedy": "Free some room on the disk and ask again; the file is as it was."
+   }
+  ],
+  "requires": []
+ },
+ {
+  "usage": "ds store status",
+  "id": "store.status",
+  "summary": "Say where this device's store is, its schema number, and how much of each kind it holds.",
+  "purpose": "Read when held data is missing or the store seems unavailable. Counts are totals for the whole device and name no person.",
+  "arguments": {
+   "type": "object",
+   "properties": {}
+  },
+  "output": "{available, found?: \"emptied\" | \"damaged\", next?, path?, schema?, holds?: {backends, statements, projects, plugins, local_projects, layers, blobs, documents, commits, published}, reason?}.",
+  "effect": "read",
+  "destructive": false,
+  "confirmation": "none",
+  "authority": "none",
+  "refusals": [],
+  "requires": []
+ }
+]

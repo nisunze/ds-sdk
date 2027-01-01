@@ -1,0 +1,4 @@
+[
+{"status":"ok","command":"","data":null,"more":{"command":""}},
+{"status":"error","command":"","error":{"class":"conflict","code":"","message":"","next":[{"command":""}]}}
+]

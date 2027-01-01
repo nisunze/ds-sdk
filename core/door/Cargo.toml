@@ -1,0 +1,19 @@
+[package]
+name = "ds-core-door"
+version = "0.1.0"
+description = "The plugin door: the call a part is handed and the answer it gives."
+# Explicit, not inherited: every plugin outside the core's workspace uses this crate alone (folders.toml).
+edition = "2024"
+rust-version = "1.95"
+license = "MIT OR Apache-2.0"
+publish = false
+
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+# The core never reorders what a plugin gives it or is given: an object keeps
+# its members in the order written, in every build that links the door.
+serde_json = { version = "1", features = ["preserve_order"] }
+
+[dev-dependencies]
+# The digest each frozen file is listed with (tools/frozen).
+sha2 = "0.10"

@@ -1,0 +1,23 @@
+{
+  "plugin": "echo",
+  "namespaces": ["echo"],
+  "commands": [
+    {
+      "id": "echo.say",
+      "summary": "Answer the text back.",
+      "purpose": "A test fixture: proves a plugin file answers through the module binding.",
+      "arguments": {
+        "type": "object",
+        "properties": { "text": { "type": "string", "description": "What to answer back." } },
+        "required": ["text"]
+      },
+      "output": "{text}: the text as it was given.",
+      "effect": "read",
+      "confirmation": "none",
+      "authority": "none",
+      "refusals": [
+        { "code": "empty_text", "class": "invalid_input", "when": "The text is empty.", "remedy": "Give some text." }
+      ]
+    }
+  ]
+}

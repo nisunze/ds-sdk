@@ -1,0 +1,18 @@
+[package]
+name = "ds-core-door-manifest"
+version = "0.1.0"
+description = "What a plugin declares and the checks of it: for the core, and for a plugin's own tests."
+# Explicit, not inherited: a plugin's tests outside the core's workspace take this crate (folders.toml).
+edition = "2024"
+rust-version = "1.95"
+license = "MIT OR Apache-2.0"
+publish = false
+
+[dependencies]
+ds-core-door = { path = ".." }
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1", features = ["preserve_order"] }
+
+[dev-dependencies]
+# The digest each frozen file is listed with (tools/frozen).
+sha2 = "0.10"

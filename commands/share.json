@@ -1,0 +1,664 @@
+[
+ {
+  "usage": "ds share compare_set_aside --commit <text> [--project <text>]",
+  "id": "share.compare_set_aside",
+  "summary": "Compare a set-aside change against the project's current version.",
+  "purpose": "Computes a deterministic comparison between the real saved bytes of a set-aside change (and its chain) and the project's current published document, naming every field and file difference and offering resolution actions so nothing is ever lost.",
+  "arguments": {
+   "type": "object",
+   "properties": {
+    "commit": {
+     "type": "string",
+     "description": "The set-aside change id, as share.status lists it."
+    },
+    "project": {
+     "type": "string",
+     "description": "The governed project, as project.list shows it; without it, the deployment's own streams."
+    }
+   },
+   "required": [
+    "commit"
+   ]
+  },
+  "output": "{commit, root_commit, stream, summary, keys: [{key, base, mine, other, differences, blobs}], actions, conflict?}",
+  "effect": "read",
+  "destructive": false,
+  "confirmation": "none",
+  "authority": "none",
+  "refusals": [
+   {
+    "code": "project_unknown",
+    "class": "invalid_input",
+    "when": "This device has no such project.",
+    "remedy": "List the projects with project.list."
+   },
+   {
+    "code": "project_local",
+    "class": "invalid_input",
+    "when": "The project is this device's own and shares nothing.",
+    "remedy": "Name a governed project, as project.list shows them with origin backend."
+   },
+   {
+    "code": "commit_unknown",
+    "class": "invalid_input",
+    "when": "No change set aside here has this id.",
+    "remedy": "Read the changes set aside with share.status."
+   }
+  ],
+  "requires": []
+ },
+ {
+  "usage": "ds share drop [--all] [--changes <json>…] [--commit <text>] [--project <text>]",
+  "id": "share.drop",
+  "summary": "Remove a change that was set aside, for good.",
+  "purpose": "A change set aside is kept on this device and never sent. Once the person has made it again or decided against it, this removes it. It cannot be brought back. A model's save only stops being sent: it stays on this device, and a save on top sends the person's work.",
+  "arguments": {
+   "type": "object",
+   "properties": {
+    "all": {
+     "type": "boolean",
+     "description": "Every change set aside in this project instead of one; a change still waiting stays."
+    },
+    "changes": {
+     "type": "array",
+     "description": "Several changes to remove, each {project, commit} as the Sync page's rows name them (the rows a person chose): each set aside, or held for its refused file and then with the later changes resting on it, as the one question says; one still waiting otherwise, or unknown, stays and is said.",
+     "items": {
+      "type": "object"
+     },
+     "asked": false
+    },
+    "commit": {
+     "type": "string",
+     "description": "The commit set aside, as share.status lists it."
+    },
+    "project": {
+     "type": "string",
+     "description": "The governed project, as project.list shows it; without it, the deployment's own streams."
+    }
+   }
+  },
+  "output": "{commit, dropped: true}; with all: {dropped: n, commits: [id]}; with changes: {dropped: n, commits: [id], kept: [{commit, code}]}.",
+  "effect": "write_local",
+  "destructive": true,
+  "confirmation": "required",
+  "question": {
+   "title": "Permanently delete the selected set-aside changes from this device?",
+   "yes": "Continue",
+   "no": "Cancel"
+  },
+  "authority": "none",
+  "refusals": [
+   {
+    "code": "project_unknown",
+    "class": "invalid_input",
+    "when": "This device has no such project.",
+    "remedy": "List the projects with project.list."
+   },
+   {
+    "code": "project_local",
+    "class": "invalid_input",
+    "when": "The project is this device's own and shares nothing.",
+    "remedy": "Name a governed project, as project.list shows them with origin backend."
+   },
+   {
+    "code": "commit_unknown",
+    "class": "invalid_input",
+    "when": "The project holds no such change.",
+    "remedy": "Read the changes set aside with share.status."
+   },
+   {
+    "code": "drop_names_none",
+    "class": "invalid_input",
+    "when": "Name the change to remove, or ask for all of them.",
+    "remedy": "Give commit, as share.status lists it, or all."
+   },
+   {
+    "code": "commit_pending",
+    "class": "conflict",
+    "when": "The change still waits to be sent; only one set aside can be removed.",
+    "remedy": "Let it be sent, or read share.status again."
+   }
+  ],
+  "requires": []
+ },
+ {
+  "usage": "ds share file_drop --digest <text> --key <text> --stream <text> [--project <text>]",
+  "id": "share.file_drop",
+  "summary": "Remove a file that was refused and that no change needs any more, or free one kept on this device.",
+  "purpose": "A file the deployment refused stays on this device, waiting to be tried again. When the change that named it was removed, or the record names another file since, trying again can never send it: this lets it go, with its bytes when nothing else on the device keeps them. A file kept on this device after the change naming it was deleted, never sent, is the only copy, and goes only this way. It cannot be brought back.",
+  "arguments": {
+   "type": "object",
+   "properties": {
+    "digest": {
+     "type": "string",
+     "description": "The file's digest, as share.status lists it."
+    },
+    "key": {
+     "type": "string",
+     "description": "The record that named the file, as share.status lists it."
+    },
+    "project": {
+     "type": "string",
+     "description": "The governed project, as project.list shows it; without it, the deployment's own streams."
+    },
+    "stream": {
+     "type": "string",
+     "description": "The file's stream, as share.status lists it."
+    }
+   },
+   "required": [
+    "stream",
+    "key",
+    "digest"
+   ]
+  },
+  "output": "{stream, key, digest, dropped: true}.",
+  "effect": "write_local",
+  "destructive": true,
+  "confirmation": "required",
+  "question": {
+   "title": "Remove the file of “{key}” from this device? It was never sent, and it cannot be brought back.",
+   "yes": "Continue",
+   "no": "Cancel"
+  },
+  "authority": "none",
+  "refusals": [
+   {
+    "code": "project_unknown",
+    "class": "invalid_input",
+    "when": "This device has no such project.",
+    "remedy": "List the projects with project.list."
+   },
+   {
+    "code": "project_local",
+    "class": "invalid_input",
+    "when": "The project is this device's own and shares nothing.",
+    "remedy": "Name a governed project, as project.list shows them with origin backend."
+   },
+   {
+    "code": "file_unknown",
+    "class": "invalid_input",
+    "when": "This device holds no refused file of that record.",
+    "remedy": "Read the files not sent with share.status."
+   },
+   {
+    "code": "file_needed",
+    "class": "conflict",
+    "when": "A change that still waits names this file, and it never goes without it.",
+    "remedy": "Try the file again, or delete that change in Sync Center."
+   }
+  ],
+  "requires": []
+ },
+ {
+  "usage": "ds share freshen --project <text> --streams <text>…",
+  "id": "share.freshen",
+  "summary": "Refresh held shared streams behind a window read.",
+  "purpose": "Checks whether already-held shared streams changed at the deployment and pulls updates behind an answered press or typed read, notifying changed streams only when documents move.",
+  "arguments": {
+   "type": "object",
+   "properties": {
+    "project": {
+     "type": "string",
+     "description": "The governed project whose streams are freshened."
+    },
+    "streams": {
+     "type": "array",
+     "description": "The shared stream ids to check and pull if changed.",
+     "items": {
+      "type": "string"
+     }
+    }
+   },
+   "required": [
+    "project",
+    "streams"
+   ]
+  },
+  "output": "{}",
+  "effect": "read",
+  "destructive": false,
+  "confirmation": "none",
+  "authority": "none",
+  "refusals": [],
+  "requires": []
+ },
+ {
+  "usage": "ds share heartbeat [--stream <text>]",
+  "id": "share.heartbeat",
+  "summary": "Run due periodic deployment stream heartbeats and publish what they wrote.",
+  "purpose": "Runs each installed plugin's shared deployment stream that declares `prepare` and `every`, when signed in with the plugin's authority and online. Schedules the next wakeup via the host.",
+  "arguments": {
+   "type": "object",
+   "properties": {
+    "stream": {
+     "type": "string",
+     "description": "Optional deployment stream id to run; without it, every due periodic deployment stream runs."
+    }
+   }
+  },
+  "output": "{ran: [{stream, written, published, next_in?}]}",
+  "effect": "write_local",
+  "destructive": false,
+  "confirmation": "none",
+  "authority": "none",
+  "refusals": [],
+  "requires": []
+ },
+ {
+  "usage": "ds share inspect_set_aside --commit <text> [--project <text>]",
+  "id": "share.inspect_set_aside",
+  "summary": "Read a set-aside change, its held files, any following changes, and the project's current version.",
+  "purpose": "Returns the real saved payload, base, held local file digests, follower chain, and current published document for any set-aside change on this device so conflicts can be inspected and resolved without losing data.",
+  "arguments": {
+   "type": "object",
+   "properties": {
+    "commit": {
+     "type": "string",
+     "description": "The set-aside change id, as share.status lists it."
+    },
+    "project": {
+     "type": "string",
+     "description": "The governed project, as project.list shows it; without it, the deployment's own streams."
+    }
+   },
+   "required": [
+    "commit"
+   ]
+  },
+  "output": "{commit, root_commit, stream, keys, chain, current, conflict?}",
+  "effect": "read",
+  "destructive": false,
+  "confirmation": "none",
+  "authority": "none",
+  "refusals": [
+   {
+    "code": "project_unknown",
+    "class": "invalid_input",
+    "when": "This device has no such project.",
+    "remedy": "List the projects with project.list."
+   },
+   {
+    "code": "project_local",
+    "class": "invalid_input",
+    "when": "The project is this device's own and shares nothing.",
+    "remedy": "Name a governed project, as project.list shows them with origin backend."
+   },
+   {
+    "code": "commit_unknown",
+    "class": "invalid_input",
+    "when": "No change set aside here has this id.",
+    "remedy": "Read the changes set aside with share.status."
+   }
+  ],
+  "requires": []
+ },
+ {
+  "usage": "ds share read --stream <text>",
+  "id": "share.read",
+  "summary": "Read onto this device what the deployment offers everyone in one of its own streams.",
+  "purpose": "Pulls one stream held outside any project, such as a catalogue the deployment offers, through the deployment's plugin, from where the last reading stopped: for the person signed in, or with nobody signed in for nobody, with no session. The core leaves it as work behind the first read of such a stream; a person runs it to read it again. It changes nothing at the deployment.",
+  "arguments": {
+   "type": "object",
+   "properties": {
+    "stream": {
+     "type": "string",
+     "description": "One of the deployment's own streams that its plugin pulls, by its id."
+    }
+   },
+   "required": [
+    "stream"
+   ]
+  },
+  "output": "{streams: [{project: \"\", stream, pulled, problem?}], more?, problem?}: more says the stream has more than one run takes, and the work goes on from there.",
+  "effect": "write_local",
+  "destructive": false,
+  "confirmation": "none",
+  "authority": "none",
+  "refusals": [],
+  "requires": []
+ },
+ {
+  "usage": "ds share resolve_set_aside --commit <text> --resolution keep_mine|keep_other [--project <text>]",
+  "id": "share.resolve_set_aside",
+  "summary": "Resolve a set-aside conflict by keeping your change as a new save on top or keeping the project's version.",
+  "purpose": "Resolves a set-aside commit chain without silent data loss: keep_mine writes a new save fenced on the project's current published document (a model's save: over its latest revision) before retiring the set-aside chain; keep_other keeps the project's version and retires the set-aside chain, or for a model's save stops sending it, which stays on this device (a model's save is never removed).",
+  "arguments": {
+   "type": "object",
+   "properties": {
+    "commit": {
+     "type": "string",
+     "description": "The set-aside change id, as share.status lists it."
+    },
+    "project": {
+     "type": "string",
+     "description": "The governed project, as project.list shows it; without it, the deployment's own streams."
+    },
+    "resolution": {
+     "type": "string",
+     "description": "How to resolve the conflict: keep_mine saves your set-aside change on top of the project's current version; keep_other keeps the project's version and retires the set-aside chain.",
+     "enum": [
+      "keep_mine",
+      "keep_other"
+     ]
+    }
+   },
+   "required": [
+    "commit",
+    "resolution"
+   ]
+  },
+  "output": "{commit, root_commit, stream, resolution, new_commit?, retired}",
+  "effect": "write_local",
+  "destructive": false,
+  "confirmation": "none",
+  "authority": "none",
+  "refusals": [
+   {
+    "code": "project_unknown",
+    "class": "invalid_input",
+    "when": "This device has no such project.",
+    "remedy": "List the projects with project.list."
+   },
+   {
+    "code": "project_local",
+    "class": "invalid_input",
+    "when": "The project is this device's own and shares nothing.",
+    "remedy": "Name a governed project, as project.list shows them with origin backend."
+   },
+   {
+    "code": "commit_unknown",
+    "class": "invalid_input",
+    "when": "No change set aside here has this id.",
+    "remedy": "Read the changes set aside with share.status."
+   },
+   {
+    "code": "commit_unreadable",
+    "class": "invalid_input",
+    "when": "Your change could not be made into a new save.",
+    "remedy": "Compare the change again with share.inspect_set_aside."
+   },
+   {
+    "code": "file_missing",
+    "class": "invalid_input",
+    "when": "Your change names a file this device does not hold.",
+    "remedy": "Keep the project's version, or bring the file back to this device first."
+   },
+   {
+    "code": "changed_at_deployment",
+    "class": "conflict",
+    "when": "The project changed this document while it was being resolved.",
+    "remedy": "Compare again with share.inspect_set_aside, then resolve."
+   }
+  ],
+  "requires": []
+ },
+ {
+  "usage": "ds share retry [--commit <text>] [--due] [--project <text>]",
+  "id": "share.retry",
+  "summary": "Send again a change that was set aside, once what stopped it is dealt with.",
+  "purpose": "A change the deployment refused is set aside on this device, with the later changes that follow it. Once the person has dealt with why (a right given back, a project unfrozen), this puts it and those that follow it back among the changes waiting, in their order, and sends them. A change set aside because the document changed at the deployment is set aside again: make it again on what the project holds now instead.",
+  "arguments": {
+   "type": "object",
+   "properties": {
+    "commit": {
+     "type": "string",
+     "description": "One change set aside, as share.status lists it, with those set aside because they follow it; without it, every change set aside."
+    },
+    "due": {
+     "type": "boolean",
+     "description": "Without commit: only the changes whose wait has passed (a refused change waits longer before each try), and none while a change never refused still waits. The core asks so for a retry it starts by itself."
+    },
+    "project": {
+     "type": "string",
+     "description": "The governed project, as project.list shows it; without it, the deployment's own streams."
+    }
+   }
+  },
+  "output": "{retried, commits}: how many changes wait again, and their ids.",
+  "effect": "write_local",
+  "destructive": false,
+  "confirmation": "required",
+  "question": {
+   "title": "Send the selected set-aside changes to the project?",
+   "yes": "Continue",
+   "no": "Cancel"
+  },
+  "authority": "none",
+  "refusals": [
+   {
+    "code": "project_unknown",
+    "class": "invalid_input",
+    "when": "This device has no such project.",
+    "remedy": "List the projects with project.list."
+   },
+   {
+    "code": "project_local",
+    "class": "invalid_input",
+    "when": "The project is this device's own and shares nothing.",
+    "remedy": "Name a governed project, as project.list shows them with origin backend."
+   },
+   {
+    "code": "commit_unknown",
+    "class": "invalid_input",
+    "when": "No change set aside here has this id.",
+    "remedy": "Read the changes set aside with share.status."
+   }
+  ],
+  "requires": []
+ },
+ {
+  "usage": "ds share retry_cleared",
+  "id": "share.retry_cleared",
+  "summary": "Try again every change set aside on this device.",
+  "purpose": "Left by the core itself behind a plugin's new file, which may be the fix of what it refused: every change set aside for the person signed in is tried again, project by project, and what can go is sent; one refused again stays set aside, with why.",
+  "arguments": {
+   "type": "object",
+   "properties": {}
+  },
+  "output": "{retried, projects}: how many changes were tried again, and in which projects.",
+  "effect": "write_local",
+  "destructive": false,
+  "confirmation": "none",
+  "authority": "none",
+  "refusals": [],
+  "requires": []
+ },
+ {
+  "usage": "ds share run [--channel models|artifacts|all] [--force-refresh] [--force-sync] [--later] [--project <text>] [--stream <text>]",
+  "id": "share.run",
+  "summary": "Bring a governed project's shared streams up to date on this device.",
+  "purpose": "With a project, pulls what changed in each stream its deployment shares, through the deployment's plugin, every stream at once. A stream that nothing installed here uses is pulled once and then only when it is named. The Explorer aggregate is pulled when named or forced. A stream that could not be pulled says why in problem, and the run still answers.",
+  "arguments": {
+   "type": "object",
+   "properties": {
+    "channel": {
+     "type": "string",
+     "description": "Which transfer channel to sync: models (eager setup and authored model objects), artifacts (lower-priority derived outputs on demand), or all (models first, then artifacts).",
+     "enum": [
+      "models",
+      "artifacts",
+      "all"
+     ]
+    },
+    "force_refresh": {
+     "type": "boolean",
+     "description": "Replace the device's held list with the full mirror page."
+    },
+    "force_sync": {
+     "type": "boolean",
+     "description": "Copy the source into the backend mirror from the beginning."
+    },
+    "later": {
+     "type": "boolean",
+     "description": "With a project and no stream: true leaves the reading of each stream as work the person sees and answers at once, with what waits to be sent going behind the answer; a screen's Refresh asks so. Without it the run reads to the end before it answers."
+    },
+    "project": {
+     "type": "string",
+     "description": "The governed project to pull what changed for; without it nothing is pulled.",
+     "governed": true
+    },
+    "stream": {
+     "type": "string",
+     "description": "Only this stream, as share.status lists them."
+    }
+   }
+  },
+  "output": "{streams: [{project, stream, published, pulled, pending, set_aside, as_of?, held?, synced?, problem?}]}; with later: {later: true, said, streams: []}, said being the sentence a screen shows.",
+  "effect": "write_remote",
+  "destructive": false,
+  "confirmation": "none",
+  "authority": "signed_in",
+  "refusals": [
+   {
+    "code": "project_unknown",
+    "class": "invalid_input",
+    "when": "This device has no such project.",
+    "remedy": "List the projects with project.list."
+   },
+   {
+    "code": "project_local",
+    "class": "invalid_input",
+    "when": "This project is only on this device: this works on a project shared through your account.",
+    "remedy": "Choose a project shared through your account."
+   }
+  ],
+  "requires": []
+ },
+ {
+  "usage": "ds share status [--project <text>] [--show queue|activity]",
+  "id": "share.status",
+  "summary": "Say what this device holds of a governed project's shared streams.",
+  "purpose": "For each stream the deployment shares: when it was last pulled, whether a pull ever ran to its end, what waits to be sent, and what a pull could not keep. Beside them, the two lists of files: those going up and those coming down, each with its class, a model's first. Nothing is asked of the backend.",
+  "arguments": {
+   "type": "object",
+   "properties": {
+    "project": {
+     "type": "string",
+     "description": "The governed project, as project.list shows it; without it, the deployment's own streams, held outside any project.",
+     "governed": true
+    },
+    "show": {
+     "type": "string",
+     "description": "What the sync centre's page shows: queue, what waits to be sent and what was set aside (the default); activity, what was received and what a pull could not keep.",
+     "enum": [
+      "queue",
+      "activity"
+     ]
+    }
+   }
+  },
+  "output": "{streams: [{stream, label, pulled_at?, complete, pending, set_aside: [], skipped: [{key, reason}], skipped_more?}], and the sync centre's page in the person's language: {title, subject, show, state: {state, label, tone, count?}, columns, groups: [{group, heading, rows: [{id, cells: {what, state: {text, tone}, detail}, actions?, reason?, remedy?}]}], empty?}; upload and download: {count, size, files: [{project, stream, key, name?, file, size, class: model|file|artifact, state: waiting|sending|failed, sent?, reason?}]}, at most 100 files each, a model's content first, then files, then made things. unsent?: only while something waits, over the project asked or all of them: {changes, files, bytes, since (ms, the oldest; null when nothing on the device says when, as a file added to a published document: count it as old), reasons: {code of a refused change, waiting, or file (waits on its own): how many}}.",
+  "effect": "read",
+  "destructive": false,
+  "confirmation": "none",
+  "authority": "none",
+  "refusals": [
+   {
+    "code": "project_unknown",
+    "class": "invalid_input",
+    "when": "This device has no such project.",
+    "remedy": "List the projects with project.list."
+   },
+   {
+    "code": "project_local",
+    "class": "invalid_input",
+    "when": "This project is only on this device: this works on a project shared through your account.",
+    "remedy": "Choose a project shared through your account."
+   }
+  ],
+  "requires": []
+ },
+ {
+  "usage": "ds share step [--after-stream <text>] [--answers <json>…] [--away <text>] [--backend <text>] [--channel models|artifacts|all] [--downloaded <number>] [--files] [--going <json>] [--link back] [--project <text>] [--sent <number>] [--settle <text>] [--stalled <number>] [--subject <text>]",
+  "id": "share.step",
+  "summary": "Do one piece of what waits to be sent from this device.",
+  "purpose": "Publishes the oldest change waiting in one shared stream through the deployment's plugin, or settles a stream whose waiting changes were all sent, and leaves the next piece for later. The core runs it behind an answer that left something waiting; a host runs it when the network is back.",
+  "arguments": {
+   "type": "object",
+   "properties": {
+    "after_stream": {
+     "type": "string",
+     "description": "With files: the stream whose file just went, so the next piece takes the next stream in turn."
+    },
+    "answers": {
+     "type": "array",
+     "description": "With away: the answers the host brings back, one for each request.",
+     "items": {
+      "type": "object"
+     }
+    },
+    "away": {
+     "type": "string",
+     "description": "The ticket of a change whose requests the host made off the core's thread: the piece goes on with their answers."
+    },
+    "backend": {
+     "type": "string",
+     "description": "With settle: the backend the records were sent to."
+    },
+    "channel": {
+     "type": "string",
+     "description": "Optional transfer channel filter: models, artifacts, or all.",
+     "enum": [
+      "models",
+      "artifacts",
+      "all"
+     ]
+    },
+    "downloaded": {
+     "type": "integer",
+     "description": "With files: how many files of the download list this work has brought so far."
+    },
+    "files": {
+     "type": "boolean",
+     "description": "Send the next file of a project that waits to go up, in place of a change: the work that sends a project's files."
+    },
+    "going": {
+     "type": "object",
+     "description": "With files: the file this work is sending in parts, and the rate its last part went at."
+    },
+    "link": {
+     "type": "string",
+     "description": "back: the host says the connection is back (its own online signal). What waits is sent at once, whatever the waiting after a failure, and nothing is read.",
+     "enum": [
+      "back"
+     ]
+    },
+    "project": {
+     "type": "string",
+     "description": "Only this governed project; without it, any of the person's, and the deployment's own streams."
+    },
+    "sent": {
+     "type": "integer",
+     "description": "How many files this work has sent so far."
+    },
+    "settle": {
+     "type": "string",
+     "description": "Settle this stream in place of sending a change: the work that confirms what was sent of it."
+    },
+    "stalled": {
+     "type": "integer",
+     "description": "With files: how many times in a row this work has asked the storage again after a part that got no answer."
+    },
+    "subject": {
+     "type": "string",
+     "description": "With settle: the person the records were sent for; empty for nobody's."
+    }
+   }
+  },
+  "output": "{did, more}: did is published, set_aside, waiting or nothing; more says whether more waits and was left for later. With files: {did, sent, progress: {done, total}}: did is uploaded, failed, waiting or nothing; the work goes on with the next file while one waits. With settle: {did, problem?}: did is settled or nothing.",
+  "effect": "write_remote",
+  "destructive": false,
+  "confirmation": "none",
+  "authority": "none",
+  "refusals": [
+   {
+    "code": "files_not_brought",
+    "class": "unavailable",
+    "when": "No file could be brought down: {reason}",
+    "remedy": "Each file says why in Sync; press Sync to try again."
+   }
+  ],
+  "requires": []
+ }
+]

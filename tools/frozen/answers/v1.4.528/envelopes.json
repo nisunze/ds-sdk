@@ -1,0 +1,9 @@
+[
+{"status":"ok","language":"en","command":"a word","data":{"a member":1},"more":{"command":"a word","args":{"a member":1},"confirm":true,"language":"en"}},
+{
+"status":"error",
+"language":"en",
+"command":"a word",
+"error":{"class":"conflict","code":"a word","message":"a word","remedy":"a word","next":[{"command":"a word","args":{"a member":1},"confirm":true,"language":"en"}],"detail":{"a member":1}}
+}
+]

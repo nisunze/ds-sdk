@@ -1,0 +1,50 @@
+[
+ {
+  "usage": "ds theme get",
+  "id": "theme.get",
+  "summary": "The theme chosen on this device.",
+  "purpose": "The shell applies it to the page when it starts and after theme.set: light or dark, or the platform's own preference for system. The look itself is the shell's.",
+  "arguments": {
+   "type": "object",
+   "properties": {}
+  },
+  "output": "{theme, from}: light, dark or system; from is account, chosen or system.",
+  "effect": "read",
+  "destructive": false,
+  "confirmation": "none",
+  "authority": "none",
+  "refusals": [],
+  "requires": []
+ },
+ {
+  "usage": "ds theme set [--account] [--to light|dark|system]",
+  "id": "theme.set",
+  "summary": "Choose the theme on this device.",
+  "purpose": "Kept for this device while signed out; with account, kept in the signed-in person's profile so it follows their account without leaking to other accounts. Without a theme the choice is dropped and what is under it holds again.",
+  "arguments": {
+   "type": "object",
+   "properties": {
+    "account": {
+     "type": "boolean",
+     "description": "The Profile's choice: kept as the account's theme, which wins."
+    },
+    "to": {
+     "type": "string",
+     "description": "The theme: light, dark or system, which follows the platform. Without it the choice is dropped.",
+     "enum": [
+      "light",
+      "dark",
+      "system"
+     ]
+    }
+   }
+  },
+  "output": "{theme, from}: the theme now in force and where it comes from.",
+  "effect": "write_local",
+  "destructive": false,
+  "confirmation": "none",
+  "authority": "none",
+  "refusals": [],
+  "requires": []
+ }
+]

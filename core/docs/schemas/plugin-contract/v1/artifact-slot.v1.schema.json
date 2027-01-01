@@ -1,0 +1,32 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://datasolutions.dev/schemas/plugin-contract/v1/artifact-slot.v1.schema.json",
+  "title": "Revision-Bound Derived Artifact Slot (v1)",
+  "type": "object",
+  "required": ["model_id", "slot", "source_revision_id", "edition", "blobs"],
+  "properties": {
+    "model_id": { "type": "string", "minLength": 1 },
+    "slot": { "type": "string", "pattern": "^[a-z0-9][a-z0-9_-]*$" },
+    "source_revision_id": { "type": "string", "minLength": 1 },
+    "source_digest": { "type": ["string", "null"], "pattern": "^[0-9a-f]{64}$" },
+    "rules_ref": { "type": ["object", "null"] },
+    "edition": { "type": "integer", "minimum": 1 },
+    "standing": { "type": "string", "enum": ["current", "stale", "missing"] },
+    "transfer_channel": { "type": "string", "const": "artifacts" },
+    "at": { "type": "string" },
+    "by": { "type": "string" },
+    "blobs": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["digest", "size", "media_type", "name"],
+        "properties": {
+          "digest": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+          "size": { "type": "integer", "minimum": 0 },
+          "media_type": { "type": "string" },
+          "name": { "type": "string" }
+        }
+      }
+    }
+  }
+}

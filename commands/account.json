@@ -1,0 +1,573 @@
+[
+ {
+  "usage": "ds account installation",
+  "id": "account.installation",
+  "summary": "Show what this installation last told its deployment.",
+  "purpose": "An installation tells its deployment it exists, with the account signed in on it, when a process starts, a person signs in or opens a project, never on a timer. This answers its id, what kind of installation it is, and when it last told and what the deployment answered; nothing is asked.",
+  "arguments": {
+   "type": "object",
+   "properties": {}
+  },
+  "output": "{installation?, host?: {device, arch, channel, os_version, webview, host_kind}, told?: {at, version, status, lease_expires_at, server_time}, said}: no host is said for a host that is no installation, such as a browser page.",
+  "effect": "read",
+  "destructive": false,
+  "confirmation": "none",
+  "authority": "none",
+  "refusals": [],
+  "requires": []
+ },
+ {
+  "usage": "ds account installation_tell",
+  "id": "account.installation_tell",
+  "summary": "Tell the deployment this installation is alive, when it is due.",
+  "purpose": "Asked by the core itself after a sign-in, a project's activation or a first ask of the deployment: it tells the deployment this installation's id, system, version and lane, under the account signed in, at each process start, sign-in and opening (two at once send one); what the deployment answers (the installation blocked, the offline bound) is kept for account.standing. Nothing is told with nobody signed in, with no connection, or where the deployment does not take it; each is said.",
+  "arguments": {
+   "type": "object",
+   "properties": {}
+  },
+  "output": "{told: true, status, said} when it told; {told: false, said} when nothing was sent, and why.",
+  "effect": "write_remote",
+  "destructive": false,
+  "confirmation": "none",
+  "authority": "none",
+  "refusals": [],
+  "requires": []
+ },
+ {
+  "usage": "ds account look_set --animal <text>",
+  "id": "account.look_set",
+  "summary": "Choose the animal you are shown as.",
+  "purpose": "Keeps your choice of animal in your profile, on every device and in every project: kept here at once, and sent to the deployment as soon as it can be reached. Everyone sees you with it, in your own ring.",
+  "arguments": {
+   "type": "object",
+   "properties": {
+    "animal": {
+     "type": "string",
+     "description": "The id of the animal you are shown as, one of those account.profile lists.",
+     "label": {
+      "en": "Animal",
+      "fr": "Animal"
+     }
+    }
+   },
+   "required": [
+    "animal"
+   ]
+  },
+  "output": "The profile as account.profile answers it, from what is kept, with said: where the choice stands.",
+  "effect": "write_local",
+  "destructive": false,
+  "confirmation": "none",
+  "authority": "signed_in",
+  "refusals": [
+   {
+    "code": "animal_unknown",
+    "class": "invalid_input",
+    "when": "No animal is called “{animal}”.",
+    "remedy": "Choose one of the animals account.profile lists."
+   }
+  ],
+  "requires": []
+ },
+ {
+  "usage": "ds account notification_dismiss [--notification <number>]",
+  "id": "account.notification_dismiss",
+  "summary": "Take a notification off the list, or all of them.",
+  "purpose": "The notification leaves the person's list on this device for good; without a notification, every one the person has leaves it. One that comes again about the same thing is listed again.",
+  "arguments": {
+   "type": "object",
+   "properties": {
+    "notification": {
+     "type": "integer",
+     "description": "The notification, as account.notifications lists it; without it, all."
+    }
+   }
+  },
+  "output": "{dismissed, unread}: how many left the list now, and how many are left unread.",
+  "effect": "write_local",
+  "destructive": false,
+  "confirmation": "none",
+  "authority": "none",
+  "refusals": [
+   {
+    "code": "notification_unknown",
+    "class": "invalid_input",
+    "when": "This notification is missing from your list on this device.",
+    "remedy": "Open Notifications again to see the current list."
+   }
+  ],
+  "requires": []
+ },
+ {
+  "usage": "ds account notification_read [--notification <number>]",
+  "id": "account.notification_read",
+  "summary": "Mark a notification read, or all of them.",
+  "purpose": "Without a notification, every one the person has is read. Reading one again changes nothing.",
+  "arguments": {
+   "type": "object",
+   "properties": {
+    "notification": {
+     "type": "integer",
+     "description": "The notification, as account.notifications lists it; without it, all."
+    }
+   }
+  },
+  "output": "{read, unread}: how many were read now, and how many are left unread.",
+  "effect": "write_local",
+  "destructive": false,
+  "confirmation": "none",
+  "authority": "none",
+  "refusals": [
+   {
+    "code": "notification_unknown",
+    "class": "invalid_input",
+    "when": "This notification is missing from your list on this device.",
+    "remedy": "Open Notifications again to see the current list."
+   }
+  ],
+  "requires": []
+ },
+ {
+  "usage": "ds account notifications [--before <number>] [--limit <number>]",
+  "id": "account.notifications",
+  "summary": "List the person's notifications on this device, newest first.",
+  "purpose": "What the person should know: work that ended or failed, what a press was refused, a change set aside, a plugin that updated by itself, what a plugin raises. Each says itself in the person's language, what it is (information, success, warning, error), where it came from, when, whether it was read, and the invocation it opens. Read from the device alone, for the person signed in, or for nobody signed in. The top bar's bell counts the unread ones (view.bar).",
+  "arguments": {
+   "type": "object",
+   "properties": {
+    "before": {
+     "type": "integer",
+     "description": "Only notifications older than the one with this id, for the next page."
+    },
+    "limit": {
+     "type": "integer",
+     "description": "How many to answer, the newest; 50 unless given, 200 at most."
+    }
+   }
+  },
+  "output": "{title, unread, notifications: [{notification, at, said, read, level: info | success | warning | error, source, source_said?, project?, opens? or view and with?}], more?}: the newest first; more reads the older ones.",
+  "effect": "read",
+  "destructive": false,
+  "confirmation": "none",
+  "authority": "none",
+  "refusals": [],
+  "requires": []
+ },
+ {
+  "usage": "ds account profile [--edit] [--kept] [--number] [--search <text>]",
+  "id": "account.profile",
+  "summary": "Show your profile.",
+  "purpose": "Answers your own page: who you are, your roles in the project open, how the others see you (your animal in its ring) with every animal to choose from, the fields of your own record, and your language, theme and notifications. Your record, and the members of the project open, are read fresh; without a connection, what was read last is shown as such.",
+  "arguments": {
+   "type": "object",
+   "properties": {
+    "edit": {
+     "type": "boolean",
+     "description": "True opens the profile to change it; otherwise it is read."
+    },
+    "kept": {
+     "type": "boolean",
+     "description": "True answers from what this device read last, asking nobody: for a search or after a choice."
+    },
+    "number": {
+     "type": "boolean",
+     "description": "True also shows the number of your identity document, asked for again now; otherwise it is masked."
+    },
+    "search": {
+     "type": "string",
+     "description": "Words of an animal's name, in English or French: only the animals they find are listed.",
+     "label": {
+      "en": "Search the animals",
+      "fr": "Chercher un animal"
+     }
+    }
+   }
+  },
+  "output": "{signed_in, editing, edit?, done?, sections?, name?, email?, project?, roles, look?, animals, found, language, theme, notifications, sign_out?, sign_in?, held?, words}: `sections` are the rows of the record, read (`said`, or `none`) or changed (`value` with its `save`, or `options`), one that cannot be changed with its `reason`, `edit` opens the choices and `done` goes back; each control with the invocation it presses.",
+  "effect": "read",
+  "destructive": false,
+  "confirmation": "none",
+  "authority": "none",
+  "refusals": [
+   {
+    "code": "call_unserved",
+    "class": "unavailable",
+    "when": "The backend offers no way to do this through the product, or the plugin that answers it is not here.",
+    "remedy": "Read detail for which; the backend's operator, or installing its plugin, settles it."
+   },
+   {
+    "code": "backend_unreachable",
+    "class": "unavailable",
+    "when": "The backend did not answer.",
+    "remedy": "Check the network, then try again."
+   },
+   {
+    "code": "session_expired",
+    "class": "unauthorized",
+    "when": "The person's session has ended.",
+    "remedy": "Sign in again with account.sign_in."
+   },
+   {
+    "code": "backend_refused",
+    "class": "failed",
+    "when": "The backend refused in another way.",
+    "remedy": "Try again; if it keeps failing, report it from the menu under your name ▸ Help ▸ Report issue."
+   }
+  ],
+  "requires": []
+ },
+ {
+  "usage": "ds account profile_set [--base-location <text>] [--display-name <text>] [--first-name <text>] [--identity-document-number <text>] [--identity-document-type national_id|passport|driving_licence|] [--job-title <text>] [--last-name <text>] [--organization <text>] [--phone <text>]",
+  "id": "account.profile_set",
+  "summary": "Change your own profile.",
+  "purpose": "Changes the fields named of your own record, on your deployment at once, and no other person's: your names, your phone, your work, your identity document. An empty text takes a field back. Nothing of it waits on this device: without a connection it is refused.",
+  "arguments": {
+   "type": "object",
+   "properties": {
+    "base_location": {
+     "type": "string",
+     "description": "The text your record holds; empty takes it back.",
+     "label": {
+      "en": "Base location",
+      "fr": "Lieu d’attache"
+     }
+    },
+    "display_name": {
+     "type": "string",
+     "description": "Your name as the others read it; empty takes it back.",
+     "label": {
+      "en": "Name shown",
+      "fr": "Nom affiché"
+     }
+    },
+    "first_name": {
+     "type": "string",
+     "description": "The text your record holds; empty takes it back.",
+     "label": {
+      "en": "First name",
+      "fr": "Prénom"
+     }
+    },
+    "identity_document_number": {
+     "type": "string",
+     "description": "The number of the document that says who you are; empty takes it back. It goes to the deployment alone: this device keeps it nowhere.",
+     "secret": true,
+     "label": {
+      "en": "Number",
+      "fr": "Numéro"
+     }
+    },
+    "identity_document_type": {
+     "type": "string",
+     "description": "The kind of document the number is of; empty takes it back.",
+     "enum": [
+      "national_id",
+      "passport",
+      "driving_licence",
+      ""
+     ],
+     "label": {
+      "en": "Kind",
+      "fr": "Type"
+     },
+     "choice_labels": {
+      "driving_licence": "Driving licence",
+      "national_id": "National ID",
+      "passport": "Passport"
+     }
+    },
+    "job_title": {
+     "type": "string",
+     "description": "The text your record holds; empty takes it back.",
+     "label": {
+      "en": "Job title",
+      "fr": "Fonction"
+     }
+    },
+    "last_name": {
+     "type": "string",
+     "description": "The text your record holds; empty takes it back.",
+     "label": {
+      "en": "Last name",
+      "fr": "Nom de famille"
+     }
+    },
+    "organization": {
+     "type": "string",
+     "description": "The text your record holds; empty takes it back.",
+     "label": {
+      "en": "Organization",
+      "fr": "Organisation"
+     }
+    },
+    "phone": {
+     "type": "string",
+     "description": "The text your record holds; empty takes it back.",
+     "label": {
+      "en": "Phone",
+      "fr": "Téléphone"
+     }
+    }
+   }
+  },
+  "output": "The profile as account.profile answers it, from what was read last, with said.",
+  "effect": "write_remote",
+  "destructive": false,
+  "confirmation": "none",
+  "authority": "signed_in",
+  "refusals": [
+   {
+    "code": "call_unserved",
+    "class": "unavailable",
+    "when": "The backend offers no way to do this through the product, or the plugin that answers it is not here.",
+    "remedy": "Read detail for which; the backend's operator, or installing its plugin, settles it."
+   },
+   {
+    "code": "backend_unreachable",
+    "class": "unavailable",
+    "when": "The backend did not answer.",
+    "remedy": "Check the network, then try again."
+   },
+   {
+    "code": "session_expired",
+    "class": "unauthorized",
+    "when": "The person's session has ended.",
+    "remedy": "Sign in again with account.sign_in."
+   },
+   {
+    "code": "backend_refused",
+    "class": "failed",
+    "when": "The backend refused in another way.",
+    "remedy": "Try again; if it keeps failing, report it from the menu under your name ▸ Help ▸ Report issue."
+   },
+   {
+    "code": "profile_text_invalid",
+    "class": "invalid_input",
+    "when": "“{label}” takes one line of at most {most} characters.",
+    "remedy": "Shorten it, on one line."
+   }
+  ],
+  "requires": []
+ },
+ {
+  "usage": "ds account rights [--project <text>]",
+  "id": "account.rights",
+  "summary": "Show which parts the signed-in person may use, and with which verbs.",
+  "purpose": "Answers from the statement this device holds, for the software or for one project. It asks the backend only when it holds none that is still good.",
+  "arguments": {
+   "type": "object",
+   "properties": {
+    "project": {
+     "type": "string",
+     "description": "A project id; without it, the rights on the software itself."
+    }
+   }
+  },
+  "output": "{parts: {part: [verbs]}, expires, project?}.",
+  "effect": "read",
+  "destructive": false,
+  "confirmation": "none",
+  "authority": "signed_in",
+  "refusals": [
+   {
+    "code": "project_unknown",
+    "class": "invalid_input",
+    "when": "There is no such project, or the signed-in person is not a member of it.",
+    "remedy": "List the person's projects with project.list."
+   }
+  ],
+  "requires": []
+ },
+ {
+  "usage": "ds account sign_in [--back <text>] [--backend <text>] [--way <text>]",
+  "id": "account.sign_in",
+  "summary": "Sign in at a backend with the person's account at its identity provider.",
+  "purpose": "Signs the person in so that commands needing a signed-in person can run. Opens the identity provider's sign-in page and finishes when the person comes back. Signing in again as the same person renews the session.",
+  "arguments": {
+   "type": "object",
+   "properties": {
+    "back": {
+     "type": "string",
+     "description": "On a page, its own address, where the page goes once the sign-in came back and finished.",
+     "secret": true
+    },
+    "backend": {
+     "type": "string",
+     "description": "The backend's address, such as https://backend.example; defaults to the address the host was built with."
+    },
+    "way": {
+     "type": "string",
+     "description": "Another way in that the backend offers, asked by its word, such as google; without it, the backend's own way."
+    }
+   }
+  },
+  "output": "{backend, email, expires}: the backend, the signed-in email and when the session ends (Unix seconds). {backend, pending: true} on a page about to leave for the identity provider. {backend, pending: true, address, code, expires, then} where the caller talks to the person: they open the address and enter the code, and `then`, account.sign_in_return without an address, finishes. {backend, pending: true, then, arguments} where the backend's own plugin signs the person in: ask for `arguments` (a secret one without showing it) and follow `then` with the answers.",
+  "effect": "write_local",
+  "destructive": false,
+  "confirmation": "none",
+  "authority": "none",
+  "refusals": [
+   {
+    "code": "backend_missing",
+    "class": "invalid_input",
+    "when": "No backend address was given and the host was built with none.",
+    "remedy": "Give the backend's address as backend."
+   },
+   {
+    "code": "backend_unreachable",
+    "class": "unavailable",
+    "when": "The backend or its identity provider did not answer.",
+    "remedy": "Check the network and the backend address, then try again."
+   },
+   {
+    "code": "backend_not_understood",
+    "class": "failed",
+    "when": "The address answered, but not with a discovery document the core can use.",
+    "remedy": "Check that the address is a Data Solutions backend."
+   },
+   {
+    "code": "no_sign_in_flow",
+    "class": "unavailable",
+    "when": "The backend offers no sign-in flow this host can carry out.",
+    "remedy": "Sign in from another host, or ask the backend's operator for a flow this host supports."
+   },
+   {
+    "code": "sign_in_not_finished",
+    "class": "failed",
+    "when": "The person did not finish signing in, or the identity provider refused.",
+    "remedy": "Run account.sign_in again and finish signing in."
+   },
+   {
+    "code": "sign_in_mismatch",
+    "class": "failed",
+    "when": "The answer that came back does not belong to this sign-in.",
+    "remedy": "Run account.sign_in again and paste the address from this sign-in only."
+   },
+   {
+    "code": "session_not_kept",
+    "class": "failed",
+    "when": "The person signed in, but this host could not keep the session.",
+    "remedy": "Check that this host can store secrets (its keyring or its own files), then sign in again."
+   }
+  ],
+  "requires": []
+ },
+ {
+  "usage": "ds account sign_in_return [--address <text>]",
+  "id": "account.sign_in_return",
+  "summary": "Finish a sign-in on the page the identity provider returned the person to.",
+  "purpose": "A page calls this with its whole address when the address carries a state. It finishes a sign-in this page started, or hands back an address meant to be pasted into another host.",
+  "arguments": {
+   "type": "object",
+   "properties": {
+    "address": {
+     "type": "string",
+     "description": "The full address the page was returned to. Left out, it asks whether a sign-in whose code the caller passed on has finished."
+    }
+   }
+  },
+  "output": "{signed_in: true, email, expires}; {pending: true, then} while the person has not finished a sign-in shown as a code; or {copy: address, message} when the address belongs to a sign-in elsewhere.",
+  "effect": "write_local",
+  "destructive": false,
+  "confirmation": "none",
+  "authority": "none",
+  "refusals": [
+   {
+    "code": "backend_unreachable",
+    "class": "unavailable",
+    "when": "The identity provider did not answer; the sign-in still waits.",
+    "remedy": "Check the network and the backend address, then try again."
+   },
+   {
+    "code": "sign_in_not_finished",
+    "class": "failed",
+    "when": "The person did not finish signing in, or the identity provider refused.",
+    "remedy": "Run account.sign_in again and finish signing in."
+   },
+   {
+    "code": "sign_in_mismatch",
+    "class": "failed",
+    "when": "The address does not belong to a sign-in started here, or no sign-in is waiting.",
+    "remedy": "Run account.sign_in again from here."
+   },
+   {
+    "code": "session_not_kept",
+    "class": "failed",
+    "when": "The person signed in, but this host could not keep the session.",
+    "remedy": "Check that this host can store secrets, then sign in again."
+   }
+  ],
+  "requires": []
+ },
+ {
+  "usage": "ds account sign_out [--go] [--unsaved save|keep]",
+  "id": "account.sign_out",
+  "summary": "Sign out on this device.",
+  "purpose": "Deletes the session this device holds. Signing out twice changes nothing. While changes made here still wait to be sent, it asks first and names the projects: they stay on this device, and are sent when the same person signs in again at the same backend.",
+  "arguments": {
+   "type": "object",
+   "properties": {
+    "go": {
+     "type": "boolean",
+     "description": "True signs out although changes made here still wait to be sent; left out, it asks first when some do."
+    },
+    "unsaved": {
+     "type": "string",
+     "description": "What becomes of work not saved in the project left: save, each is saved first and nothing is left when one is refused; keep, it stays on this device, not saved. Left out, it is asked where there is any.",
+     "enum": [
+      "save",
+      "keep"
+     ]
+    }
+   }
+  },
+  "output": "{signed_in: false}. Without go, while changes wait to be sent: confirmation_required with the question, the projects and the confirmed call as next.",
+  "effect": "write_local",
+  "destructive": false,
+  "confirmation": "none",
+  "authority": "none",
+  "refusals": [
+   {
+    "code": "work_not_saved",
+    "class": "conflict",
+    "when": "{name} was not saved: {why}",
+    "remedy": "Your work is still here and nothing was closed: open it to settle this, or leave it without saving."
+   }
+  ],
+  "requires": []
+ },
+ {
+  "usage": "ds account standing",
+  "id": "account.standing",
+  "summary": "Say whether governed projects may be worked on here, and until when offline.",
+  "purpose": "From what the deployment last answered, kept on the device: an installation an administrator blocked, a person whose right to the software was withdrawn, or a device not answered past its offline bound keeps governed projects read-only (nothing synced, written or computed through the deployment; nothing deleted). Projects made on the device are never held. Says why, whom to ask and until when it may work offline. Nothing is asked.",
+  "arguments": {
+   "type": "object",
+   "properties": {}
+  },
+  "output": "{access: full | read_only, reasons: [{kind: installation_blocked | person_withdrawn | offline_too_long, said}], until?, said}",
+  "effect": "read",
+  "destructive": false,
+  "confirmation": "none",
+  "authority": "none",
+  "refusals": [],
+  "requires": []
+ },
+ {
+  "usage": "ds account status",
+  "id": "account.status",
+  "summary": "Say whether a person is signed in, as whom, at which backend and until when.",
+  "purpose": "Reads the session this device holds, without using the network.",
+  "arguments": {
+   "type": "object",
+   "properties": {}
+  },
+  "output": "{signed_in, backend?, email?, name?, expires?, expired?}: name is what the identity system calls the person, else the part of their email before the @.",
+  "effect": "read",
+  "destructive": false,
+  "confirmation": "none",
+  "authority": "none",
+  "refusals": [],
+  "requires": []
+ }
+]

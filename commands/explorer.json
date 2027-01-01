@@ -1,0 +1,3139 @@
+[
+ {
+  "usage": "ds explorer card --id <text> --kind <text> [--project <text>]",
+  "id": "explorer.card",
+  "summary": "Read a model’s exports and reports card from this device.",
+  "purpose": "Returns the model’s exports and reports (newest first), any work currently making or failing an export for it, its attachments, and the change names (`changes_with`) that update it. Reads only what this device holds, with no network call.",
+  "arguments": {
+   "type": "object",
+   "properties": {
+    "id": {
+     "type": "string",
+     "description": "The model’s id, as explorer.list names it."
+    },
+    "kind": {
+     "type": "string",
+     "description": "The model’s kind id, as explorer.list names it."
+    },
+    "project": {
+     "type": "string",
+     "description": "The project; the one open on the screen when left out."
+    }
+   },
+   "required": [
+    "kind",
+    "id"
+   ]
+  },
+  "output": "{kind, id, label, empty, making: [{id, state, label, said, problem?, progress?, percent?, command, sole, cancel?, again?}], items: [artifact], reports: [artifact], exports?: [artifact], attachments?: [artifact], artifacts: [artifact], changes_with: [string]}",
+  "effect": "read",
+  "destructive": false,
+  "confirmation": "none",
+  "authority": "none",
+  "refusals": [
+   {
+    "code": "list_refused",
+    "class": "unavailable",
+    "when": "The plugin that keeps these things did not list them.",
+    "remedy": "Try again in a moment; if it keeps happening, tell us from the menu under your name ▸ Help ▸ Report issue."
+   },
+   {
+    "code": "place_unknown",
+    "class": "invalid_input",
+    "when": "That place is not one of the Explorer's here: no plugin on this device declares its kind, page or show, or no thing of its path is listed.",
+    "remedy": "Choose a place explorer.tree answers, or a path it gives."
+   },
+   {
+    "code": "tree_leaf",
+    "class": "invalid_input",
+    "when": "This place is below the last level declared for the Explorer tree.",
+    "remedy": "Open the leaf to see its contents in its view."
+   },
+   {
+    "code": "not_inside",
+    "class": "invalid_input",
+    "when": "That folder is not one this thing opens into: its kind is not listed within the thing's kind.",
+    "remedy": "Go to one of the folders explorer.go answered for that thing."
+   },
+   {
+    "code": "held_not_found",
+    "class": "invalid_input",
+    "when": "This device could not list the model's reports in its card.",
+    "remedy": "Open the model again from the Explorer."
+   }
+  ],
+  "requires": []
+ },
+ {
+  "usage": "ds explorer chapter [--chapter <text>] [--project <text>]",
+  "id": "explorer.chapter",
+  "summary": "What a chapter of the Explorer holds, at a glance.",
+  "purpose": "How many things of each kind it holds (a page of each at most, said with + when there are more), how many this device keeps, their size and the latest day they say; each kind listed by its own plugin.",
+  "arguments": {
+   "type": "object",
+   "properties": {
+    "chapter": {
+     "type": "string",
+     "description": "The chapter, as explorer.tree names it (`project/design`); the one selected when left out."
+    },
+    "project": {
+     "type": "string",
+     "description": "The project; the one open on the screen when left out."
+    }
+   }
+  },
+  "output": "{chapter, label, kinds: [{kind, plural, count, more, refused?}], things, more, offline, size?, latest?, rows: [{label, value, kind?}], said}",
+  "effect": "read",
+  "destructive": false,
+  "confirmation": "none",
+  "authority": "none",
+  "refusals": [
+   {
+    "code": "chapter_unknown",
+    "class": "invalid_input",
+    "when": "No chapter of the Explorer is selected, or the one named holds nothing on this device.",
+    "remedy": "Select a chapter of the Explorer's tree, or name one explorer.tree gives."
+   }
+  ],
+  "requires": []
+ },
+ {
+  "usage": "ds explorer chapter_device [--chapter <text>] [--project <text>]",
+  "id": "explorer.chapter_device",
+  "summary": "What this device holds of a chapter: its Offline menu.",
+  "purpose": "Keep all here and Free all of every kind the chapter holds (explorer.keep with the chapter), then its kinds' offers about what this device holds.",
+  "arguments": {
+   "type": "object",
+   "properties": {
+    "chapter": {
+     "type": "string",
+     "description": "The chapter, as explorer.tree names it (`project/design`); the one selected when left out."
+    },
+    "project": {
+     "type": "string",
+     "description": "The project; the one open on the screen when left out."
+    }
+   }
+  },
+  "output": "{entries: [{id, label, icon, on?, enabled, reason?, invocation?, file?, arguments?}]}",
+  "effect": "read",
+  "destructive": false,
+  "confirmation": "none",
+  "authority": "none",
+  "refusals": [
+   {
+    "code": "chapter_unknown",
+    "class": "invalid_input",
+    "when": "No chapter of the Explorer is selected, or the one named holds nothing on this device.",
+    "remedy": "Select a chapter of the Explorer's tree, or name one explorer.tree gives."
+   }
+  ],
+  "requires": []
+ },
+ {
+  "usage": "ds explorer chapter_hide",
+  "id": "explorer.chapter_hide",
+  "summary": "Hide the selected chapter from the tree, or show it again.",
+  "purpose": "The selected chapter (a section, a place or a place under it) leaves the tree and is counted, or comes back when it was hidden. It is still reached by going there, finding it, a link or Pinned. Kept on this device.",
+  "arguments": {
+   "type": "object",
+   "properties": {}
+  },
+  "output": "{chapter, hidden, count}, as explorer.hide answers.",
+  "effect": "write_local",
+  "destructive": false,
+  "confirmation": "none",
+  "authority": "none",
+  "refusals": [
+   {
+    "code": "chapter_unknown",
+    "class": "invalid_input",
+    "when": "That is not a section or a place of the tree that can be hidden: a section, a place under it, or a place under that.",
+    "remedy": "Select a chapter the tree answers."
+   }
+  ],
+  "requires": []
+ },
+ {
+  "usage": "ds explorer chapter_new [--chapter <text>] [--project <text>]",
+  "id": "explorer.chapter_new",
+  "summary": "What a chapter of the Explorer offers: its New menu.",
+  "purpose": "The offers of every kind the chapter holds, then those its group lends, each once, each with its invocation, the file it takes and what it asks first, greyed with why.",
+  "arguments": {
+   "type": "object",
+   "properties": {
+    "chapter": {
+     "type": "string",
+     "description": "The chapter, as explorer.tree names it (`project/design`); the one selected when left out."
+    },
+    "project": {
+     "type": "string",
+     "description": "The project; the one open on the screen when left out."
+    }
+   }
+  },
+  "output": "{entries: [{id, label, icon, on?, enabled, reason?, invocation?, file?, arguments?}]}",
+  "effect": "read",
+  "destructive": false,
+  "confirmation": "none",
+  "authority": "none",
+  "refusals": [
+   {
+    "code": "chapter_unknown",
+    "class": "invalid_input",
+    "when": "No chapter of the Explorer is selected, or the one named holds nothing on this device.",
+    "remedy": "Select a chapter of the Explorer's tree, or name one explorer.tree gives."
+   }
+  ],
+  "requires": []
+ },
+ {
+  "usage": "ds explorer chapter_refresh [--chapter <text>] [--project <text>]",
+  "id": "explorer.chapter_refresh",
+  "summary": "Refresh this Explorer chapter.",
+  "purpose": "Queue a refresh in Processing for the shared streams read by this chapter’s lists.",
+  "arguments": {
+   "type": "object",
+   "properties": {
+    "chapter": {
+     "type": "string",
+     "description": "The chapter, as explorer.tree names it (`project/design`); the one selected when left out."
+    },
+    "project": {
+     "type": "string",
+     "description": "The project; the one open on the screen when left out."
+    }
+   }
+  },
+  "output": "{chapter}",
+  "effect": "write_remote",
+  "destructive": false,
+  "confirmation": "none",
+  "authority": "signed_in",
+  "refusals": [
+   {
+    "code": "chapter_unknown",
+    "class": "invalid_input",
+    "when": "No chapter of the Explorer is selected, or the one named holds nothing on this device.",
+    "remedy": "Select a chapter of the Explorer's tree, or name one explorer.tree gives."
+   }
+  ],
+  "requires": []
+ },
+ {
+  "usage": "ds explorer chapter_tree",
+  "id": "explorer.chapter_tree",
+  "summary": "Whether the selected chapter is in the tree, said as its entry says it.",
+  "purpose": "The Chapter tab's entry reads it: Hide from the tree while the selected chapter is shown, Show in the tree while it is hidden. It reads what this device keeps and asks nobody.",
+  "arguments": {
+   "type": "object",
+   "properties": {}
+  },
+  "output": "{label, hidden, chapter}: label is the entry's words in the person's language.",
+  "effect": "read",
+  "destructive": false,
+  "confirmation": "none",
+  "authority": "none",
+  "refusals": [
+   {
+    "code": "chapter_unknown",
+    "class": "invalid_input",
+    "when": "That is not a section or a place of the tree that can be hidden: a section, a place under it, or a place under that.",
+    "remedy": "Select a chapter the tree answers."
+   }
+  ],
+  "requires": []
+ },
+ {
+  "usage": "ds explorer check [--depth <number>] [--project <text>] [--rows <number>]",
+  "id": "explorer.check",
+  "summary": "Walk the Explorer as a person would and name what does not answer.",
+  "purpose": "The guard of what a node is: every place's first rows, each thing's pane and each of its parts, and what each container holds, a few levels down, asked with the same commands a screen asks. Each fault names the plugin that owns the kind and the node it was met at; kinds shown only by the core's About are listed apart. Changes nothing.",
+  "arguments": {
+   "type": "object",
+   "properties": {
+    "depth": {
+     "type": "integer",
+     "description": "How many levels below a place's rows are walked; 2 unless given, 5 at most."
+    },
+    "project": {
+     "type": "string",
+     "description": "The project whose Explorer is walked; the one open when left out."
+    },
+    "rows": {
+     "type": "integer",
+     "description": "How many rows of each place and of each container are walked; 3 unless given, 50 at most."
+    }
+   }
+  },
+  "output": "{walked: {chapters, places, things}, faults: [{plugin, kind, node, fault, said}], placeholders: [{plugin, kind}], preview_missing: [{plugin, kind, node, fault}], said}",
+  "effect": "read",
+  "destructive": false,
+  "confirmation": "none",
+  "authority": "none",
+  "refusals": [],
+  "requires": []
+ },
+ {
+  "usage": "ds explorer device [--project <text>]",
+  "id": "explorer.device",
+  "summary": "What this device holds of the Explorer's place: the Offline menu.",
+  "purpose": "Keep all here and Free all where the place shows files, and the place's offers about what this device holds (an offer that says device), each with its invocation.",
+  "arguments": {
+   "type": "object",
+   "properties": {
+    "project": {
+     "type": "string",
+     "description": "The project; the one open on the screen when left out."
+    }
+   }
+  },
+  "output": "{entries: [{id, label, icon, on?, enabled, reason?, invocation?, file?, arguments?}]}",
+  "effect": "read",
+  "destructive": false,
+  "confirmation": "none",
+  "authority": "none",
+  "refusals": [
+   {
+    "code": "place_none",
+    "class": "invalid_input",
+    "when": "No place of the Explorer is open to act on.",
+    "remedy": "Go to a place of the Explorer, then press again."
+   },
+   {
+    "code": "kind_unknown",
+    "class": "invalid_input",
+    "when": "No plugin on this device keeps things of that kind for this project.",
+    "remedy": "Choose a kind that explorer.tree lists."
+   },
+   {
+    "code": "query_invalid",
+    "class": "invalid_input",
+    "when": "The filter query is not well-formed.",
+    "remedy": "Pass a valid {op, rules} filter query object, or {} to clear."
+   },
+   {
+    "code": "list_refused",
+    "class": "unavailable",
+    "when": "The plugin that keeps these things did not list them.",
+    "remedy": "Try again in a moment; if it keeps happening, tell us from the menu under your name ▸ Help ▸ Report issue."
+   },
+   {
+    "code": "place_unknown",
+    "class": "invalid_input",
+    "when": "That place is not one of the Explorer's here: no plugin on this device declares its kind, page or show, or no thing of its path is listed.",
+    "remedy": "Choose a place explorer.tree answers, or a path it gives."
+   },
+   {
+    "code": "tree_leaf",
+    "class": "invalid_input",
+    "when": "This place is below the last level declared for the Explorer tree.",
+    "remedy": "Open the leaf to see its contents in its view."
+   },
+   {
+    "code": "not_inside",
+    "class": "invalid_input",
+    "when": "That folder is not one this thing opens into: its kind is not listed within the thing's kind.",
+    "remedy": "Go to one of the folders explorer.go answered for that thing."
+   }
+  ],
+  "requires": []
+ },
+ {
+  "usage": "ds explorer filters [--project <text>]",
+  "id": "explorer.filters",
+  "summary": "The Explorer's place filtered: the Filter menu.",
+  "purpose": "Each value the place's rows say in a column of words, states or tags, with how many say it, ticked when kept; a press keeps or lets it go (explorer.view facets), Show everything lets all go.",
+  "arguments": {
+   "type": "object",
+   "properties": {
+    "project": {
+     "type": "string",
+     "description": "The project; the one open on the screen when left out."
+    }
+   }
+  },
+  "output": "{entries: [{id, label, icon, on?, enabled, reason?, invocation?, file?, arguments?}]}",
+  "effect": "read",
+  "destructive": false,
+  "confirmation": "none",
+  "authority": "none",
+  "refusals": [
+   {
+    "code": "place_none",
+    "class": "invalid_input",
+    "when": "No place of the Explorer is open to act on.",
+    "remedy": "Go to a place of the Explorer, then press again."
+   },
+   {
+    "code": "kind_unknown",
+    "class": "invalid_input",
+    "when": "No plugin on this device keeps things of that kind for this project.",
+    "remedy": "Choose a kind that explorer.tree lists."
+   },
+   {
+    "code": "query_invalid",
+    "class": "invalid_input",
+    "when": "The filter query is not well-formed.",
+    "remedy": "Pass a valid {op, rules} filter query object, or {} to clear."
+   },
+   {
+    "code": "list_refused",
+    "class": "unavailable",
+    "when": "The plugin that keeps these things did not list them.",
+    "remedy": "Try again in a moment; if it keeps happening, tell us from the menu under your name ▸ Help ▸ Report issue."
+   },
+   {
+    "code": "place_unknown",
+    "class": "invalid_input",
+    "when": "That place is not one of the Explorer's here: no plugin on this device declares its kind, page or show, or no thing of its path is listed.",
+    "remedy": "Choose a place explorer.tree answers, or a path it gives."
+   },
+   {
+    "code": "tree_leaf",
+    "class": "invalid_input",
+    "when": "This place is below the last level declared for the Explorer tree.",
+    "remedy": "Open the leaf to see its contents in its view."
+   },
+   {
+    "code": "not_inside",
+    "class": "invalid_input",
+    "when": "That folder is not one this thing opens into: its kind is not listed within the thing's kind.",
+    "remedy": "Go to one of the folders explorer.go answered for that thing."
+   }
+  ],
+  "requires": []
+ },
+ {
+  "usage": "ds explorer find --words <text> [--kinds <text>…] [--limit <number>] [--project <text>]",
+  "id": "explorer.find",
+  "summary": "Find things of every kind by words, grouped by kind.",
+  "purpose": "Each kind whose own list takes words is asked for its first matching rows, as the same caller; a kind whose list does not take words is not searched. Each row says the line that matched, and is selected and opened as in its place.",
+  "arguments": {
+   "type": "object",
+   "properties": {
+    "kinds": {
+     "type": "array",
+     "description": "Only these kinds, as explorer.tree gives them; every kind when left out.",
+     "items": {
+      "type": "string"
+     }
+    },
+    "limit": {
+     "type": "integer",
+     "description": "The most matches to return per kind (5 by default)."
+    },
+    "project": {
+     "type": "string",
+     "description": "The project; the one open on the screen when left out."
+    },
+    "words": {
+     "type": "string",
+     "description": "The words to find, as a person types them."
+    }
+   },
+   "required": [
+    "words"
+   ]
+  },
+  "output": "{words, changes_with, groups: [{kind, label, plural, things: [{id, name, facts, matched, select}], more?}], refused: [{kind, message}]}: in the tree's order; a kind whose list refused is named in refused.",
+  "effect": "read",
+  "destructive": false,
+  "confirmation": "none",
+  "authority": "none",
+  "refusals": [],
+  "requires": []
+ },
+ {
+  "usage": "ds explorer fs free --path <text>",
+  "id": "explorer.fs.free",
+  "summary": "Free one drive file's local cached bytes while keeping it listed.",
+  "purpose": "Releases the locally cached blob of a drive file via file.free when unpinned or dehydrated from the file manager, keeping it downloadable on demand.",
+  "arguments": {
+   "type": "object",
+   "properties": {
+    "path": {
+     "type": "string",
+     "description": "A path in the drive whose local cached bytes to free."
+    }
+   },
+   "required": [
+    "path"
+   ]
+  },
+  "output": "{path, freed: true, answer}",
+  "effect": "write_local",
+  "destructive": false,
+  "confirmation": "none",
+  "authority": "none",
+  "refusals": [
+   {
+    "code": "fs_not_found",
+    "class": "invalid_input",
+    "when": "Nothing in the drive has that path.",
+    "remedy": "List its folder with explorer.fs.list."
+   },
+   {
+    "code": "project_locked",
+    "class": "unauthorized",
+    "when": "You no longer have access to this project: it has left the drive, and its files on this device are locked.",
+    "remedy": "Ask the project's manager for access again: the project comes back without downloading its files."
+   },
+   {
+    "code": "fs_not_a_file",
+    "class": "invalid_input",
+    "when": "That path is a folder, not a file.",
+    "remedy": "Free a file inside the folder."
+   },
+   {
+    "code": "file_only_copy",
+    "class": "conflict",
+    "when": "This file was made on this device and has no other copy yet, so it stays.",
+    "remedy": "Sync the file before freeing local space."
+   },
+   {
+    "code": "list_refused",
+    "class": "unavailable",
+    "when": "The plugin that keeps these things did not list them.",
+    "remedy": "Try again in a moment; if it keeps happening, tell us from the menu under your name ▸ Help ▸ Report issue."
+   }
+  ],
+  "requires": []
+ },
+ {
+  "usage": "ds explorer fs hold --path <text>",
+  "id": "explorer.fs.hold",
+  "summary": "Keep one file of the drive cached offline on this device.",
+  "purpose": "Brings the drive file's bytes onto this device via file.get so it remains readable offline when pinned from the file manager.",
+  "arguments": {
+   "type": "object",
+   "properties": {
+    "path": {
+     "type": "string",
+     "description": "A path in the drive to keep available offline."
+    }
+   },
+   "required": [
+    "path"
+   ]
+  },
+  "output": "{path, held: true, digest, size}",
+  "effect": "write_local",
+  "destructive": false,
+  "confirmation": "none",
+  "authority": "none",
+  "refusals": [
+   {
+    "code": "fs_not_found",
+    "class": "invalid_input",
+    "when": "Nothing in the drive has that path.",
+    "remedy": "List its folder with explorer.fs.list."
+   },
+   {
+    "code": "project_locked",
+    "class": "unauthorized",
+    "when": "You no longer have access to this project: it has left the drive, and its files on this device are locked.",
+    "remedy": "Ask the project's manager for access again: the project comes back without downloading its files."
+   },
+   {
+    "code": "fs_not_a_file",
+    "class": "invalid_input",
+    "when": "That path is a folder, not a file.",
+    "remedy": "Pin a file inside the folder."
+   },
+   {
+    "code": "file_not_fetched",
+    "class": "unavailable",
+    "when": "The file could not be brought to this device now.",
+    "remedy": "Try again when connected."
+   },
+   {
+    "code": "list_refused",
+    "class": "unavailable",
+    "when": "The plugin that keeps these things did not list them.",
+    "remedy": "Try again in a moment; if it keeps happening, tell us from the menu under your name ▸ Help ▸ Report issue."
+   }
+  ],
+  "requires": []
+ },
+ {
+  "usage": "ds explorer fs list --path <text> [--unasked]",
+  "id": "explorer.fs.list",
+  "summary": "List one folder of the drive: the Explorer as a file tree.",
+  "purpose": "What a computer's drive shows of one folder: at the root the person's own folders and the groups of the projects they may open now, in a group its projects, below each the Explorer's places, things that open as folders and the files rows name. A project the person lost is not there.",
+  "arguments": {
+   "type": "object",
+   "properties": {
+    "path": {
+     "type": "string",
+     "description": "A path in the drive: /<group>/<project's name>/ then the Explorer's names below it."
+    },
+    "unasked": {
+     "type": "boolean",
+     "description": "The drive looks by itself at a folder it already shows, nobody opened it: the project is not brought up to date for it."
+    }
+   },
+   "required": [
+    "path"
+   ]
+  },
+  "output": "{path, entries: [{name, folder, size, writable, group?, digest?}]}.",
+  "effect": "read",
+  "destructive": false,
+  "confirmation": "none",
+  "authority": "none",
+  "refusals": [
+   {
+    "code": "fs_not_found",
+    "class": "invalid_input",
+    "when": "Nothing in the drive has that path.",
+    "remedy": "List its folder with explorer.fs.list."
+   },
+   {
+    "code": "project_locked",
+    "class": "unauthorized",
+    "when": "You no longer have access to this project: it has left the drive, and its files on this device are locked.",
+    "remedy": "Ask the project's manager for access again: the project comes back without downloading its files."
+   },
+   {
+    "code": "fs_not_a_folder",
+    "class": "invalid_input",
+    "when": "That path is a file, not a folder.",
+    "remedy": "List the folder it lies in."
+   },
+   {
+    "code": "list_refused",
+    "class": "unavailable",
+    "when": "The plugin that keeps these things did not list them.",
+    "remedy": "Try again in a moment; if it keeps happening, tell us from the menu under your name ▸ Help ▸ Report issue."
+   },
+   {
+    "code": "fs_ambiguous",
+    "class": "invalid_input",
+    "when": "Two projects have that name: open the folder that says which one.",
+    "remedy": "List the group with explorer.fs.list and use the folder that carries the code."
+   }
+  ],
+  "requires": []
+ },
+ {
+  "usage": "ds explorer fs menu --path <text>",
+  "id": "explorer.fs.menu",
+  "summary": "Say what a right-click offers on one entry of the drive.",
+  "purpose": "Keep on this device, free up space, open in Data Solutions, share and copy link: each says the command that does it, or in a few words why it cannot act. A file manager draws the answer and adds nothing.",
+  "arguments": {
+   "type": "object",
+   "properties": {
+    "path": {
+     "type": "string",
+     "description": "A path in the drive: /<group>/<project's name>/ then the Explorer's names below it."
+    }
+   },
+   "required": [
+    "path"
+   ]
+  },
+  "output": "{path, entries: [{id, label, enabled, reason?, invocation?: {command, args}, then?}]}.",
+  "effect": "read",
+  "destructive": false,
+  "confirmation": "none",
+  "authority": "none",
+  "refusals": [
+   {
+    "code": "fs_not_found",
+    "class": "invalid_input",
+    "when": "Nothing in the drive has that path.",
+    "remedy": "List its folder with explorer.fs.list."
+   },
+   {
+    "code": "project_locked",
+    "class": "unauthorized",
+    "when": "You no longer have access to this project: it has left the drive, and its files on this device are locked.",
+    "remedy": "Ask the project's manager for access again: the project comes back without downloading its files."
+   },
+   {
+    "code": "list_refused",
+    "class": "unavailable",
+    "when": "The plugin that keeps these things did not list them.",
+    "remedy": "Try again in a moment; if it keeps happening, tell us from the menu under your name ▸ Help ▸ Report issue."
+   },
+   {
+    "code": "fs_ambiguous",
+    "class": "invalid_input",
+    "when": "Two projects have that name: open the folder that says which one.",
+    "remedy": "List the group with explorer.fs.list and use the folder that carries the code."
+   }
+  ],
+  "requires": []
+ },
+ {
+  "usage": "ds explorer fs mkdir --path <text>",
+  "id": "explorer.fs.mkdir",
+  "summary": "Make a subfolder inside a writable folder of the drive.",
+  "purpose": "Invokes the parent folder's own folder-making command when the system makes a subfolder in the mounted drive. Read-only folders refuse with fs_read_only.",
+  "arguments": {
+   "type": "object",
+   "properties": {
+    "path": {
+     "type": "string",
+     "description": "A path in the drive: /<group>/<project's name>/ then the Explorer's names below it."
+    }
+   },
+   "required": [
+    "path"
+   ]
+  },
+  "output": "{taken: created | exists, answer?, path?}",
+  "effect": "write_local",
+  "destructive": false,
+  "confirmation": "none",
+  "authority": "none",
+  "refusals": [
+   {
+    "code": "fs_not_found",
+    "class": "invalid_input",
+    "when": "Nothing in the drive has that path.",
+    "remedy": "List its folder with explorer.fs.list."
+   },
+   {
+    "code": "project_locked",
+    "class": "unauthorized",
+    "when": "You no longer have access to this project: it has left the drive, and its files on this device are locked.",
+    "remedy": "Ask the project's manager for access again: the project comes back without downloading its files."
+   },
+   {
+    "code": "fs_not_permitted",
+    "class": "unauthorized",
+    "when": "This operation is not permitted here.",
+    "remedy": "Use a folder or name that supports this action."
+   },
+   {
+    "code": "session_ended",
+    "class": "unauthorized",
+    "when": "Your session has ended.",
+    "remedy": "Sign in again and retry."
+   },
+   {
+    "code": "session_expired",
+    "class": "unauthorized",
+    "when": "Your session has expired.",
+    "remedy": "Sign in again and retry."
+   },
+   {
+    "code": "fs_read_only",
+    "class": "unauthorized",
+    "when": "This folder cannot create subfolders here.",
+    "remedy": "Make the subfolder inside a writable folder of the Drive."
+   },
+   {
+    "code": "list_refused",
+    "class": "unavailable",
+    "when": "The plugin that keeps these things did not list them.",
+    "remedy": "Try again in a moment; if it keeps happening, tell us from the menu under your name ▸ Help ▸ Report issue."
+   },
+   {
+    "code": "fs_ambiguous",
+    "class": "invalid_input",
+    "when": "Two projects have that name: open the folder that says which one.",
+    "remedy": "List the group with explorer.fs.list and use the folder that carries the code."
+   }
+  ],
+  "requires": []
+ },
+ {
+  "usage": "ds explorer fs open --path <text>",
+  "id": "explorer.fs.open",
+  "summary": "Bring one file of the drive to this device and say where its bytes are.",
+  "purpose": "A file that is not on this device is brought down first, a piece at a time for a large one. Its bytes are inside the application's own data folder, never a folder a person browses: the drive reads them there.",
+  "arguments": {
+   "type": "object",
+   "properties": {
+    "path": {
+     "type": "string",
+     "description": "A path in the drive: /<group>/<project's name>/ then the Explorer's names below it."
+    }
+   },
+   "required": [
+    "path"
+   ]
+  },
+  "output": "{path, size, digest, writable}.",
+  "effect": "write_local",
+  "destructive": false,
+  "confirmation": "none",
+  "authority": "none",
+  "refusals": [
+   {
+    "code": "fs_not_found",
+    "class": "invalid_input",
+    "when": "Nothing in the drive has that path.",
+    "remedy": "List its folder with explorer.fs.list."
+   },
+   {
+    "code": "project_locked",
+    "class": "unauthorized",
+    "when": "You no longer have access to this project: it has left the drive, and its files on this device are locked.",
+    "remedy": "Ask the project's manager for access again: the project comes back without downloading its files."
+   },
+   {
+    "code": "fs_not_a_file",
+    "class": "invalid_input",
+    "when": "That path is a folder, not a file.",
+    "remedy": "Open a file inside it."
+   },
+   {
+    "code": "file_not_fetched",
+    "class": "unavailable",
+    "when": "The file could not be brought to this device now.",
+    "remedy": "Ask again when the deployment can be reached."
+   },
+   {
+    "code": "list_refused",
+    "class": "unavailable",
+    "when": "The plugin that keeps these things did not list them.",
+    "remedy": "Try again in a moment; if it keeps happening, tell us from the menu under your name ▸ Help ▸ Report issue."
+   },
+   {
+    "code": "fs_ambiguous",
+    "class": "invalid_input",
+    "when": "Two projects have that name: open the folder that says which one.",
+    "remedy": "List the group with explorer.fs.list and use the folder that carries the code."
+   }
+  ],
+  "requires": []
+ },
+ {
+  "usage": "ds explorer fs rename --path <text> --to <text>",
+  "id": "explorer.fs.rename",
+  "summary": "Rename or move one file or folder in the drive.",
+  "purpose": "Renames a file or folder in place, or moves it to another folder of the same project, through its stream's declared rename or move command. Refuses plugins that declare none, existing target names, moves into a folder's own subtree, moves across projects or places, combined rename-and-move, program save-aside renames, and computer bin paths.",
+  "arguments": {
+   "type": "object",
+   "properties": {
+    "path": {
+     "type": "string",
+     "description": "A path in the drive: /<group>/<project's name>/ then the Explorer's names below it."
+    },
+    "to": {
+     "type": "string",
+     "description": "The destination path in the drive: same folder to rename, or another folder of the same project with the same name to move."
+    }
+   },
+   "required": [
+    "path",
+    "to"
+   ]
+  },
+  "output": "{taken: renamed | moved | unchanged, from?, answer?}",
+  "effect": "write_local",
+  "destructive": false,
+  "confirmation": "none",
+  "authority": "none",
+  "refusals": [
+   {
+    "code": "fs_not_found",
+    "class": "invalid_input",
+    "when": "Nothing in the drive has that path.",
+    "remedy": "List its folder with explorer.fs.list."
+   },
+   {
+    "code": "project_locked",
+    "class": "unauthorized",
+    "when": "You no longer have access to this project: it has left the drive, and its files on this device are locked.",
+    "remedy": "Ask the project's manager for access again: the project comes back without downloading its files."
+   },
+   {
+    "code": "fs_not_a_folder",
+    "class": "invalid_input",
+    "when": "That path is a file, not a folder.",
+    "remedy": "Choose a folder."
+   },
+   {
+    "code": "fs_not_permitted",
+    "class": "unauthorized",
+    "when": "This operation is not permitted here.",
+    "remedy": "Use a folder or name that supports this action."
+   },
+   {
+    "code": "fs_exists",
+    "class": "conflict",
+    "when": "An item with that name already exists in this folder.",
+    "remedy": "Choose another name or folder."
+   },
+   {
+    "code": "fs_invalid",
+    "class": "invalid_input",
+    "when": "That name or destination is not valid here.",
+    "remedy": "Choose a valid name and destination folder."
+   },
+   {
+    "code": "fs_unavailable",
+    "class": "unavailable",
+    "when": "This change could not be completed here now.",
+    "remedy": "Try again after refreshing the folder."
+   },
+   {
+    "code": "session_ended",
+    "class": "unauthorized",
+    "when": "Your session has ended.",
+    "remedy": "Sign in again and retry."
+   },
+   {
+    "code": "session_expired",
+    "class": "unauthorized",
+    "when": "Your session has expired.",
+    "remedy": "Sign in again and retry."
+   },
+   {
+    "code": "fs_read_only",
+    "class": "unauthorized",
+    "when": "This folder or file cannot be changed here.",
+    "remedy": "Change it in a writable folder where you have write access."
+   },
+   {
+    "code": "changed_at_deployment",
+    "class": "conflict",
+    "when": "This item changed elsewhere before your change was applied.",
+    "remedy": "Refresh the folder and try again."
+   },
+   {
+    "code": "list_refused",
+    "class": "unavailable",
+    "when": "The plugin that keeps these things did not list them.",
+    "remedy": "Try again in a moment; if it keeps happening, tell us from the menu under your name ▸ Help ▸ Report issue."
+   },
+   {
+    "code": "fs_ambiguous",
+    "class": "invalid_input",
+    "when": "Two projects have that name: open the folder that says which one.",
+    "remedy": "List the group with explorer.fs.list and use the folder that carries the code."
+   }
+  ],
+  "requires": []
+ },
+ {
+  "usage": "ds explorer fs stat --path <text>",
+  "id": "explorer.fs.stat",
+  "summary": "Say one entry of the drive and whether the person may change it.",
+  "purpose": "A folder takes a file when its place takes one dropped there; a file may be changed when the person may change it at its place, as file.place says.",
+  "arguments": {
+   "type": "object",
+   "properties": {
+    "path": {
+     "type": "string",
+     "description": "A path in the drive: /<group>/<project's name>/ then the Explorer's names below it."
+    }
+   },
+   "required": [
+    "path"
+   ]
+  },
+  "output": "{name, folder, size, writable, digest?}.",
+  "effect": "read",
+  "destructive": false,
+  "confirmation": "none",
+  "authority": "none",
+  "refusals": [
+   {
+    "code": "fs_not_found",
+    "class": "invalid_input",
+    "when": "Nothing in the drive has that path.",
+    "remedy": "List its folder with explorer.fs.list."
+   },
+   {
+    "code": "project_locked",
+    "class": "unauthorized",
+    "when": "You no longer have access to this project: it has left the drive, and its files on this device are locked.",
+    "remedy": "Ask the project's manager for access again: the project comes back without downloading its files."
+   },
+   {
+    "code": "list_refused",
+    "class": "unavailable",
+    "when": "The plugin that keeps these things did not list them.",
+    "remedy": "Try again in a moment; if it keeps happening, tell us from the menu under your name ▸ Help ▸ Report issue."
+   },
+   {
+    "code": "fs_ambiguous",
+    "class": "invalid_input",
+    "when": "Two projects have that name: open the folder that says which one.",
+    "remedy": "List the group with explorer.fs.list and use the folder that carries the code."
+   }
+  ],
+  "requires": []
+ },
+ {
+  "usage": "ds explorer fs write --from <text> --path <text> [--was <text>]",
+  "id": "explorer.fs.write",
+  "summary": "Take in a file the system wrote in the drive.",
+  "purpose": "A file the person may change becomes its next version; a new file is handed to what its folder takes, as a file dropped there in the Explorer. A folder or a file that cannot be changed refuses, and the system keeps what was written as the person's own copy.",
+  "arguments": {
+   "type": "object",
+   "properties": {
+    "from": {
+     "type": "string",
+     "description": "Where the written bytes are on this device."
+    },
+    "path": {
+     "type": "string",
+     "description": "A path in the drive: /<group>/<project's name>/ then the Explorer's names below it."
+    },
+    "was": {
+     "type": "string",
+     "description": "The digest the file had when it was opened: a version saved since is never replaced unsaid."
+    }
+   },
+   "required": [
+    "path",
+    "from"
+   ]
+  },
+  "output": "{taken: added | revised, answer}: what was done, with the answer of the command that took it.",
+  "effect": "write_local",
+  "destructive": false,
+  "confirmation": "none",
+  "authority": "none",
+  "refusals": [
+   {
+    "code": "fs_not_found",
+    "class": "invalid_input",
+    "when": "Nothing in the drive has that path.",
+    "remedy": "List its folder with explorer.fs.list."
+   },
+   {
+    "code": "project_locked",
+    "class": "unauthorized",
+    "when": "You no longer have access to this project: it has left the drive, and its files on this device are locked.",
+    "remedy": "Ask the project's manager for access again: the project comes back without downloading its files."
+   },
+   {
+    "code": "fs_exists",
+    "class": "conflict",
+    "when": "An item with that name already exists in this folder.",
+    "remedy": "Choose another name or folder."
+   },
+   {
+    "code": "session_ended",
+    "class": "unauthorized",
+    "when": "Your session has ended.",
+    "remedy": "Sign in again and retry."
+   },
+   {
+    "code": "session_expired",
+    "class": "unauthorized",
+    "when": "Your session has expired.",
+    "remedy": "Sign in again and retry."
+   },
+   {
+    "code": "fs_read_only",
+    "class": "unauthorized",
+    "when": "This folder or file cannot be changed here: what is written there is kept as your own copy.",
+    "remedy": "Write it in a folder of the project's Drive that takes files."
+   },
+   {
+    "code": "changed_at_deployment",
+    "class": "conflict",
+    "when": "Someone saved this file after you opened it. Theirs stays; yours is kept as your own copy.",
+    "remedy": "Open the file again, and put your changes in it."
+   },
+   {
+    "code": "list_refused",
+    "class": "unavailable",
+    "when": "The plugin that keeps these things did not list them.",
+    "remedy": "Try again in a moment; if it keeps happening, tell us from the menu under your name ▸ Help ▸ Report issue."
+   },
+   {
+    "code": "fs_ambiguous",
+    "class": "invalid_input",
+    "when": "Two projects have that name: open the folder that says which one.",
+    "remedy": "List the group with explorer.fs.list and use the folder that carries the code."
+   }
+  ],
+  "requires": []
+ },
+ {
+  "usage": "ds explorer go [--at <json>] [--id <text>] [--into <text>] [--kind <text>] [--name <text>] [--nearest] [--open] [--path <text>] [--pin] [--project <text>] [--to <json>]",
+  "id": "explorer.go",
+  "summary": "Go to a place of the Explorer: a kind, a thing opened like a folder, a page, Today.",
+  "purpose": "Checks the place, keeps it on this device as where the person left off in the project, and answers what is drawn of it: the breadcrumb and Up, the folders a thing opens into (only those that hold something, each asked for one row), the thing's own Open, and whether it is pinned.",
+  "arguments": {
+   "type": "object",
+   "properties": {
+    "at": {
+     "type": "object",
+     "description": "The place: {kind}, {trail: [{kind, id, name, from?}], kind?}, {page} or {show: today | pinned}; the one kept when left out."
+    },
+    "id": {
+     "type": "string",
+     "description": "With kind: the thing to go into."
+    },
+    "into": {
+     "type": "string",
+     "description": "With kind and id: a kind listed within that thing; goes straight into the thing's folder of it (a form's entries)."
+    },
+    "kind": {
+     "type": "string",
+     "description": "With id: go into this thing, a selected row of the place kept, or a thing of a kind of its own."
+    },
+    "name": {
+     "type": "string",
+     "description": "The thing's name, said in the breadcrumb; its id when left out."
+    },
+    "nearest": {
+     "type": "boolean",
+     "description": "With path, as a link names it: where the place is gone, the nearest place above it that is still there is gone to, and the answer says so."
+    },
+    "open": {
+     "type": "boolean",
+     "description": "With to: true also opens the thing, a file in its reader; the answer names the view that does. With no trail, a file is found by its name in the whole project."
+    },
+    "path": {
+     "type": "string",
+     "description": "The place as its path, such as project/design/poles/Pole 2/tasks; in place of at."
+    },
+    "pin": {
+     "type": "boolean",
+     "description": "True pins the place for Today, false lets it go."
+    },
+    "project": {
+     "type": "string",
+     "description": "The project; the one open on the screen when left out."
+    },
+    "to": {
+     "type": "object",
+     "description": "A thing to go to where it is, as a shortcut names it: {kind, id, name?, trail?}, trail its home path outermost first. A thing that opens and holds no folders is opened, not gone into: the answer is opens and the place stays."
+    }
+   }
+  },
+  "output": "{at, path, label, crumbs: [{label, at, path}], up?, folders?: [{kind, label, plural, icon?, at}], in_place?, open?: {label, invocation}, pinned, drop?: {label, file, invocation}}: at is the place as kept; a folder's at opens it; drop is what files dropped here are handed to, one call a file, its file argument named; select?: {kind, id, name} is a thing gone to that has nothing inside it, answered as its place with that thing to select; given to, a thing that opens and holds no folders answers only opens: {label, invocation, shows?}, its kind's Open, the place left as it is; beside?: {opens, with?} is what a ribbon item opens over the map for this page or place, offered as Open beside the map; view?, with? (given to and open) is the Explorer's view on that place and the thing to open there, shown as the answer of a thing's own Open is; named with no trail, a file of a folder is found by its name, and its row comes with it.",
+  "effect": "write_local",
+  "destructive": false,
+  "confirmation": "none",
+  "authority": "none",
+  "refusals": [
+   {
+    "code": "list_refused",
+    "class": "unavailable",
+    "when": "The plugin that keeps these things did not list them.",
+    "remedy": "Try again in a moment; if it keeps happening, tell us from the menu under your name ▸ Help ▸ Report issue."
+   },
+   {
+    "code": "place_unknown",
+    "class": "invalid_input",
+    "when": "That place is not one of the Explorer's here: no plugin on this device declares its kind, page or show, or no thing of its path is listed.",
+    "remedy": "Choose a place explorer.tree answers, or a path it gives."
+   },
+   {
+    "code": "tree_leaf",
+    "class": "invalid_input",
+    "when": "This place is below the last level declared for the Explorer tree.",
+    "remedy": "Open the leaf to see its contents in its view."
+   },
+   {
+    "code": "not_inside",
+    "class": "invalid_input",
+    "when": "That folder is not one this thing opens into: its kind is not listed within the thing's kind.",
+    "remedy": "Go to one of the folders explorer.go answered for that thing."
+   },
+   {
+    "code": "file_not_found",
+    "class": "unavailable",
+    "when": "The file to open was not found in the project on this device.",
+    "remedy": "Look for it in the Explorer: it may have been renamed or deleted, or not received here yet."
+   }
+  ],
+  "requires": []
+ },
+ {
+  "usage": "ds explorer hide --chapter <text> --hidden",
+  "id": "explorer.hide",
+  "summary": "Hide a section or a place from the tree, or show it again.",
+  "purpose": "What the tree shows is the person's to choose on this device: a hidden section or place leaves the tree and is counted, and is still reached by going there, finding it, a link or Pinned. Never a thing: a section, a place under it or a place under that. Kept on this device with what a person arranged (view.keep).",
+  "arguments": {
+   "type": "object",
+   "properties": {
+    "chapter": {
+     "type": "string",
+     "description": "The chapter as explorer.tree names it: a section (project), a place under it (project/design) or a place under that (project/design/poles.pole)."
+    },
+    "hidden": {
+     "type": "boolean",
+     "description": "Hide it (true) or show it again (false)."
+    }
+   },
+   "required": [
+    "chapter",
+    "hidden"
+   ]
+  },
+  "output": "{chapter, hidden, count}: count is how many are hidden now.",
+  "effect": "write_local",
+  "destructive": false,
+  "confirmation": "none",
+  "authority": "none",
+  "refusals": [
+   {
+    "code": "chapter_unknown",
+    "class": "invalid_input",
+    "when": "That is not a section or a place of the tree that can be hidden: a section, a place under it, or a place under that.",
+    "remedy": "Name a chapter explorer.tree answers."
+   }
+  ],
+  "requires": []
+ },
+ {
+  "usage": "ds explorer inside [--project <text>] [--trail <json>…] [--tree]",
+  "id": "explorer.inside",
+  "summary": "Unfold a row in place to see its folders or a model’s reports card.",
+  "purpose": "The same folders explorer.go answers for a thing (only those that hold something, each asked for one row), and whether it holds its own rows in place, so that a row unfolds where it stands. The place kept is left as it is. For a model, the card lists the reports and attachments held for it.",
+  "arguments": {
+   "type": "object",
+   "properties": {
+    "project": {
+     "type": "string",
+     "description": "The project; the one open on the screen when left out."
+    },
+    "trail": {
+     "type": "array",
+     "description": "The thing to look inside, as explorer.go takes it: [{kind, id, name, from?}], outermost first, the thing last.",
+     "items": {
+      "type": "object"
+     }
+    },
+    "tree": {
+     "type": "boolean",
+     "description": "Read only rows that belong in the Explorer tree."
+    }
+   }
+  },
+  "output": "{folders: [{kind, label, plural, icon?, at}], in_place?, card?: {label, empty, artifacts}}: a folder's at is the place explorer.go opens and explorer.list lists (its kind, of the thing last in the trail); in_place says the thing's own rows are listed by explorer.list with of alone.",
+  "effect": "read",
+  "destructive": false,
+  "confirmation": "none",
+  "authority": "none",
+  "refusals": [
+   {
+    "code": "list_refused",
+    "class": "unavailable",
+    "when": "The plugin that keeps these things did not list them.",
+    "remedy": "Try again in a moment; if it keeps happening, tell us from the menu under your name ▸ Help ▸ Report issue."
+   },
+   {
+    "code": "place_unknown",
+    "class": "invalid_input",
+    "when": "That place is not one of the Explorer's here: no plugin on this device declares its kind, page or show, or no thing of its path is listed.",
+    "remedy": "Choose a place explorer.tree answers, or a path it gives."
+   },
+   {
+    "code": "tree_leaf",
+    "class": "invalid_input",
+    "when": "This place is below the last level declared for the Explorer tree.",
+    "remedy": "Open the leaf to see its contents in its view."
+   },
+   {
+    "code": "not_inside",
+    "class": "invalid_input",
+    "when": "That folder is not one this thing opens into: its kind is not listed within the thing's kind.",
+    "remedy": "Go to one of the folders explorer.go answered for that thing."
+   },
+   {
+    "code": "held_not_found",
+    "class": "invalid_input",
+    "when": "This device could not list the model's reports in its card.",
+    "remedy": "Open the model again from the Explorer."
+   }
+  ],
+  "requires": []
+ },
+ {
+  "usage": "ds explorer keep [--chapter <text>] [--find <text>] [--free] [--go] [--kind <text>] [--of <json>] [--path <text>] [--project <text>]",
+  "id": "explorer.keep",
+  "summary": "Keep on this device, or free, every file a place of the Explorer shows, its size said first.",
+  "purpose": "Reads the place as explorer.list does, with the words it is filtered by, and takes the file each row says it is. Asked without go, it asks first, saying how many files and how much will be brought or let go. With go, each file not here is brought (file.get, a large one as work in Processing), or each file held is freed (file.free; one made here and not yet sent stays).",
+  "arguments": {
+   "type": "object",
+   "properties": {
+    "chapter": {
+     "type": "string",
+     "description": "A chapter of the tree (explorer.tree names it), in place of kind: every kind it holds."
+    },
+    "find": {
+     "type": "string",
+     "description": "The words the place is filtered by: only what they show."
+    },
+    "free": {
+     "type": "boolean",
+     "description": "True frees what is shown from this device; else it is kept here."
+    },
+    "go": {
+     "type": "boolean",
+     "description": "True runs it; left out, it says first how many files and how much it is."
+    },
+    "kind": {
+     "type": "string",
+     "description": "The kind of the place, as explorer.list takes it."
+    },
+    "of": {
+     "type": "object",
+     "description": "The thing the place is inside of, {kind, id}, as explorer.list takes it."
+    },
+    "path": {
+     "type": "string",
+     "description": "The place as its path, in place of kind and of."
+    },
+    "project": {
+     "type": "string",
+     "description": "The project; the one open on the screen when left out."
+    }
+   }
+  },
+  "output": "{said, files, done, size, stayed, fetching: [work], failed}: files is how many the place shows, done how many were brought or freed and size their bytes; stayed the files made here, fetching the work of large ones, failed those that could not be. Without go, confirmation_required with the question.",
+  "effect": "write_local",
+  "destructive": false,
+  "confirmation": "none",
+  "authority": "none",
+  "refusals": [
+   {
+    "code": "kind_unknown",
+    "class": "invalid_input",
+    "when": "No plugin on this device keeps things of that kind for this project.",
+    "remedy": "Choose a kind that explorer.tree lists."
+   },
+   {
+    "code": "query_invalid",
+    "class": "invalid_input",
+    "when": "The filter query is not well-formed.",
+    "remedy": "Pass a valid {op, rules} filter query object, or {} to clear."
+   },
+   {
+    "code": "list_refused",
+    "class": "unavailable",
+    "when": "The plugin that keeps these things did not list them.",
+    "remedy": "Try again in a moment; if it keeps happening, tell us from the menu under your name ▸ Help ▸ Report issue."
+   },
+   {
+    "code": "place_unknown",
+    "class": "invalid_input",
+    "when": "That place is not one of the Explorer's here: no plugin on this device declares its kind, page or show, or no thing of its path is listed.",
+    "remedy": "Choose a place explorer.tree answers, or a path it gives."
+   },
+   {
+    "code": "tree_leaf",
+    "class": "invalid_input",
+    "when": "This place is below the last level declared for the Explorer tree.",
+    "remedy": "Open the leaf to see its contents in its view."
+   },
+   {
+    "code": "not_inside",
+    "class": "invalid_input",
+    "when": "That folder is not one this thing opens into: its kind is not listed within the thing's kind.",
+    "remedy": "Go to one of the folders explorer.go answered for that thing."
+   },
+   {
+    "code": "chapter_unknown",
+    "class": "invalid_input",
+    "when": "No chapter of the Explorer is selected, or the one named holds nothing on this device.",
+    "remedy": "Select a chapter of the Explorer's tree, or name one explorer.tree gives."
+   }
+  ],
+  "requires": []
+ },
+ {
+  "usage": "ds explorer link --id <text> --kind <text> [--name <text>] [--project <text>]",
+  "id": "explorer.link",
+  "summary": "A link to a thing of the Explorer, to copy and send.",
+  "purpose": "Answers the address that opens the Explorer at the thing's place in the project, on the Web and in the Desktop, and the command line that does the same. It names the project and the place's path, nothing of this device. It grants nothing: whoever opens it sees what their own rights let them see.",
+  "arguments": {
+   "type": "object",
+   "properties": {
+    "id": {
+     "type": "string",
+     "description": "The thing to link to."
+    },
+    "kind": {
+     "type": "string",
+     "description": "The kind of the thing to link to."
+    },
+    "name": {
+     "type": "string",
+     "description": "The thing's name; as its kind's list names it when left out."
+    },
+    "project": {
+     "type": "string",
+     "description": "The project; the one open on the screen when left out."
+    }
+   },
+   "required": [
+    "kind",
+    "id"
+   ]
+  },
+  "output": "{link, path, line, copy: {text}, said}: link is the address, line the ds command that opens the same place, copy what a screen puts on the clipboard.",
+  "effect": "read",
+  "destructive": false,
+  "confirmation": "none",
+  "authority": "none",
+  "refusals": [
+   {
+    "code": "list_refused",
+    "class": "unavailable",
+    "when": "The plugin that keeps these things did not list them.",
+    "remedy": "Try again in a moment; if it keeps happening, tell us from the menu under your name ▸ Help ▸ Report issue."
+   },
+   {
+    "code": "place_unknown",
+    "class": "invalid_input",
+    "when": "That place is not one of the Explorer's here: no plugin on this device declares its kind, page or show, or no thing of its path is listed.",
+    "remedy": "Choose a place explorer.tree answers, or a path it gives."
+   },
+   {
+    "code": "tree_leaf",
+    "class": "invalid_input",
+    "when": "This place is below the last level declared for the Explorer tree.",
+    "remedy": "Open the leaf to see its contents in its view."
+   },
+   {
+    "code": "not_inside",
+    "class": "invalid_input",
+    "when": "That folder is not one this thing opens into: its kind is not listed within the thing's kind.",
+    "remedy": "Go to one of the folders explorer.go answered for that thing."
+   },
+   {
+    "code": "no_project",
+    "class": "conflict",
+    "when": "No project is open and none was named.",
+    "remedy": "Open a project, or name one with project."
+   },
+   {
+    "code": "no_address",
+    "class": "unavailable",
+    "when": "This application knows no web address to make a link with.",
+    "remedy": "Copy the link from the Desktop or the Web, which know the deployment's address."
+   }
+  ],
+  "requires": []
+ },
+ {
+  "usage": "ds explorer list [--after <text>] [--facets <json>] [--find <text>] [--group <text>] [--kind <text>] [--limit <number>] [--of <json>] [--path <text>] [--project <text>] [--query <json>] [--shown <number>] [--sort <text>] [--tree]",
+  "id": "explorer.list",
+  "summary": "One page of a place’s contents, in the view and with the columns of that place.",
+  "purpose": "The rows are the kind's own list, invoked as the same caller: whatever it asks of a deployment is its own. The view and columns are the person's for that place where they chose, else the kind's. Rows are ordered by sort, else as the person chose, else as the list gave them; with find, a list that does not take words is matched here on names and facts.",
+  "arguments": {
+   "type": "object",
+   "properties": {
+    "after": {
+     "type": "string",
+     "description": "Where to go on from: the more of the page before."
+    },
+    "facets": {
+     "type": "object",
+     "description": "Kept for the rows: {fact: value} chosen in the filter, each row saying that value."
+    },
+    "find": {
+     "type": "string",
+     "description": "Words a row must match."
+    },
+    "group": {
+     "type": "string",
+     "description": "A column to group the rows by, in place of the one chosen for this place."
+    },
+    "kind": {
+     "type": "string",
+     "description": "The kind of thing, as explorer.tree gives it, such as poles.pole."
+    },
+    "limit": {
+     "type": "integer",
+     "description": "The most rows to answer, 50 when left out, at most 500."
+    },
+    "of": {
+     "type": "object",
+     "description": "The thing these are listed inside of, {kind, id}, for a kind listed within another."
+    },
+    "path": {
+     "type": "string",
+     "description": "The place as its path (explorer.go answers it), in place of kind and of."
+    },
+    "project": {
+     "type": "string",
+     "description": "The project; the one open on the screen when left out."
+    },
+    "query": {
+     "type": "object",
+     "description": "Compound filter AST ({op: 'and'|'or', rules: [...]}) evaluated across rows; {} clears."
+    },
+    "shown": {
+     "type": "integer",
+     "description": "With after: how many rows of this place are shown before this page, so that its count says them all."
+    },
+    "sort": {
+     "type": "string",
+     "description": "The column to order by, name or one of the kind's facts; a leading - orders from the last."
+    },
+    "tree": {
+     "type": "boolean",
+     "description": "Read only rows that belong in the Explorer tree."
+    }
+   }
+  },
+  "output": "{kind, label, plural, view, views: [{view, label, on}], columns: [{fact, label, kind, shown, sorted, next}], sort?, name_sort, things: [{id, name, facts, state?, picture?, thing?, icon?, select, twice, step?, model?}], more?, open?, pane: [<part>]}: select is the row as view.select takes it; twice is what opening it does, inside (go into the thing, step being its step of explorer.go's trail), the invocation of its kind's open, or page (its own page: its pane drawn across the main area), so every row opens; next is the sort a press on a heading gives; more is what to give as after for the next page; in_place when the rows are what a thing holds in place (given of and no kind: its folders, then its files); changes_with the names a host is told that mean the page changed; shows when twice reads and its answer is shown; keep and free, where its rows are files ({file: {stream, key, file}}), each {label, invocation} of explorer.keep for what the page shows; offers, on a kind's own place, what it offers with nothing selected [{id, label, icon?, invocation, file?, arguments?, enabled, reason?}]; facets, the filter's choices [{fact, label, values: [{value, count, on}]}] from the rows shown; groupings [{fact, label, on}] and, grouped, group and groups [{label, count}] in order, each row saying its group.",
+  "effect": "read",
+  "destructive": false,
+  "confirmation": "none",
+  "authority": "none",
+  "refusals": [
+   {
+    "code": "kind_unknown",
+    "class": "invalid_input",
+    "when": "No plugin on this device keeps things of that kind for this project.",
+    "remedy": "Choose a kind that explorer.tree lists."
+   },
+   {
+    "code": "query_invalid",
+    "class": "invalid_input",
+    "when": "The filter query is not well-formed.",
+    "remedy": "Pass a valid {op, rules} filter query object, or {} to clear."
+   },
+   {
+    "code": "list_refused",
+    "class": "unavailable",
+    "when": "The plugin that keeps these things did not list them.",
+    "remedy": "Try again in a moment; if it keeps happening, tell us from the menu under your name ▸ Help ▸ Report issue."
+   },
+   {
+    "code": "place_unknown",
+    "class": "invalid_input",
+    "when": "That place is not one of the Explorer's here: no plugin on this device declares its kind, page or show, or no thing of its path is listed.",
+    "remedy": "Choose a place explorer.tree answers, or a path it gives."
+   },
+   {
+    "code": "tree_leaf",
+    "class": "invalid_input",
+    "when": "This place is below the last level declared for the Explorer tree.",
+    "remedy": "Open the leaf to see its contents in its view."
+   },
+   {
+    "code": "not_inside",
+    "class": "invalid_input",
+    "when": "That folder is not one this thing opens into: its kind is not listed within the thing's kind.",
+    "remedy": "Go to one of the folders explorer.go answered for that thing."
+   }
+  ],
+  "requires": []
+ },
+ {
+  "usage": "ds explorer mount [--at <json>] [--dismiss-recovered <text>] [--letter <text>] [--on] [--reveal] [--toggle]",
+  "id": "explorer.mount",
+  "summary": "Mount or unmount your projects as a drive of this computer.",
+  "purpose": "Serves the Explorer as a drive in your home directory (and Windows drive letter) that keeps syncing in the background after the window closes until explicitly unmounted. It mounts by itself unless the person turned it off: `choice` is `on` or `off`, absent when they never chose. With `on` omitted, reports live OS worker health separately from host capability.",
+  "arguments": {
+   "type": "object",
+   "properties": {
+    "at": {
+     "type": "object",
+     "description": "Optional drive location to open in the file manager ({project?, at?, path?, of?, thing?, file?}): opens a folder directly or selects a file inside its folder."
+    },
+    "dismiss_recovered": {
+     "type": "string",
+     "description": "Dismiss one recovered-copy notice by kept_path (or '*' for all) without deleting the local file."
+    },
+    "letter": {
+     "type": "string",
+     "description": "Preferred Windows drive letter (D to Z), 'auto', or 'none' to disable drive-letter mapping."
+    },
+    "on": {
+     "type": "boolean",
+     "description": "Mount (true) or unmount (false) the drive. Leave out to read the current state and folder."
+    },
+    "reveal": {
+     "type": "boolean",
+     "description": "Whether to open the drive folder in this computer's file manager after mounting (true when left out)."
+    },
+    "toggle": {
+     "type": "boolean",
+     "description": "Toggle mounting on or off when `on` is omitted."
+    }
+   }
+  },
+  "output": "{mounted: bool, worker_alive: bool, worker_pid?: int, host_surface: string, health: string, syncing: bool, offline: bool, error?: string, pending_uploads: int, last_sync_ms?: int, wanted: bool, choice?: string, can_mount: bool, folder?: string, root?: string, letter?: string, letter_preference?: string, recovered?: [{name, drive_path, destination, reason, kept_path, at}], said: string, revealed?: bool, revealed_path?: string, work?: {id, said, subject, state}}",
+  "effect": "write_local",
+  "destructive": false,
+  "confirmation": "none",
+  "authority": "none",
+  "refusals": [
+   {
+    "code": "drive_unavailable",
+    "class": "unavailable",
+    "when": "Mounting your projects as a drive needs the Desktop application on Windows or Linux.",
+    "remedy": "Open this project in the Desktop application on Windows or Linux to mount it as a drive."
+   },
+   {
+    "code": "drive_use_cli",
+    "class": "unavailable",
+    "when": "A terminal command does not keep a drive mounted in the background.",
+    "remedy": "Run `{command} --mount \"{folder}\"` in a terminal to serve the drive while it runs."
+   },
+   {
+    "code": "drive_no_home",
+    "class": "unavailable",
+    "when": "This computer names no home folder for the drive.",
+    "remedy": "Set your home folder in this computer's environment and try again."
+   },
+   {
+    "code": "drive_mount_failed",
+    "class": "unavailable",
+    "when": "Could not mount the drive at {folder}: {reason}",
+    "remedy": "Check that the folder can be mounted on this computer and try again."
+   },
+   {
+    "code": "drive_unmount_failed",
+    "class": "unavailable",
+    "when": "Could not unmount the drive at {folder}: {reason}",
+    "remedy": "Close any program using a file in the drive and try again."
+   },
+   {
+    "code": "drive_location_folder_missing",
+    "class": "invalid_input",
+    "when": "Say which folder it is in.",
+    "remedy": "Pass the folder trail in at, or open that folder first."
+   },
+   {
+    "code": "drive_location_unavailable",
+    "class": "invalid_input",
+    "when": "That item is not in the drive on this computer.",
+    "remedy": "Open a folder or file inside a project or your personal drive."
+   },
+   {
+    "code": "drive_reveal_failed",
+    "class": "unavailable",
+    "when": "Could not open that location in the file manager.",
+    "remedy": "Check that the drive is mounted and try opening the location again."
+   }
+  ],
+  "requires": []
+ },
+ {
+  "usage": "ds explorer offers [--project <text>]",
+  "id": "explorer.offers",
+  "summary": "What the Explorer's place offers: the New menu.",
+  "purpose": "The offers of the place the person stands in (Upload, New folder, Import), each with its invocation, the file it takes and what it asks first, greyed with why; read as the screen lists the place.",
+  "arguments": {
+   "type": "object",
+   "properties": {
+    "project": {
+     "type": "string",
+     "description": "The project; the one open on the screen when left out."
+    }
+   }
+  },
+  "output": "{entries: [{id, label, icon, on?, enabled, reason?, invocation?, file?, arguments?}]}",
+  "effect": "read",
+  "destructive": false,
+  "confirmation": "none",
+  "authority": "none",
+  "refusals": [
+   {
+    "code": "place_none",
+    "class": "invalid_input",
+    "when": "No place of the Explorer is open to act on.",
+    "remedy": "Go to a place of the Explorer, then press again."
+   },
+   {
+    "code": "kind_unknown",
+    "class": "invalid_input",
+    "when": "No plugin on this device keeps things of that kind for this project.",
+    "remedy": "Choose a kind that explorer.tree lists."
+   },
+   {
+    "code": "query_invalid",
+    "class": "invalid_input",
+    "when": "The filter query is not well-formed.",
+    "remedy": "Pass a valid {op, rules} filter query object, or {} to clear."
+   },
+   {
+    "code": "list_refused",
+    "class": "unavailable",
+    "when": "The plugin that keeps these things did not list them.",
+    "remedy": "Try again in a moment; if it keeps happening, tell us from the menu under your name ▸ Help ▸ Report issue."
+   },
+   {
+    "code": "place_unknown",
+    "class": "invalid_input",
+    "when": "That place is not one of the Explorer's here: no plugin on this device declares its kind, page or show, or no thing of its path is listed.",
+    "remedy": "Choose a place explorer.tree answers, or a path it gives."
+   },
+   {
+    "code": "tree_leaf",
+    "class": "invalid_input",
+    "when": "This place is below the last level declared for the Explorer tree.",
+    "remedy": "Open the leaf to see its contents in its view."
+   },
+   {
+    "code": "not_inside",
+    "class": "invalid_input",
+    "when": "That folder is not one this thing opens into: its kind is not listed within the thing's kind.",
+    "remedy": "Go to one of the folders explorer.go answered for that thing."
+   }
+  ],
+  "requires": []
+ },
+ {
+  "usage": "ds explorer offline_keep [--channel models|artifacts|all] [--chapter <text>] [--file <text>] [--id <text>] [--key <text>] [--kind <text>] [--now] [--of <json>] [--on] [--project <text>] [--scope all|project|chapter|kind|item] [--stream <text>]",
+  "id": "explorer.offline_keep",
+  "summary": "Toggle Keep offline at any Explorer level: all projects, project, folder or item.",
+  "purpose": "One-click Keep offline for any Explorer node. Turning on persists the pin and pulls documents and blobs in the background (existing and future items, active or inactive projects). Turning off removes the pin and frees cached blobs while keeping unsent work.",
+  "arguments": {
+   "type": "object",
+   "properties": {
+    "channel": {
+     "type": "string",
+     "description": "Transfer channel: models (default for broad scopes), artifacts (on demand / low priority), or all.",
+     "enum": [
+      "models",
+      "artifacts",
+      "all"
+     ]
+    },
+    "chapter": {
+     "type": "string",
+     "description": "Explorer tree chapter path (e.g. project/design)."
+    },
+    "file": {
+     "type": "string",
+     "description": "File digest or reference within the document."
+    },
+    "id": {
+     "type": "string",
+     "description": "Item id within its kind."
+    },
+    "key": {
+     "type": "string",
+     "description": "Document key within its stream."
+    },
+    "kind": {
+     "type": "string",
+     "description": "Explorer thing kind (e.g. example.item)."
+    },
+    "now": {
+     "type": "boolean",
+     "description": "True to pull documents and blobs before answering instead of queueing background work."
+    },
+    "of": {
+     "type": "object",
+     "description": "Parent container {kind, id} when targeting a folder inside another thing."
+    },
+    "on": {
+     "type": "boolean",
+     "description": "True to keep offline, false to turn off and free cached blobs; omitted toggles."
+    },
+    "project": {
+     "type": "string",
+     "description": "Project id; the open project when omitted for a project, chapter, kind or item."
+    },
+    "scope": {
+     "type": "string",
+     "description": "Level to act on: all (all my projects), project, chapter, kind, or item.",
+     "enum": [
+      "all",
+      "project",
+      "chapter",
+      "kind",
+      "item"
+     ]
+    },
+    "stream": {
+     "type": "string",
+     "description": "Document stream id when targeting one document or file directly."
+    }
+   }
+  },
+  "output": "{kept, scope, pin, freed?, freed_bytes?, stayed_unsent?, status, said}.",
+  "effect": "write_local",
+  "destructive": false,
+  "confirmation": "none",
+  "authority": "none",
+  "refusals": [
+   {
+    "code": "offline_scope_invalid",
+    "class": "invalid_input",
+    "when": "The offline scope or target arguments are incomplete or not recognized.",
+    "remedy": "Use scope all, project, chapter, kind or item with the matching identifier."
+   }
+  ],
+  "requires": []
+ },
+ {
+  "usage": "ds explorer offline_list",
+  "id": "explorer.offline_list",
+  "summary": "List every Keep offline pin on this device with its live state.",
+  "purpose": "Reads the persisted Keep offline pins for the current account and evaluates each pin's current offline state without touching the network.",
+  "arguments": {
+   "type": "object",
+   "properties": {}
+  },
+  "output": "{all_kept, pins: [{key, pin, status}]}.",
+  "effect": "read",
+  "destructive": false,
+  "confirmation": "none",
+  "authority": "none",
+  "refusals": [],
+  "requires": []
+ },
+ {
+  "usage": "ds explorer offline_status [--channel models|artifacts|all] [--chapter <text>] [--file <text>] [--id <text>] [--key <text>] [--kind <text>] [--of <json>] [--project <text>] [--scope all|project|chapter|kind|item] [--stream <text>]",
+  "id": "explorer.offline_status",
+  "summary": "Report the Drive-style offline state of any Explorer node.",
+  "purpose": "Answers whether a node (all projects, a project, chapter, kind or item) is kept offline and current, downloading (n of m), not on this device, or in error with the reason, plus its one-click toggle invocation.",
+  "arguments": {
+   "type": "object",
+   "properties": {
+    "channel": {
+     "type": "string",
+     "description": "Transfer channel: models (default for broad scopes), artifacts (on demand / low priority), or all.",
+     "enum": [
+      "models",
+      "artifacts",
+      "all"
+     ]
+    },
+    "chapter": {
+     "type": "string",
+     "description": "Explorer tree chapter path (e.g. project/design)."
+    },
+    "file": {
+     "type": "string",
+     "description": "File digest or reference within the document."
+    },
+    "id": {
+     "type": "string",
+     "description": "Item id within its kind."
+    },
+    "key": {
+     "type": "string",
+     "description": "Document key within its stream."
+    },
+    "kind": {
+     "type": "string",
+     "description": "Explorer thing kind (e.g. example.item)."
+    },
+    "of": {
+     "type": "object",
+     "description": "Parent container {kind, id} when targeting a folder inside another thing."
+    },
+    "project": {
+     "type": "string",
+     "description": "Project id; the open project when omitted for a project, chapter, kind or item."
+    },
+    "scope": {
+     "type": "string",
+     "description": "Level to act on: all (all my projects), project, chapter, kind, or item.",
+     "enum": [
+      "all",
+      "project",
+      "chapter",
+      "kind",
+      "item"
+     ]
+    },
+    "stream": {
+     "type": "string",
+     "description": "Document stream id when targeting one document or file directly."
+    }
+   }
+  },
+  "output": "{state, pinned, inherited, kept, label, tone, done, total, error?, toggle}.",
+  "effect": "read",
+  "destructive": false,
+  "confirmation": "none",
+  "authority": "none",
+  "refusals": [
+   {
+    "code": "offline_scope_invalid",
+    "class": "invalid_input",
+    "when": "The offline scope or target arguments are incomplete or not recognized.",
+    "remedy": "Use scope all, project, chapter, kind or item with the matching identifier."
+   }
+  ],
+  "requires": []
+ },
+ {
+  "usage": "ds explorer offline_sync [--pin <text>] [--project <text>]",
+  "id": "explorer.offline_sync",
+  "summary": "Pull documents and blobs for pinned Keep offline scopes in the background.",
+  "purpose": "Refreshes the project list when all projects are kept offline so newly shared projects arrive without a click, runs share.run on pinned projects (active or inactive), and fetches every missing document blob under each pinned scope.",
+  "arguments": {
+   "type": "object",
+   "properties": {
+    "pin": {
+     "type": "string",
+     "description": "Optional canonical pin key to sync a single pin."
+    },
+    "project": {
+     "type": "string",
+     "description": "Optional project id to restrict offline sync to pins affecting that project."
+    }
+   }
+  },
+  "output": "{synced, projects, fetched, failed, error?, pins}.",
+  "effect": "write_local",
+  "destructive": false,
+  "confirmation": "none",
+  "authority": "none",
+  "refusals": [],
+  "requires": []
+ },
+ {
+  "usage": "ds explorer pane [--file <json>] [--id <text>] [--kind <text>] [--name <text>] [--part preview|properties|inside|about|glance|facts|versions|made|attached|talk|history] [--path <text>] [--preview <text>] [--project <text>] [--reader <json>] [--within <json>]",
+  "id": "explorer.pane",
+  "summary": "The parts of a thing's details pane, or one part, as its kind answers it.",
+  "purpose": "Each part (properties, at a glance, facts, versions, made from it, attached and linked, talk, history) is a read the thing's kind declares; a part it does not declare is not drawn. Given a part, the kind's read is invoked as the same caller with the thing's id, and its answer is handed back as it is.",
+  "arguments": {
+   "type": "object",
+   "properties": {
+    "file": {
+     "type": "object",
+     "description": "The file the row names ({stream, key, file, name?, media_type?}), for the core's default file preview."
+    },
+    "id": {
+     "type": "string",
+     "description": "The thing's id, as its row gives it."
+    },
+    "kind": {
+     "type": "string",
+     "description": "The kind of thing, as explorer.tree gives it."
+    },
+    "name": {
+     "type": "string",
+     "description": "The row's display name, for the core's default file preview."
+    },
+    "part": {
+     "type": "string",
+     "description": "The one part to answer; every part's name when left out.",
+     "enum": [
+      "preview",
+      "properties",
+      "inside",
+      "about",
+      "glance",
+      "facts",
+      "versions",
+      "made",
+      "attached",
+      "talk",
+      "history"
+     ]
+    },
+    "path": {
+     "type": "string",
+     "description": "The thing as its path (explorer.go answers it), in place of kind and id."
+    },
+    "preview": {
+     "type": "string",
+     "description": "Optional explicit preview renderer id overriding user preference and kind default."
+    },
+    "project": {
+     "type": "string",
+     "description": "The project; the one open on the screen when left out."
+    },
+    "reader": {
+     "type": "object",
+     "description": "The viewer the row names, for the core's default file preview."
+    },
+    "within": {
+     "type": "object",
+     "description": "The thing it is listed inside, as its row's selection names it ({kind, id})."
+    }
+   }
+  },
+  "output": "{kind, id, parts: [{part, label}]}; with part, {kind, id, part, label, answer, lent?}: answer is what the kind's read answered; lent, for properties where a plugin lends a view to draw them, {view, with: {thing: {kind, id, project}, properties: {command, args}}}.",
+  "effect": "read",
+  "destructive": false,
+  "confirmation": "none",
+  "authority": "none",
+  "refusals": [
+   {
+    "code": "kind_unknown",
+    "class": "invalid_input",
+    "when": "No plugin on this device keeps things of that kind for this project.",
+    "remedy": "Choose a kind that explorer.tree lists."
+   },
+   {
+    "code": "part_unknown",
+    "class": "invalid_input",
+    "when": "That kind's pane has no such part.",
+    "remedy": "Ask explorer.pane without part for the parts it has."
+   },
+   {
+    "code": "part_refused",
+    "class": "unavailable",
+    "when": "This could not be shown.",
+    "remedy": "Try again in a moment; if it keeps happening, tell us from the menu under your name, Report issue."
+   },
+   {
+    "code": "list_refused",
+    "class": "unavailable",
+    "when": "The plugin that keeps these things did not list them.",
+    "remedy": "Try again in a moment; if it keeps happening, tell us from the menu under your name ▸ Help ▸ Report issue."
+   },
+   {
+    "code": "place_unknown",
+    "class": "invalid_input",
+    "when": "That place is not one of the Explorer's here: no plugin on this device declares its kind, page or show, or no thing of its path is listed.",
+    "remedy": "Choose a place explorer.tree answers, or a path it gives."
+   },
+   {
+    "code": "tree_leaf",
+    "class": "invalid_input",
+    "when": "This place is below the last level declared for the Explorer tree.",
+    "remedy": "Open the leaf to see its contents in its view."
+   },
+   {
+    "code": "not_inside",
+    "class": "invalid_input",
+    "when": "That folder is not one this thing opens into: its kind is not listed within the thing's kind.",
+    "remedy": "Go to one of the folders explorer.go answered for that thing."
+   }
+  ],
+  "requires": []
+ },
+ {
+  "usage": "ds explorer pin [--at <json>] [--id <text>] [--kind <text>] [--name <text>] [--pin] [--project <text>]",
+  "id": "explorer.pin",
+  "summary": "Pin a thing of the Explorer for Today, or let it go, without going to it.",
+  "purpose": "The place the thing opens into (as a selected row is gone into) is pinned for Today in the project, named by the thing, or let go; where the person stands is left as it is.",
+  "arguments": {
+   "type": "object",
+   "properties": {
+    "at": {
+     "type": "object",
+     "description": "A place to pin or unpin, as explorer.go names it; in place of kind and id."
+    },
+    "id": {
+     "type": "string",
+     "description": "The thing to pin."
+    },
+    "kind": {
+     "type": "string",
+     "description": "The kind of the thing to pin."
+    },
+    "name": {
+     "type": "string",
+     "description": "The thing's name, said in Today; as its kind's list names it when left out."
+    },
+    "pin": {
+     "type": "boolean",
+     "description": "True pins it, false lets it go; left out, it is turned over."
+    },
+    "project": {
+     "type": "string",
+     "description": "The project; the one open on the screen when left out."
+    }
+   }
+  },
+  "output": "{at, label, pinned, said}: at is the place pinned or let go, said what was done.",
+  "effect": "write_local",
+  "destructive": false,
+  "confirmation": "none",
+  "authority": "none",
+  "refusals": [
+   {
+    "code": "list_refused",
+    "class": "unavailable",
+    "when": "The plugin that keeps these things did not list them.",
+    "remedy": "Try again in a moment; if it keeps happening, tell us from the menu under your name ▸ Help ▸ Report issue."
+   },
+   {
+    "code": "place_unknown",
+    "class": "invalid_input",
+    "when": "That place is not one of the Explorer's here: no plugin on this device declares its kind, page or show, or no thing of its path is listed.",
+    "remedy": "Choose a place explorer.tree answers, or a path it gives."
+   },
+   {
+    "code": "tree_leaf",
+    "class": "invalid_input",
+    "when": "This place is below the last level declared for the Explorer tree.",
+    "remedy": "Open the leaf to see its contents in its view."
+   },
+   {
+    "code": "not_inside",
+    "class": "invalid_input",
+    "when": "That folder is not one this thing opens into: its kind is not listed within the thing's kind.",
+    "remedy": "Go to one of the folders explorer.go answered for that thing."
+   }
+  ],
+  "requires": []
+ },
+ {
+  "usage": "ds explorer ribbon [--project <text>]",
+  "id": "explorer.ribbon",
+  "summary": "The Explorer tab's items as they stand.",
+  "purpose": "How many are selected, said on Clear, greyed with why when nothing is.",
+  "arguments": {
+   "type": "object",
+   "properties": {
+    "project": {
+     "type": "string",
+     "description": "The project; the one open on the screen when left out."
+    }
+   }
+  },
+  "output": "{items: {<item id>: {label?, greyed?}}}",
+  "effect": "read",
+  "destructive": false,
+  "confirmation": "none",
+  "authority": "none",
+  "refusals": [],
+  "requires": [],
+  "invokes": [
+   "view.selection"
+  ]
+ },
+ {
+  "usage": "ds explorer select_all [--chapter <text>] [--project <text>]",
+  "id": "explorer.select_all",
+  "summary": "Select every thing of the Explorer's place.",
+  "purpose": "Every row of the place the person stands in, or of every kind a chapter named holds, not only those drawn, selected (view.select), read a page at a time; at most 1000 at once, said when the place holds more.",
+  "arguments": {
+   "type": "object",
+   "properties": {
+    "chapter": {
+     "type": "string",
+     "description": "A chapter of the tree (explorer.tree names it), in place of the place the person stands in."
+    },
+    "project": {
+     "type": "string",
+     "description": "The project; the one open on the screen when left out."
+    }
+   }
+  },
+  "output": "{selected, more, unlisted, said}: unlisted, how many of a chapter's kinds could not be listed in full (the others are still selected)",
+  "effect": "write_local",
+  "destructive": false,
+  "confirmation": "none",
+  "authority": "none",
+  "refusals": [
+   {
+    "code": "place_none",
+    "class": "invalid_input",
+    "when": "No place of the Explorer is open to act on.",
+    "remedy": "Go to a place of the Explorer, then press again."
+   },
+   {
+    "code": "kind_unknown",
+    "class": "invalid_input",
+    "when": "No plugin on this device keeps things of that kind for this project.",
+    "remedy": "Choose a kind that explorer.tree lists."
+   },
+   {
+    "code": "query_invalid",
+    "class": "invalid_input",
+    "when": "The filter query is not well-formed.",
+    "remedy": "Pass a valid {op, rules} filter query object, or {} to clear."
+   },
+   {
+    "code": "list_refused",
+    "class": "unavailable",
+    "when": "The plugin that keeps these things did not list them.",
+    "remedy": "Try again in a moment; if it keeps happening, tell us from the menu under your name ▸ Help ▸ Report issue."
+   },
+   {
+    "code": "place_unknown",
+    "class": "invalid_input",
+    "when": "That place is not one of the Explorer's here: no plugin on this device declares its kind, page or show, or no thing of its path is listed.",
+    "remedy": "Choose a place explorer.tree answers, or a path it gives."
+   },
+   {
+    "code": "tree_leaf",
+    "class": "invalid_input",
+    "when": "This place is below the last level declared for the Explorer tree.",
+    "remedy": "Open the leaf to see its contents in its view."
+   },
+   {
+    "code": "not_inside",
+    "class": "invalid_input",
+    "when": "That folder is not one this thing opens into: its kind is not listed within the thing's kind.",
+    "remedy": "Go to one of the folders explorer.go answered for that thing."
+   },
+   {
+    "code": "place_refused",
+    "class": "unavailable",
+    "when": "What the place asked was refused; its words say why.",
+    "remedy": "Read why, then act on the place itself."
+   },
+   {
+    "code": "chapter_unknown",
+    "class": "invalid_input",
+    "when": "No chapter of the Explorer is selected, or the one named holds nothing on this device.",
+    "remedy": "Select a chapter of the Explorer's tree, or name one explorer.tree gives."
+   }
+  ],
+  "requires": []
+ },
+ {
+  "usage": "ds explorer share --items <json>… --project <text> [--access view|download|edit] [--audience public|accounts|people] [--days <number>] [--description <text>] [--label <text>] [--others <text>…] [--people <text>…] [--root-thing <json>]",
+  "id": "explorer.share",
+  "summary": "Share items by a link.",
+  "purpose": "Share the selected files, folders, or items you name. Reuses an existing live link with the same target, audience, and access.",
+  "arguments": {
+   "type": "object",
+   "properties": {
+    "access": {
+     "type": "string",
+     "description": "What recipients can do: view only, view and download, or edit (named people only).",
+     "enum": [
+      "view",
+      "download",
+      "edit"
+     ],
+     "default": "download",
+     "label": {
+      "en": "What they can do",
+      "fr": "Ce qu’ils peuvent faire"
+     },
+     "asked": false,
+     "choice_labels": {
+      "download": "View and download",
+      "edit": "Edit",
+      "view": "View only"
+     }
+    },
+    "audience": {
+     "type": "string",
+     "description": "Who can open it: anyone with the link, any signed-in account, or the people named.",
+     "enum": [
+      "public",
+      "accounts",
+      "people"
+     ],
+     "default": "public",
+     "label": {
+      "en": "Who can open it",
+      "fr": "Qui peut l’ouvrir"
+     },
+     "choice_labels": {
+      "accounts": "Anyone signed in",
+      "people": "Only the people named",
+      "public": "Anyone who has the link"
+     }
+    },
+    "days": {
+     "type": "integer",
+     "description": "How many days it opens, from one to ninety (three unless said).",
+     "default": 3,
+     "label": {
+      "en": "Days it opens",
+      "fr": "Jours d’ouverture"
+     }
+    },
+    "description": {
+     "type": "string",
+     "description": "Internal note for project members only (at most 500 characters); never sent to the recipient's page.",
+     "label": {
+      "en": "Description (team only)",
+      "fr": "Description (équipe seulement)"
+     }
+    },
+    "items": {
+     "type": "array",
+     "description": "Items or containers to share: a record, a file (with optional relative path), a container {container: {kind, id, name?}}, or an HTTPS address.",
+     "items": {
+      "type": "object"
+     },
+     "asked": false
+    },
+    "label": {
+     "type": "string",
+     "description": "A title for the link, shown on the recipient's page (at most 120 characters).",
+     "label": {
+      "en": "Link name",
+      "fr": "Nom du lien"
+     }
+    },
+    "others": {
+     "type": "array",
+     "description": "For people: the email address of anyone outside the project, one to a line; with the members chosen, one to a hundred in all.",
+     "items": {
+      "type": "string"
+     },
+     "label": {
+      "en": "Someone outside the project, by email",
+      "fr": "Hors du projet, par adresse e-mail"
+     }
+    },
+    "people": {
+     "type": "array",
+     "description": "For people: the project's members it is for, chosen among those this device holds (explorer.share_people); each opens it signed in.",
+     "items": {
+      "type": "string"
+     },
+     "label": {
+      "en": "Members of the project",
+      "fr": "Membres du projet"
+     },
+     "choices_from": "explorer.share_people"
+    },
+    "project": {
+     "type": "string",
+     "description": "The project."
+    },
+    "root_thing": {
+     "type": "object",
+     "description": "Optional root thing reference ({kind, id, name?}) for direct member handoff.",
+     "asked": false
+    }
+   },
+   "required": [
+    "project",
+    "items"
+   ]
+  },
+  "output": "{link, address, label?, description?, audience, people?, access?, expires_at, reused, pictures?, copy: {text}, said}",
+  "effect": "write_remote",
+  "destructive": false,
+  "confirmation": "none",
+  "authority": "signed_in",
+  "refusals": [
+   {
+    "code": "link_refused",
+    "class": "invalid_input",
+    "when": "The project's server did not make or change the link, and says why.",
+    "remedy": "Read what it says, change what it names, then try again."
+   },
+   {
+    "code": "right_refused",
+    "class": "unauthorized",
+    "when": "You may not share items from this project.",
+    "remedy": "Ask a project manager for the right to share."
+   },
+   {
+    "code": "backend_unavailable",
+    "class": "unavailable",
+    "when": "The project's server could not be reached.",
+    "remedy": "Connect, then try again: a link is made by the project's server."
+   },
+   {
+    "code": "session_ended",
+    "class": "unauthorized",
+    "when": "You are signed out.",
+    "remedy": "Sign in again, then try again."
+   },
+   {
+    "code": "share_people_needed",
+    "class": "invalid_input",
+    "when": "A link for named people names at least one address, at most a hundred.",
+    "remedy": "Name the people's email addresses, or share it as a public link."
+   },
+   {
+    "code": "share_no_page",
+    "class": "failed",
+    "when": "The project's server made the link but names no page to open it at.",
+    "remedy": "The deployment names the page its links open at; ask its administrator."
+   },
+   {
+    "code": "share_too_many",
+    "class": "invalid_input",
+    "when": "A share link can include at most 500 files at once.",
+    "remedy": "Select a smaller folder or split the selection into multiple links."
+   },
+   {
+    "code": "share_empty",
+    "class": "invalid_input",
+    "when": "No shareable files were found in the selection.",
+    "remedy": "Select at least one file or a folder containing files."
+   },
+   {
+    "code": "share_invalid_path",
+    "class": "invalid_input",
+    "when": "A shared item carries an invalid or conflicting relative path.",
+    "remedy": "Ensure every shared file carries a clean relative path without duplicates or '..'."
+   },
+   {
+    "code": "share_label_too_long",
+    "class": "invalid_input",
+    "when": "A share link's name is at most 120 characters.",
+    "remedy": "Shorten the name to 120 characters or fewer, then try again."
+   },
+   {
+    "code": "share_description_too_long",
+    "class": "invalid_input",
+    "when": "A share link's description is at most 500 characters.",
+    "remedy": "Shorten the description to 500 characters or fewer, then try again."
+   },
+   {
+    "code": "share_update_unsupported",
+    "class": "unavailable",
+    "when": "This server does not update share links in place yet.",
+    "remedy": "Make a new link for the updated files and revoke the old one in Shared items, or ask your administrator to update the server."
+   }
+  ],
+  "requires": [],
+  "invokes": [
+   "gateway.links"
+  ]
+ },
+ {
+  "usage": "ds explorer share_edit --link <text> --project <text> [--access view|download|edit] [--audience public|accounts|people] [--days <number>] [--description <text>] [--items <json>…] [--label <text>] [--others <text>…] [--people <text>…] [--root-thing <json>]",
+  "id": "explorer.share_edit",
+  "summary": "Update an existing share link.",
+  "purpose": "Updates a live share link's name, internal description, items, access, audience, people, or expiry without changing its address. Keeps its download count.",
+  "arguments": {
+   "type": "object",
+   "properties": {
+    "access": {
+     "type": "string",
+     "description": "What recipients can do: view only, view and download, or edit (named people only).",
+     "enum": [
+      "view",
+      "download",
+      "edit"
+     ],
+     "label": {
+      "en": "What they can do",
+      "fr": "Ce qu’ils peuvent faire"
+     },
+     "asked": false,
+     "choice_labels": {
+      "download": "View and download",
+      "edit": "Edit",
+      "view": "View only"
+     }
+    },
+    "audience": {
+     "type": "string",
+     "description": "Who can open it: anyone with the link, any signed-in account, or the people named.",
+     "enum": [
+      "public",
+      "accounts",
+      "people"
+     ],
+     "label": {
+      "en": "Who can open it",
+      "fr": "Qui peut l’ouvrir"
+     },
+     "choice_labels": {
+      "accounts": "Anyone signed in",
+      "people": "Only the people named",
+      "public": "Anyone who has the link"
+     }
+    },
+    "days": {
+     "type": "integer",
+     "description": "How many days it opens, from one to ninety (three unless said).",
+     "label": {
+      "en": "Days it opens",
+      "fr": "Jours d’ouverture"
+     }
+    },
+    "description": {
+     "type": "string",
+     "description": "Internal note for project members only (at most 500 characters); never sent to the recipient's page.",
+     "label": {
+      "en": "Description (team only)",
+      "fr": "Description (équipe seulement)"
+     }
+    },
+    "items": {
+     "type": "array",
+     "description": "Items or containers to share: a record, a file (with optional relative path), a container {container: {kind, id, name?}}, or an HTTPS address.",
+     "items": {
+      "type": "object"
+     },
+     "asked": false
+    },
+    "label": {
+     "type": "string",
+     "description": "A title for the link, shown on the recipient's page (at most 120 characters).",
+     "label": {
+      "en": "Link name",
+      "fr": "Nom du lien"
+     }
+    },
+    "link": {
+     "type": "string",
+     "description": "The link, as explorer.shares lists it."
+    },
+    "others": {
+     "type": "array",
+     "description": "For people: the email address of anyone outside the project, one to a line; with the members chosen, one to a hundred in all.",
+     "items": {
+      "type": "string"
+     },
+     "label": {
+      "en": "Someone outside the project, by email",
+      "fr": "Hors du projet, par adresse e-mail"
+     }
+    },
+    "people": {
+     "type": "array",
+     "description": "For people: the project's members it is for, chosen among those this device holds (explorer.share_people); each opens it signed in.",
+     "items": {
+      "type": "string"
+     },
+     "label": {
+      "en": "Members of the project",
+      "fr": "Membres du projet"
+     },
+     "choices_from": "explorer.share_people"
+    },
+    "project": {
+     "type": "string",
+     "description": "The project."
+    },
+    "root_thing": {
+     "type": "object",
+     "description": "Optional root thing reference ({kind, id, name?}) for direct member handoff.",
+     "asked": false
+    }
+   },
+   "required": [
+    "project",
+    "link"
+   ]
+  },
+  "output": "{link, address?, label?, description?, audience?, people?, access?, expires_at?, updated_at?, downloads?, archive?, copy?, said}",
+  "effect": "write_remote",
+  "destructive": false,
+  "confirmation": "none",
+  "authority": "signed_in",
+  "refusals": [
+   {
+    "code": "link_refused",
+    "class": "invalid_input",
+    "when": "The project's server did not make or change the link, and says why.",
+    "remedy": "Read what it says, change what it names, then try again."
+   },
+   {
+    "code": "right_refused",
+    "class": "unauthorized",
+    "when": "You may not share items from this project.",
+    "remedy": "Ask a project manager for the right to share."
+   },
+   {
+    "code": "backend_unavailable",
+    "class": "unavailable",
+    "when": "The project's server could not be reached.",
+    "remedy": "Connect, then try again: a link is made by the project's server."
+   },
+   {
+    "code": "session_ended",
+    "class": "unauthorized",
+    "when": "You are signed out.",
+    "remedy": "Sign in again, then try again."
+   },
+   {
+    "code": "share_people_needed",
+    "class": "invalid_input",
+    "when": "A link for named people names at least one address, at most a hundred.",
+    "remedy": "Name the people's email addresses, or share it as a public link."
+   },
+   {
+    "code": "share_no_page",
+    "class": "failed",
+    "when": "The project's server made the link but names no page to open it at.",
+    "remedy": "The deployment names the page its links open at; ask its administrator."
+   },
+   {
+    "code": "share_too_many",
+    "class": "invalid_input",
+    "when": "A share link can include at most 500 files at once.",
+    "remedy": "Select a smaller folder or split the selection into multiple links."
+   },
+   {
+    "code": "share_empty",
+    "class": "invalid_input",
+    "when": "No shareable files were found in the selection.",
+    "remedy": "Select at least one file or a folder containing files."
+   },
+   {
+    "code": "share_invalid_path",
+    "class": "invalid_input",
+    "when": "A shared item carries an invalid or conflicting relative path.",
+    "remedy": "Ensure every shared file carries a clean relative path without duplicates or '..'."
+   },
+   {
+    "code": "share_label_too_long",
+    "class": "invalid_input",
+    "when": "A share link's name is at most 120 characters.",
+    "remedy": "Shorten the name to 120 characters or fewer, then try again."
+   },
+   {
+    "code": "share_description_too_long",
+    "class": "invalid_input",
+    "when": "A share link's description is at most 500 characters.",
+    "remedy": "Shorten the description to 500 characters or fewer, then try again."
+   },
+   {
+    "code": "share_update_unsupported",
+    "class": "unavailable",
+    "when": "This server does not update share links in place yet.",
+    "remedy": "Make a new link for the updated files and revoke the old one in Shared items, or ask your administrator to update the server."
+   }
+  ],
+  "requires": [],
+  "invokes": [
+   "gateway.links"
+  ]
+ },
+ {
+  "usage": "ds explorer share_menu [--project <text>]",
+  "id": "explorer.share_menu",
+  "summary": "Consolidated sharing actions for the current selection.",
+  "purpose": "Returns the single Share menu entries for the active selection: Copy link for members, and when shareable, Create share link… and Manage shared links…",
+  "arguments": {
+   "type": "object",
+   "properties": {
+    "project": {
+     "type": "string",
+     "description": "The project."
+    }
+   }
+  },
+  "output": "{entries: [{id, label, icon, enabled, reason?, detail?, invocation?, arguments?}]}",
+  "effect": "read",
+  "destructive": false,
+  "confirmation": "none",
+  "authority": "none",
+  "refusals": [],
+  "requires": []
+ },
+ {
+  "usage": "ds explorer share_people --project <text>",
+  "id": "explorer.share_people",
+  "summary": "The project's members a link may be for.",
+  "purpose": "The project's members as this device last read them, by name where the deployment gives one, the person asking left out: what Share… offers to choose for a link for named people. Asks nobody; none until the project's members have been read here.",
+  "arguments": {
+   "type": "object",
+   "properties": {
+    "project": {
+     "type": "string",
+     "description": "The project."
+    }
+   },
+   "required": [
+    "project"
+   ]
+  },
+  "output": "{choices: [{value, label, detail?}]}",
+  "effect": "read",
+  "destructive": false,
+  "confirmation": "none",
+  "authority": "signed_in",
+  "refusals": [],
+  "requires": []
+ },
+ {
+  "usage": "ds explorer shares --project <text>",
+  "id": "explorer.shares",
+  "summary": "List the project's share links.",
+  "purpose": "The project's links as its server lists them: name, description, what each shares, for whom, until when, downloads, kept address when authorized, and Edit and Revoke for each still open.",
+  "arguments": {
+   "type": "object",
+   "properties": {
+    "project": {
+     "type": "string",
+     "description": "The project."
+    }
+   },
+   "required": [
+    "project"
+   ]
+  },
+  "output": "{links: [{link, label, description?, address?, audience, people?, access?, items, root_thing?, created_at?, updated_at?, revoked_at?, expires_at, until?, downloads, archive?, actions}], said}",
+  "effect": "read",
+  "destructive": false,
+  "confirmation": "none",
+  "authority": "signed_in",
+  "refusals": [
+   {
+    "code": "link_refused",
+    "class": "invalid_input",
+    "when": "The project's server did not make or change the link, and says why.",
+    "remedy": "Read what it says, change what it names, then try again."
+   },
+   {
+    "code": "right_refused",
+    "class": "unauthorized",
+    "when": "You may not share items from this project.",
+    "remedy": "Ask a project manager for the right to share."
+   },
+   {
+    "code": "backend_unavailable",
+    "class": "unavailable",
+    "when": "The project's server could not be reached.",
+    "remedy": "Connect, then try again: a link is made by the project's server."
+   },
+   {
+    "code": "session_ended",
+    "class": "unauthorized",
+    "when": "You are signed out.",
+    "remedy": "Sign in again, then try again."
+   },
+   {
+    "code": "share_people_needed",
+    "class": "invalid_input",
+    "when": "A link for named people names at least one address, at most a hundred.",
+    "remedy": "Name the people's email addresses, or share it as a public link."
+   },
+   {
+    "code": "share_no_page",
+    "class": "failed",
+    "when": "The project's server made the link but names no page to open it at.",
+    "remedy": "The deployment names the page its links open at; ask its administrator."
+   },
+   {
+    "code": "share_too_many",
+    "class": "invalid_input",
+    "when": "A share link can include at most 500 files at once.",
+    "remedy": "Select a smaller folder or split the selection into multiple links."
+   },
+   {
+    "code": "share_empty",
+    "class": "invalid_input",
+    "when": "No shareable files were found in the selection.",
+    "remedy": "Select at least one file or a folder containing files."
+   },
+   {
+    "code": "share_invalid_path",
+    "class": "invalid_input",
+    "when": "A shared item carries an invalid or conflicting relative path.",
+    "remedy": "Ensure every shared file carries a clean relative path without duplicates or '..'."
+   },
+   {
+    "code": "share_label_too_long",
+    "class": "invalid_input",
+    "when": "A share link's name is at most 120 characters.",
+    "remedy": "Shorten the name to 120 characters or fewer, then try again."
+   },
+   {
+    "code": "share_description_too_long",
+    "class": "invalid_input",
+    "when": "A share link's description is at most 500 characters.",
+    "remedy": "Shorten the description to 500 characters or fewer, then try again."
+   },
+   {
+    "code": "share_update_unsupported",
+    "class": "unavailable",
+    "when": "This server does not update share links in place yet.",
+    "remedy": "Make a new link for the updated files and revoke the old one in Shared items, or ask your administrator to update the server."
+   }
+  ],
+  "requires": [],
+  "invokes": [
+   "gateway.links"
+  ]
+ },
+ {
+  "usage": "ds explorer sync [--project <text>] [--show up|down|device] [--streams <text>…]",
+  "id": "explorer.sync",
+  "summary": "What a project is uploading and downloading.",
+  "purpose": "The top bar's sync indicator opens these lists. See pending uploads, changes set aside by the project and their remedies, received streams, pending downloads and failures. This uses the local share.status.",
+  "arguments": {
+   "type": "object",
+   "properties": {
+    "project": {
+     "type": "string",
+     "description": "The project; the one open on the screen when left out."
+    },
+    "show": {
+     "type": "string",
+     "description": "Choose up, down or device (what this device holds). The default is up.",
+     "enum": [
+      "up",
+      "down",
+      "device"
+     ]
+    },
+    "streams": {
+     "type": "array",
+     "description": "Only the items of these streams, as a warning of the Explorer names them in its opens: what it counts.",
+     "items": {
+      "type": "string"
+     }
+    }
+   }
+  },
+  "output": "{title, said, tone, opens?, show, actions?, lists: [{list, label, count, groups: [{group, heading, count, tone, size?, said?, actions?}], rows: [{id, group, what, state: {text, tone}, detail?, remedy?, made?, since?, size?, kind?, actions?}], empty}]}: said and tone are how the project's sharing stands and opens names the list and group holding exactly what it counts; actions is the one Sync; rows stand in their groups' order, what needs the person first; count is what is not in sync, so up to date and kept-from-an-earlier-version rows are shown and not counted; an action is {id, label, icon?, invocation}; the third list, device, is what this device holds of the project, first what the application keeps (its local layers, its files held here), then each plugin's streams, each row with its size in bytes and said, and counts its rows.",
+  "effect": "read",
+  "destructive": false,
+  "confirmation": "none",
+  "authority": "none",
+  "refusals": [
+   {
+    "code": "project_closed",
+    "class": "conflict",
+    "when": "No project is named and none is open on this screen.",
+    "remedy": "Open a project, or name one with project."
+   },
+   {
+    "code": "sync_unavailable",
+    "class": "unavailable",
+    "when": "What is shared with this project cannot be read on this device now.",
+    "remedy": "Read detail for what share.status said, and do what it says."
+   }
+  ],
+  "requires": []
+ },
+ {
+  "usage": "ds explorer today [--project <text>]",
+  "id": "explorer.today",
+  "summary": "Today in a project: what changed, where you left off, what needs attention, what is for you, pinned.",
+  "purpose": "The Explorer's Today landing, from what this device holds: when a project is active, two cards (what changed in shared streams since the last visit and where you left off, each saying Everything up to date when empty), then strips (Needs attention and For you only when non-empty, Pinned always last). When signed out or with no active project, the first card explains what works here without signing in or without a project. Nothing is asked of a backend.",
+  "arguments": {
+   "type": "object",
+   "properties": {
+    "project": {
+     "type": "string",
+     "description": "The project; the one open on the screen when left out."
+    }
+   }
+  },
+  "output": "{project, name, title, parts: [{part, shape, label, rows: [{said, detail?, tone?, at? | invocation? | view?, with?}], empty?}]}: part is since (or status when signed out / no active project) and left_off (shape card, always; empty when it has nothing to say), attention and for_you (shape strip, only with rows when a project is active), pinned (shape strip, always, last; empty says how to pin with none); a row's at is an Explorer place, its invocation or view what it opens; a row with none opens nothing.",
+  "effect": "read",
+  "destructive": false,
+  "confirmation": "none",
+  "authority": "none",
+  "refusals": [
+   {
+    "code": "no_project",
+    "class": "conflict",
+    "when": "No project is open and none was named.",
+    "remedy": "Open a project, or name one with project."
+   }
+  ],
+  "requires": []
+ },
+ {
+  "usage": "ds explorer tree [--after <text>] [--limit <number>] [--path <text>] [--project <text>] [--unfolded <text>…]",
+  "id": "explorer.tree",
+  "summary": "The Explorer's tree: its sections and groups, and every kind of thing the plugins keep.",
+  "purpose": "Made of the kinds the installed plugins declare, arranged by section (project, shared library, mine) and by the groups they sit under; a kind listed inside another is named under it. Each kind says its words, its view and its columns, the person's own choice winning. With a project open, only the plugins it uses. Read from this device alone.",
+  "arguments": {
+   "type": "object",
+   "properties": {
+    "after": {
+     "type": "string",
+     "description": "Where to go on from: the more of the page before."
+    },
+    "limit": {
+     "type": "integer",
+     "description": "The most rows to answer, 50 when left out, at most 500."
+    },
+    "path": {
+     "type": "string",
+     "description": "A path: then only what is one level under it, each with its own path."
+    },
+    "project": {
+     "type": "string",
+     "description": "The project; the one open on the screen when left out."
+    },
+    "unfolded": {
+     "type": "array",
+     "description": "The chapters unfolded on the screen (a section or a group, as the tree names them): a kind in one that stands as its rows answers them there.",
+     "items": {
+      "type": "string"
+     }
+    }
+   }
+  },
+  "output": "{name, start, first, project?: {project, name}, today?: {show, label}, sync?: {show, label}, top: [{show: today, label} | {page, plugin, label, icon?, count?} | {pinned: true, label, count, pins: [{at, label}]}], sections: [{section, label, nodes, hidden?}], hidden?: {count, said}}: top is what stands above the sections, Today, a plugin's place with its badge, then Pinned; the sections are Projects (its chapters project.list's groups, each with its count and its projects), the plugins' sections, then Governance and Settings (each node an entry as view.ribbon answers it, pressed the same way); a node hidden with explorer.hide says hidden: true and is counted in hidden; name is what a person calls the Explorer, start the first kind, first the place it opens on (Today with a project, as explorer.go takes it), project the project heading the tree, today and sync its first places; a node is a group {group, label, nodes}, a page {page, plugin, label, icon?, order?} or a kind {kind, plugin, label, plural, list, view, columns: [{fact, label, kind, shown, sorted, next}], sort?, name_sort, open?, pane: [<part>], icon?, inside: [{kind, label, plural}]}; sections with nothing are left out. Given path: {path, nodes: [{name, label, path, thing?, folder?}], more?}, one level under it, continued with after.",
+  "effect": "read",
+  "destructive": false,
+  "confirmation": "none",
+  "authority": "none",
+  "refusals": [
+   {
+    "code": "list_refused",
+    "class": "unavailable",
+    "when": "The plugin that keeps these things did not list them.",
+    "remedy": "Try again in a moment; if it keeps happening, tell us from the menu under your name ▸ Help ▸ Report issue."
+   },
+   {
+    "code": "place_unknown",
+    "class": "invalid_input",
+    "when": "That place is not one of the Explorer's here: no plugin on this device declares its kind, page or show, or no thing of its path is listed.",
+    "remedy": "Choose a place explorer.tree answers, or a path it gives."
+   },
+   {
+    "code": "tree_leaf",
+    "class": "invalid_input",
+    "when": "This place is below the last level declared for the Explorer tree.",
+    "remedy": "Open the leaf to see its contents in its view."
+   },
+   {
+    "code": "not_inside",
+    "class": "invalid_input",
+    "when": "That folder is not one this thing opens into: its kind is not listed within the thing's kind.",
+    "remedy": "Go to one of the folders explorer.go answered for that thing."
+   }
+  ],
+  "requires": []
+ },
+ {
+  "usage": "ds explorer unshare --link <text> --project <text> [--label <text>]",
+  "id": "explorer.unshare",
+  "summary": "End a share link of the project.",
+  "purpose": "The link stops opening now, for everyone; its record stays with the project.",
+  "arguments": {
+   "type": "object",
+   "properties": {
+    "label": {
+     "type": "string",
+     "description": "The link's name, shown in the confirmation question."
+    },
+    "link": {
+     "type": "string",
+     "description": "The link, as explorer.shares lists it."
+    },
+    "project": {
+     "type": "string",
+     "description": "The project."
+    }
+   },
+   "required": [
+    "project",
+    "link"
+   ]
+  },
+  "output": "{link, said}",
+  "effect": "write_remote",
+  "destructive": true,
+  "confirmation": "required",
+  "question": {
+   "title": "Revoke this share link?",
+   "detail": "Anyone who has this link will stop being able to open it right away.",
+   "yes": "Revoke link",
+   "no": "Keep link"
+  },
+  "authority": "signed_in",
+  "refusals": [
+   {
+    "code": "link_refused",
+    "class": "invalid_input",
+    "when": "The project's server did not make or change the link, and says why.",
+    "remedy": "Read what it says, change what it names, then try again."
+   },
+   {
+    "code": "right_refused",
+    "class": "unauthorized",
+    "when": "You may not share items from this project.",
+    "remedy": "Ask a project manager for the right to share."
+   },
+   {
+    "code": "backend_unavailable",
+    "class": "unavailable",
+    "when": "The project's server could not be reached.",
+    "remedy": "Connect, then try again: a link is made by the project's server."
+   },
+   {
+    "code": "session_ended",
+    "class": "unauthorized",
+    "when": "You are signed out.",
+    "remedy": "Sign in again, then try again."
+   },
+   {
+    "code": "share_people_needed",
+    "class": "invalid_input",
+    "when": "A link for named people names at least one address, at most a hundred.",
+    "remedy": "Name the people's email addresses, or share it as a public link."
+   },
+   {
+    "code": "share_no_page",
+    "class": "failed",
+    "when": "The project's server made the link but names no page to open it at.",
+    "remedy": "The deployment names the page its links open at; ask its administrator."
+   },
+   {
+    "code": "share_too_many",
+    "class": "invalid_input",
+    "when": "A share link can include at most 500 files at once.",
+    "remedy": "Select a smaller folder or split the selection into multiple links."
+   },
+   {
+    "code": "share_empty",
+    "class": "invalid_input",
+    "when": "No shareable files were found in the selection.",
+    "remedy": "Select at least one file or a folder containing files."
+   },
+   {
+    "code": "share_invalid_path",
+    "class": "invalid_input",
+    "when": "A shared item carries an invalid or conflicting relative path.",
+    "remedy": "Ensure every shared file carries a clean relative path without duplicates or '..'."
+   },
+   {
+    "code": "share_label_too_long",
+    "class": "invalid_input",
+    "when": "A share link's name is at most 120 characters.",
+    "remedy": "Shorten the name to 120 characters or fewer, then try again."
+   },
+   {
+    "code": "share_description_too_long",
+    "class": "invalid_input",
+    "when": "A share link's description is at most 500 characters.",
+    "remedy": "Shorten the description to 500 characters or fewer, then try again."
+   },
+   {
+    "code": "share_update_unsupported",
+    "class": "unavailable",
+    "when": "This server does not update share links in place yet.",
+    "remedy": "Make a new link for the updated files and revoke the old one in Shared items, or ask your administrator to update the server."
+   }
+  ],
+  "requires": [],
+  "invokes": [
+   "gateway.links"
+  ]
+ },
+ {
+  "usage": "ds explorer view --kind <text> [--columns <text>…] [--facets <json>] [--group <text>] [--preview <text>] [--project <text>] [--query <json>] [--sort <text>] [--view <text>] [--widths <json>]",
+  "id": "explorer.view",
+  "summary": "Keep how a place of the Explorer is seen on this device: its view, columns and order.",
+  "purpose": "A person's own choice for the place of one kind, which wins over what the kind declares from then on, here only. Given only the kind, it answers the choice as it stands. A view given as the kind's own and its columns as declared bring the place back to the kind's.",
+  "arguments": {
+   "type": "object",
+   "properties": {
+    "columns": {
+     "type": "array",
+     "description": "The facts shown beside the name, in order; the kind's other columns are hidden.",
+     "items": {
+      "type": "string"
+     }
+    },
+    "facets": {
+     "type": "object",
+     "description": "The filter kept for the place: a value by fact, each a column of words, states or tags; {} keeps none."
+    },
+    "group": {
+     "type": "string",
+     "description": "The column the place is grouped by, one of words, states, tags or dates; empty for none."
+    },
+    "kind": {
+     "type": "string",
+     "description": "The kind of thing, as explorer.tree gives it, such as poles.pole."
+    },
+    "preview": {
+     "type": "string",
+     "description": "The preferred preview renderer id for things of this kind; empty resets to the kind default."
+    },
+    "project": {
+     "type": "string",
+     "description": "The project; the one open on the screen when left out."
+    },
+    "query": {
+     "type": "object",
+     "description": "The compound filter query kept for the place ({op, rules}); {} clears it."
+    },
+    "sort": {
+     "type": "string",
+     "description": "The column to order by, name or one of the kind's facts; a leading - orders from the last."
+    },
+    "view": {
+     "type": "string",
+     "description": "How the place is seen: list, details, table or thumbnails."
+    },
+    "widths": {
+     "type": "object",
+     "description": "Each column's width in pixels as the person left it, by fact (the name's is name), 48 to 1600; a width of 0 lets that column size itself again, {} all of them."
+    }
+   },
+   "required": [
+    "kind"
+   ]
+  },
+  "output": "{kind, view, columns: [{fact, label, kind, shown}], sort?, chosen}: chosen says whether the person's own choice stands for that place.",
+  "effect": "write_local",
+  "destructive": false,
+  "confirmation": "none",
+  "authority": "none",
+  "refusals": [
+   {
+    "code": "kind_unknown",
+    "class": "invalid_input",
+    "when": "No plugin on this device keeps things of that kind for this project.",
+    "remedy": "Choose a kind that explorer.tree lists."
+   },
+   {
+    "code": "view_unknown",
+    "class": "invalid_input",
+    "when": "That view is not one this kind is shown in.",
+    "remedy": "Give one of the views explorer.list answers for that kind."
+   },
+   {
+    "code": "column_unknown",
+    "class": "invalid_input",
+    "when": "That column is not one this kind shows.",
+    "remedy": "Give the facts of the columns explorer.list answers for that kind."
+   },
+   {
+    "code": "query_invalid",
+    "class": "invalid_input",
+    "when": "The filter query is not well-formed.",
+    "remedy": "Pass a valid {op, rules} filter query object, or {} to clear."
+   }
+  ],
+  "requires": []
+ },
+ {
+  "usage": "ds explorer views [--project <text>]",
+  "id": "explorer.views",
+  "summary": "How the Explorer's place is shown and grouped: the View menu.",
+  "purpose": "The views of the place (list, details, table, thumbnails, its kind's own), the one on ticked, then No groups and each column it may be grouped by; a press keeps the choice (explorer.view).",
+  "arguments": {
+   "type": "object",
+   "properties": {
+    "project": {
+     "type": "string",
+     "description": "The project; the one open on the screen when left out."
+    }
+   }
+  },
+  "output": "{entries: [{id, label, icon, on?, enabled, reason?, invocation?, file?, arguments?}]}",
+  "effect": "read",
+  "destructive": false,
+  "confirmation": "none",
+  "authority": "none",
+  "refusals": [
+   {
+    "code": "place_none",
+    "class": "invalid_input",
+    "when": "No place of the Explorer is open to act on.",
+    "remedy": "Go to a place of the Explorer, then press again."
+   },
+   {
+    "code": "kind_unknown",
+    "class": "invalid_input",
+    "when": "No plugin on this device keeps things of that kind for this project.",
+    "remedy": "Choose a kind that explorer.tree lists."
+   },
+   {
+    "code": "query_invalid",
+    "class": "invalid_input",
+    "when": "The filter query is not well-formed.",
+    "remedy": "Pass a valid {op, rules} filter query object, or {} to clear."
+   },
+   {
+    "code": "list_refused",
+    "class": "unavailable",
+    "when": "The plugin that keeps these things did not list them.",
+    "remedy": "Try again in a moment; if it keeps happening, tell us from the menu under your name ▸ Help ▸ Report issue."
+   },
+   {
+    "code": "place_unknown",
+    "class": "invalid_input",
+    "when": "That place is not one of the Explorer's here: no plugin on this device declares its kind, page or show, or no thing of its path is listed.",
+    "remedy": "Choose a place explorer.tree answers, or a path it gives."
+   },
+   {
+    "code": "tree_leaf",
+    "class": "invalid_input",
+    "when": "This place is below the last level declared for the Explorer tree.",
+    "remedy": "Open the leaf to see its contents in its view."
+   },
+   {
+    "code": "not_inside",
+    "class": "invalid_input",
+    "when": "That folder is not one this thing opens into: its kind is not listed within the thing's kind.",
+    "remedy": "Go to one of the folders explorer.go answered for that thing."
+   }
+  ],
+  "requires": []
+ }
+]

@@ -1,0 +1,92 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://datasolutions.dev/schemas/plugin-contract/v1/manifest.v1.schema.json",
+  "title": "Data Solutions Plugin Manifest (v1)",
+  "type": "object",
+  "required": ["plugin", "namespaces", "commands"],
+  "properties": {
+    "plugin": { "type": "string", "pattern": "^[a-z0-9][a-z0-9_-]*$" },
+    "namespaces": {
+      "type": "array",
+      "items": { "type": "string", "pattern": "^[a-z0-9][a-z0-9_-]*$" }
+    },
+    "capabilities": {
+      "type": "array",
+      "maxItems": 32,
+      "items": {
+        "type": "object",
+        "required": ["id", "api_version"],
+        "properties": {
+          "id": { "type": "string" },
+          "api_version": { "type": "string", "pattern": "^[a-z0-9][a-z0-9_-]*$" },
+          "kind": { "type": "string" },
+          "summary": { "type": ["string", "object"] }
+        }
+      }
+    },
+    "previews": {
+      "type": "array",
+      "maxItems": 8,
+      "items": {
+        "type": "object",
+        "required": ["id", "kind", "label"],
+        "properties": {
+          "id": { "type": "string" },
+          "kind": { "type": "string" },
+          "label": { "type": ["string", "object"] },
+          "command": { "type": "string" },
+          "argument": { "type": "string" },
+          "view": { "type": "string" },
+          "default": { "type": "boolean" },
+          "order": { "type": "integer", "minimum": 0 }
+        }
+      }
+    },
+    "streams": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "part", "label"],
+        "properties": {
+          "id": { "type": "string" },
+          "part": { "type": "string" },
+          "label": { "type": ["string", "object"] },
+          "device": { "type": "boolean" },
+          "blobs": { "type": "boolean" },
+          "model_payloads": { "type": "boolean" },
+          "priority": { "type": "string", "enum": ["high", "normal", "low"] }
+        }
+      }
+    },
+    "things": {
+      "type": "array",
+      "maxItems": 32,
+      "items": {
+        "type": "object",
+        "required": ["kind", "label", "plural", "list"],
+        "properties": {
+          "kind": { "type": "string" },
+          "models": { "type": "boolean" },
+          "previews": { "type": "array", "maxItems": 8 },
+          "artifact_slots": {
+            "type": "array",
+            "maxItems": 16,
+            "items": {
+              "type": "object",
+              "required": ["slot", "label"],
+              "properties": {
+                "slot": { "type": "string" },
+                "label": { "type": ["string", "object"] },
+                "stream": { "type": "string" },
+                "media_types": { "type": "array", "items": { "type": "string" } },
+                "reproducible": { "type": "boolean" },
+                "on_demand": { "type": "boolean" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "commands": { "type": "array" }
+  }
+}

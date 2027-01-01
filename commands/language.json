@@ -1,0 +1,45 @@
+[
+ {
+  "usage": "ds language list",
+  "id": "language.list",
+  "summary": "List the languages the product has, and the one it answers in now.",
+  "purpose": "Every word a person reads is answered in one language. This says which languages there are, which one is in force, and whether the person chose it on this device, their account keeps it, the host named it, or it is the default.",
+  "arguments": {
+   "type": "object",
+   "properties": {}
+  },
+  "output": "{languages: [{language, name}], current, from}: from is chosen, account, host or default.",
+  "effect": "read",
+  "destructive": false,
+  "confirmation": "none",
+  "authority": "none",
+  "refusals": [],
+  "requires": []
+ },
+ {
+  "usage": "ds language set [--account] [--to <text>]",
+  "id": "language.set",
+  "summary": "Choose the language the product answers in on this installation.",
+  "purpose": "The choice is kept for the installation, since the first screen is read before anyone signs in; with account, as the language of the account signed in, which wins over it. Without a language the choice is dropped and what is under it holds again.",
+  "arguments": {
+   "type": "object",
+   "properties": {
+    "account": {
+     "type": "boolean",
+     "description": "The Profile's choice: kept as the account's language, which wins."
+    },
+    "to": {
+     "type": "string",
+     "description": "The language to answer in from now on, by its tag, such as en or fr. Without it the choice is dropped."
+    }
+   }
+  },
+  "output": "{current, from}: the language now in force and where it comes from.",
+  "effect": "write_local",
+  "destructive": false,
+  "confirmation": "none",
+  "authority": "none",
+  "refusals": [],
+  "requires": []
+ }
+]

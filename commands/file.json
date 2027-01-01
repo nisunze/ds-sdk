@@ -1,0 +1,719 @@
+[
+ {
+  "usage": "ds file address --file <text> --key <text> --project <text> --stream <text> [--held-only] [--size small|preview] [--turns <number>]",
+  "id": "file.address",
+  "summary": "Give the address one file a document names can be read at, without bringing it.",
+  "purpose": "For a screen that hands a file to its own viewer (a PDF, a picture, a film), which reads the parts it needs by itself. A file on this device gets the host's local address. A file that is not, and that its deployment's storage answers by ranges, gets the storage's own short-lived address and is not fetched: one byte is read to learn the address, kept while this core lives. Any other file gets no address: file.get brings it. Nothing in the project changes.",
+  "arguments": {
+   "type": "object",
+   "properties": {
+    "file": {
+     "type": "string",
+     "description": "The file's digest, as the document's blobs give it; or, for a file the document names by the deployment's own handle alone, that ref."
+    },
+    "held_only": {
+     "type": "boolean",
+     "description": "When true, answer only from bytes already on this device: ask no backend and fetch nothing."
+    },
+    "key": {
+     "type": "string",
+     "description": "The document's key, as document.list gives it."
+    },
+    "project": {
+     "type": "string",
+     "description": "The project, as project.list shows it."
+    },
+    "size": {
+     "type": "string",
+     "description": "For a picture, a smaller copy, made once by the host the right way up and kept on the device, whose address is given: small (at most 480 pixels on its longest side, for a list or a card) or preview (at most 1,600, for a pane). Left out, the picture as large as it is; a host that makes no copies gives the picture as it is.",
+     "enum": [
+      "small",
+      "preview"
+     ]
+    },
+    "stream": {
+     "type": "string",
+     "description": "A stream an installed plugin declares, as document.streams lists it."
+    },
+    "turns": {
+     "type": "integer",
+     "description": "For a picture, quarter turns clockwise once it stands the right way up (a negative number turns it the other way)."
+    }
+   },
+   "required": [
+    "project",
+    "stream",
+    "key",
+    "file"
+   ]
+  },
+  "output": "{held, address?, size?, media_type?, name?, ranged?}: held says whether the file is on this device; address is absent when there is none to give; ranged is true for the storage's address, which lapses and is asked for again by this same command; copy, as file.get gives it, when the address is that of a picture's copy made smaller or turned.",
+  "effect": "read",
+  "destructive": false,
+  "confirmation": "none",
+  "authority": "none",
+  "refusals": [
+   {
+    "code": "project_unknown",
+    "class": "invalid_input",
+    "when": "This device has no such project, local or held for the person.",
+    "remedy": "List the projects with project.list."
+   },
+   {
+    "code": "stream_unknown",
+    "class": "invalid_input",
+    "when": "No installed plugin declares that stream.",
+    "remedy": "List the streams with document.streams."
+   },
+   {
+    "code": "document_unknown",
+    "class": "invalid_input",
+    "when": "The stream holds no document with that key in this project.",
+    "remedy": "List the stream's documents with document.list."
+   },
+   {
+    "code": "file_unknown",
+    "class": "invalid_input",
+    "when": "The document names no file with that digest.",
+    "remedy": "Read the document's blobs with document.get."
+   },
+   {
+    "code": "file_not_fetched",
+    "class": "unavailable",
+    "when": "The file is not on this device, and it could not be fetched now.",
+    "remedy": "Ask again when the deployment can be reached."
+   }
+  ],
+  "requires": []
+ },
+ {
+  "usage": "ds file changed --path <text>",
+  "id": "file.changed",
+  "summary": "Take back what a program saved in a file at its place on this computer's disk.",
+  "purpose": "Called by the host when the file at a file's place changed: a file the person may change becomes its document's next version through its plugin, and stays at its place; one the person may not change is kept beside as their own copy, and the file is fetched again when asked for. A file that did not change, or a path that is no file's place, is left. A person does not call it.",
+  "arguments": {
+   "type": "object",
+   "properties": {
+    "path": {
+     "type": "string",
+     "description": "The file's place on the disk, as file.place answered it."
+    }
+   },
+   "required": [
+    "path"
+   ]
+  },
+  "output": "{taken, revision?: {stream, key, digest}, kept_beside?, reason?}: what was done with the change.",
+  "effect": "write_local",
+  "destructive": false,
+  "confirmation": "none",
+  "authority": "none",
+  "refusals": [],
+  "requires": []
+ },
+ {
+  "usage": "ds file free --file <text> --key <text> --project <text> --stream <text>",
+  "id": "file.free",
+  "summary": "Free one file from this device; it can be brought again.",
+  "purpose": "Lets go of a file a document names that was brought from the project's storage: its bytes leave this device unless something else here keeps the same file, and the document still names it, so file.get brings it again. A file made here and not yet sent is the only copy and is refused. Nothing in the project changes.",
+  "arguments": {
+   "type": "object",
+   "properties": {
+    "file": {
+     "type": "string",
+     "description": "The file's digest, as the document's blobs give it, or the deployment's own handle."
+    },
+    "key": {
+     "type": "string",
+     "description": "The document's key, as document.list gives it."
+    },
+    "project": {
+     "type": "string",
+     "description": "The project; the one open on the screen when left out."
+    },
+    "stream": {
+     "type": "string",
+     "description": "The stream whose document names the file."
+    }
+   },
+   "required": [
+    "project",
+    "stream",
+    "key",
+    "file"
+   ]
+  },
+  "output": "{freed, size}: freed says whether it was let go from here; size is the bytes this device got back (none where something else keeps the same file).",
+  "effect": "write_local",
+  "destructive": false,
+  "confirmation": "none",
+  "authority": "none",
+  "refusals": [
+   {
+    "code": "project_unknown",
+    "class": "invalid_input",
+    "when": "This device has no such project, local or held for the person.",
+    "remedy": "List the projects with project.list."
+   },
+   {
+    "code": "file_only_copy",
+    "class": "conflict",
+    "when": "This file was made on this device and has no other copy yet, so it stays.",
+    "remedy": "Send it first (Sync), then free it."
+   }
+  ],
+  "requires": []
+ },
+ {
+  "usage": "ds file get --file <text> --key <text> --project <text> --stream <text> [--fetching <json>] [--in-place] [--size small|preview] [--turns <number>]",
+  "id": "file.get",
+  "summary": "Find one file a document names, and where a screen may read it.",
+  "purpose": "What this device holds of a file a document of a stream names (a photo of an entry, an attachment): its size and type, and an address where the host's own page may read its bytes for a short time, so a screen shows a picture without any command carrying it; a picture may be asked smaller or turned. A host with no page gives no address. A file that is not on this device is fetched first, since a person asked for it, where the project is a governed one whose deployment offers its files; elsewhere it is refused.",
+  "arguments": {
+   "type": "object",
+   "properties": {
+    "fetching": {
+     "type": "object",
+     "description": "What a piece of the work that fetches a large file leaves for its next piece. A person never gives it."
+    },
+    "file": {
+     "type": "string",
+     "description": "The file's digest, as the document's blobs give it; or, for a file the document names by the deployment's own handle alone, that ref."
+    },
+    "in_place": {
+     "type": "boolean",
+     "description": "For a viewer that reads the parts it needs by itself (a PDF, a film): a file not on this device that its deployment's storage answers by ranges is given the storage's own short-lived address, as file.address gives it, and is not brought."
+    },
+    "key": {
+     "type": "string",
+     "description": "The document's key, as document.list gives it."
+    },
+    "project": {
+     "type": "string",
+     "description": "The project, as project.list shows it."
+    },
+    "size": {
+     "type": "string",
+     "description": "For a picture, a smaller copy, made once by the host the right way up and kept on the device, whose address is given: small (at most 480 pixels on its longest side, for a list or a card) or preview (at most 1,600, for a pane). Left out, the picture as large as it is; a host that makes no copies gives the picture as it is.",
+     "enum": [
+      "small",
+      "preview"
+     ]
+    },
+    "stream": {
+     "type": "string",
+     "description": "A stream an installed plugin declares, as document.streams lists it."
+    },
+    "turns": {
+     "type": "integer",
+     "description": "For a picture, quarter turns clockwise once it stands the right way up (a negative number turns it the other way)."
+    }
+   },
+   "required": [
+    "project",
+    "stream",
+    "key",
+    "file"
+   ]
+  },
+  "output": "{digest, size, media_type, name?, held: true, address?, copy?: {size, turns, width, height, media_type, bytes}}, `copy` when the address is that of a copy made smaller or turned; for a file over 64 MiB that is not on this device, {held: false, fetching: {work, size, name?}}: it is fetched a part at a time as work shown in Processing, and asked again once that work is done it answers the file; asked `in_place`, a file read where its storage keeps it is {held: false, address, ranged: true, size?, media_type?, name?}, as file.address gives it.",
+  "effect": "read",
+  "destructive": false,
+  "confirmation": "none",
+  "authority": "none",
+  "refusals": [
+   {
+    "code": "project_unknown",
+    "class": "invalid_input",
+    "when": "This device has no such project, local or held for the person.",
+    "remedy": "List the projects with project.list."
+   },
+   {
+    "code": "stream_unknown",
+    "class": "invalid_input",
+    "when": "No installed plugin declares that stream.",
+    "remedy": "List the streams with document.streams."
+   },
+   {
+    "code": "document_unknown",
+    "class": "invalid_input",
+    "when": "The stream holds no document with that key in this project.",
+    "remedy": "List the stream's documents with document.list."
+   },
+   {
+    "code": "file_unknown",
+    "class": "invalid_input",
+    "when": "The document names no file with that digest.",
+    "remedy": "Read the document's blobs with document.get."
+   },
+   {
+    "code": "file_not_held",
+    "class": "unavailable",
+    "when": "The file is not on this device.",
+    "remedy": "It can be read on a device that holds it: this project's deployment offers no way to fetch it here."
+   },
+   {
+    "code": "file_not_fetched",
+    "class": "unavailable",
+    "when": "The file is not on this device, and it could not be fetched now.",
+    "remedy": "Ask again when the deployment can be reached."
+   }
+  ],
+  "requires": []
+ },
+ {
+  "usage": "ds file get_all --files <json>… --project <text> --stream <text>",
+  "id": "file.get_all",
+  "summary": "Bring several files documents name onto this device, as one piece of work.",
+  "purpose": "Names the files documents of a stream name (a folder's, a whole project's) that this device does not hold in the project's download list, and its one line of work brings them, a model's first, then files, then made things, a part at a time for a large one, going on after a cut or a restart; a file already held is skipped, one that cannot be brought is said in the end and the rest go on. Answers at once what it will bring, with the work shown in Processing; nothing is saved outside the product.",
+  "arguments": {
+   "type": "object",
+   "properties": {
+    "files": {
+     "type": "array",
+     "description": "The files, each {key, file}: the document's key and the file's digest (or ref) as its blobs give it; 1 to 10,000.",
+     "items": {
+      "type": "object"
+     }
+    },
+    "project": {
+     "type": "string",
+     "description": "The project, as project.list shows it."
+    },
+    "stream": {
+     "type": "string",
+     "description": "A stream an installed plugin declares, as document.streams lists it."
+    }
+   },
+   "required": [
+    "project",
+    "stream",
+    "files"
+   ]
+  },
+  "output": "{files, bytes, held_files, held_bytes, work?, failed?}: how many files and bytes were named, how many of them this device holds already, the work that brings the rest, and the files no document of the stream names, or that cannot be brought, each {key, file, reason}; at its end the work says {brought, failed: [{key, file, reason}]}.",
+  "effect": "read",
+  "destructive": false,
+  "confirmation": "none",
+  "authority": "none",
+  "refusals": [
+   {
+    "code": "project_unknown",
+    "class": "invalid_input",
+    "when": "This device has no such project, local or held for the person.",
+    "remedy": "List the projects with project.list."
+   },
+   {
+    "code": "stream_unknown",
+    "class": "invalid_input",
+    "when": "No installed plugin declares that stream.",
+    "remedy": "List the streams with document.streams."
+   }
+  ],
+  "requires": []
+ },
+ {
+  "usage": "ds file open --file <text> --key <text> --project <text> --stream <text> [--fetching <json>]",
+  "id": "file.open",
+  "summary": "Open one file a document names with this computer's own viewer.",
+  "purpose": "Opens a file a document of a stream names (a drawing, a PDF, a photo) with the application this computer opens such a file with, reading it where the device keeps it. A file that is not on this device is fetched first, as file.get fetches it. A window opens it; a terminal says where it is and opens nothing; a page opens nothing yet. Nothing in the project changes.",
+  "arguments": {
+   "type": "object",
+   "properties": {
+    "fetching": {
+     "type": "object",
+     "description": "What a piece of the work that fetches a large file leaves for its next piece. A person never gives it."
+    },
+    "file": {
+     "type": "string",
+     "description": "The file's digest, as the document's blobs give it; or, for a file the document names by the deployment's own handle alone, that ref."
+    },
+    "key": {
+     "type": "string",
+     "description": "The document's key, as document.list gives it."
+    },
+    "project": {
+     "type": "string",
+     "description": "The project, as project.list shows it."
+    },
+    "stream": {
+     "type": "string",
+     "description": "A stream an installed plugin declares, as document.streams lists it."
+    }
+   },
+   "required": [
+    "project",
+    "stream",
+    "key",
+    "file"
+   ]
+  },
+  "output": "{digest, size, media_type, name?, opened, path?, reason?}: opened is false where nothing was opened, with the file's path where the host knows it, or why. For a file over 64 MiB that is not on this device, {held: false, fetching: {work, size, name?}}: the work fetches it a part at a time and opens it when it is whole.",
+  "effect": "read",
+  "destructive": false,
+  "confirmation": "none",
+  "authority": "none",
+  "refusals": [
+   {
+    "code": "project_unknown",
+    "class": "invalid_input",
+    "when": "This device has no such project, local or held for the person.",
+    "remedy": "List the projects with project.list."
+   },
+   {
+    "code": "stream_unknown",
+    "class": "invalid_input",
+    "when": "No installed plugin declares that stream.",
+    "remedy": "List the streams with document.streams."
+   },
+   {
+    "code": "document_unknown",
+    "class": "invalid_input",
+    "when": "The stream holds no document with that key in this project.",
+    "remedy": "List the stream's documents with document.list."
+   },
+   {
+    "code": "file_unknown",
+    "class": "invalid_input",
+    "when": "The document names no file with that digest.",
+    "remedy": "Read the document's blobs with document.get."
+   },
+   {
+    "code": "file_not_held",
+    "class": "unavailable",
+    "when": "The file is not on this device.",
+    "remedy": "It can be read on a device that holds it: this project's deployment offers no way to fetch it here."
+   },
+   {
+    "code": "file_not_fetched",
+    "class": "unavailable",
+    "when": "The file is not on this device, and it could not be fetched now.",
+    "remedy": "Ask again when the deployment can be reached."
+   }
+  ],
+  "requires": []
+ },
+ {
+  "usage": "ds file page --file <text> --key <text> --project <text> --stream <text>",
+  "id": "file.page",
+  "summary": "Show one web page a document names in a box of its own.",
+  "purpose": "For a screen that shows a report or dashboard with its charts working: the core reads the page here and writes the policy the host serves it under, in the response's header: no origin of the application's, scripts and new windows only, parts only from the https hosts it names, never the application's own. A page of several files is said, not shown half. A file not here is not fetched (file.get). Nothing changes.",
+  "arguments": {
+   "type": "object",
+   "properties": {
+    "file": {
+     "type": "string",
+     "description": "The file's digest, as the document's blobs give it; or, for a file the document names by the deployment's own handle alone, that ref."
+    },
+    "key": {
+     "type": "string",
+     "description": "The document's key, as document.list gives it."
+    },
+    "project": {
+     "type": "string",
+     "description": "The project, as project.list shows it."
+    },
+    "stream": {
+     "type": "string",
+     "description": "A stream an installed plugin declares, as document.streams lists it."
+    }
+   },
+   "required": [
+    "project",
+    "stream",
+    "key",
+    "file"
+   ]
+  },
+  "output": "{held, address?, framed?, sandbox, policy, hosts, parts, said}: held says whether the file is on this device; address is absent where this host shows no page or the page is several files; framed says whether the frame carries sandbox as its attribute too; hosts are those it takes parts from (shown only while online); parts are its other files; said is what the screen says above it.",
+  "effect": "read",
+  "destructive": false,
+  "confirmation": "none",
+  "authority": "none",
+  "refusals": [
+   {
+    "code": "project_unknown",
+    "class": "invalid_input",
+    "when": "This device has no such project, local or held for the person.",
+    "remedy": "List the projects with project.list."
+   },
+   {
+    "code": "stream_unknown",
+    "class": "invalid_input",
+    "when": "No installed plugin declares that stream.",
+    "remedy": "List the streams with document.streams."
+   },
+   {
+    "code": "document_unknown",
+    "class": "invalid_input",
+    "when": "The stream holds no document with that key in this project.",
+    "remedy": "List the stream's documents with document.list."
+   },
+   {
+    "code": "file_unknown",
+    "class": "invalid_input",
+    "when": "The document names no file with that digest.",
+    "remedy": "Read the document's blobs with document.get."
+   },
+   {
+    "code": "file_not_a_page",
+    "class": "invalid_input",
+    "when": "That file is not a web page.",
+    "remedy": "Read it with the viewer its row names."
+   }
+  ],
+  "requires": []
+ },
+ {
+  "usage": "ds file place --file <text> --key <text> --project <text> --stream <text> [--fetching <json>]",
+  "id": "file.place",
+  "summary": "Put one file a document names at its place on this computer's disk, for the computer's own programs.",
+  "purpose": "Puts a file a document of a stream names at its one place under this installation's files folder (the project's folder, the place its plugin says, the file's name), where the computer's own programs open and save the file itself. It is read-only unless the person may change it there. A file that is not on this device is fetched first, as file.get fetches it. On a page or a phone, where there is no such folder, it says so.",
+  "arguments": {
+   "type": "object",
+   "properties": {
+    "fetching": {
+     "type": "object",
+     "description": "What a piece of the work that fetches a large file leaves for its next piece. A person never gives it."
+    },
+    "file": {
+     "type": "string",
+     "description": "The file's digest, as the document's blobs give it."
+    },
+    "key": {
+     "type": "string",
+     "description": "The document's key, as document.list gives it."
+    },
+    "project": {
+     "type": "string",
+     "description": "The project, as project.list shows it."
+    },
+    "stream": {
+     "type": "string",
+     "description": "A stream an installed plugin declares, as document.streams lists it."
+    }
+   },
+   "required": [
+    "project",
+    "stream",
+    "key",
+    "file"
+   ]
+  },
+  "output": "{path, writable, digest, final?}: where the file is on the disk, and whether the person may change it there.",
+  "effect": "write_local",
+  "destructive": false,
+  "confirmation": "none",
+  "authority": "none",
+  "refusals": [
+   {
+    "code": "project_unknown",
+    "class": "invalid_input",
+    "when": "This device has no such project, local or held for the person.",
+    "remedy": "List the projects with project.list."
+   },
+   {
+    "code": "stream_unknown",
+    "class": "invalid_input",
+    "when": "No installed plugin declares that stream.",
+    "remedy": "List the streams with document.streams."
+   },
+   {
+    "code": "document_unknown",
+    "class": "invalid_input",
+    "when": "The stream holds no document with that key in this project.",
+    "remedy": "List the stream's documents with document.list."
+   },
+   {
+    "code": "file_unknown",
+    "class": "invalid_input",
+    "when": "The document names no file with that digest.",
+    "remedy": "Read the document's blobs with document.get."
+   },
+   {
+    "code": "file_not_fetched",
+    "class": "unavailable",
+    "when": "The file is not on this device, and it could not be fetched now.",
+    "remedy": "Ask again when the deployment can be reached."
+   },
+   {
+    "code": "file_no_place",
+    "class": "unavailable",
+    "when": "This device keeps files inside the application: download the file, change it, then add it as a new version.",
+    "remedy": "Use file.save, then the plugin's own way to bring a new version in."
+   }
+  ],
+  "requires": []
+ },
+ {
+  "usage": "ds file save --file <text> --key <text> --project <text> --stream <text> [--fetching <json>] [--to <text>]",
+  "id": "file.save",
+  "summary": "Save a copy of one file a document names where the person chooses.",
+  "purpose": "Offers a file a document of a stream names (a report, a drawing, a photo, an attachment) to the person to keep outside the product: a window asks where to save it, a page hands it to the browser's download, a terminal writes it at the path given. A file that is not on this device is fetched first, as file.get fetches it. Nothing in the project changes.",
+  "arguments": {
+   "type": "object",
+   "properties": {
+    "fetching": {
+     "type": "object",
+     "description": "What a piece of the work that fetches a large file leaves for its next piece. A person never gives it."
+    },
+    "file": {
+     "type": "string",
+     "description": "The file's digest, as the document's blobs give it; or, for a file the document names by the deployment's own handle alone, that ref."
+    },
+    "key": {
+     "type": "string",
+     "description": "The document's key, as document.list gives it."
+    },
+    "project": {
+     "type": "string",
+     "description": "The project, as project.list shows it."
+    },
+    "stream": {
+     "type": "string",
+     "description": "A stream an installed plugin declares, as document.streams lists it."
+    },
+    "to": {
+     "type": "string",
+     "description": "Where to write it, a path, on a host that asks nobody where: a terminal. Elsewhere the person chooses."
+    }
+   },
+   "required": [
+    "project",
+    "stream",
+    "key",
+    "file"
+   ]
+  },
+  "output": "{digest, size, media_type, name?, saved, path?, said}: saved is false when the person closed the choice; said is what came of it in the person's words, with where the file is when the host knows; path is where it was written, when the host knows. For a file over 64 MiB that is not on this device, {held: false, fetching: {work, size, name?}}: the work shown in Processing fetches it a part at a time and saves it when it is whole.",
+  "effect": "read",
+  "destructive": false,
+  "confirmation": "none",
+  "authority": "none",
+  "refusals": [
+   {
+    "code": "project_unknown",
+    "class": "invalid_input",
+    "when": "This device has no such project, local or held for the person.",
+    "remedy": "List the projects with project.list."
+   },
+   {
+    "code": "stream_unknown",
+    "class": "invalid_input",
+    "when": "No installed plugin declares that stream.",
+    "remedy": "List the streams with document.streams."
+   },
+   {
+    "code": "document_unknown",
+    "class": "invalid_input",
+    "when": "The stream holds no document with that key in this project.",
+    "remedy": "List the stream's documents with document.list."
+   },
+   {
+    "code": "file_unknown",
+    "class": "invalid_input",
+    "when": "The document names no file with that digest.",
+    "remedy": "Read the document's blobs with document.get."
+   },
+   {
+    "code": "file_not_held",
+    "class": "unavailable",
+    "when": "The file is not on this device.",
+    "remedy": "It can be read on a device that holds it: this project's deployment offers no way to fetch it here."
+   },
+   {
+    "code": "file_not_fetched",
+    "class": "unavailable",
+    "when": "The file is not on this device, and it could not be fetched now.",
+    "remedy": "Ask again when the deployment can be reached."
+   },
+   {
+    "code": "file_not_saved",
+    "class": "unavailable",
+    "when": "The file could not be saved.",
+    "remedy": "Choose another place, or use a host that can save a file."
+   }
+  ],
+  "requires": []
+ },
+ {
+  "usage": "ds file save_all --files <json>… --project <text> [--to <text>]",
+  "id": "file.save_all",
+  "summary": "Save copies of several files documents name, all in one place.",
+  "purpose": "Offers several files documents of streams name (the files picked in a list) to the person to keep outside the product, all in one place: a window saves them together, a page hands each to the browser's download, a terminal writes them in the folder given. Each file that is not on this device is fetched first, as file.get fetches it. Nothing in the project changes.",
+  "arguments": {
+   "type": "object",
+   "properties": {
+    "files": {
+     "type": "array",
+     "description": "The files, each {stream, key, file}: the stream and the document's key, and the file's digest as the document's blobs give it; at most 64.",
+     "items": {
+      "type": "object"
+     }
+    },
+    "project": {
+     "type": "string",
+     "description": "The project, as project.list shows it."
+    },
+    "to": {
+     "type": "string",
+     "description": "The folder to write them in, on a host that asks nobody where: a terminal. Elsewhere the person chooses."
+    }
+   },
+   "required": [
+    "project",
+    "files"
+   ]
+  },
+  "output": "{saved, files: [{digest, name?, saved, path?, reason?}]}: saved is true when every file was saved; each file says where it was written, when the host knows, or why it was not.",
+  "effect": "read",
+  "destructive": false,
+  "confirmation": "none",
+  "authority": "none",
+  "refusals": [
+   {
+    "code": "project_unknown",
+    "class": "invalid_input",
+    "when": "This device has no such project, local or held for the person.",
+    "remedy": "List the projects with project.list."
+   },
+   {
+    "code": "stream_unknown",
+    "class": "invalid_input",
+    "when": "No installed plugin declares that stream.",
+    "remedy": "List the streams with document.streams."
+   },
+   {
+    "code": "document_unknown",
+    "class": "invalid_input",
+    "when": "The stream holds no document with that key in this project.",
+    "remedy": "List the stream's documents with document.list."
+   },
+   {
+    "code": "file_unknown",
+    "class": "invalid_input",
+    "when": "The document names no file with that digest.",
+    "remedy": "Read the document's blobs with document.get."
+   },
+   {
+    "code": "file_not_held",
+    "class": "unavailable",
+    "when": "The file is not on this device.",
+    "remedy": "It can be read on a device that holds it: this project's deployment offers no way to fetch it here."
+   },
+   {
+    "code": "file_not_fetched",
+    "class": "unavailable",
+    "when": "The file is not on this device, and it could not be fetched now.",
+    "remedy": "Ask again when the deployment can be reached."
+   },
+   {
+    "code": "file_not_saved",
+    "class": "unavailable",
+    "when": "The file could not be saved.",
+    "remedy": "Choose another place, or use a host that can save a file."
+   }
+  ],
+  "requires": []
+ }
+]

@@ -1,0 +1,62 @@
+[
+ {
+  "usage": "ds role list [--project <text>]",
+  "id": "role.list",
+  "summary": "List the deployment's roles, and with a project which the person may give and take away there.",
+  "purpose": "Each role's scope, parts and the roles it may grant; with `project`, grantable and revocable, so a screen offers exactly those.",
+  "arguments": {
+   "type": "object",
+   "properties": {
+    "project": {
+     "type": "string",
+     "description": "The governed project, as project.list shows it.",
+     "governed": true
+    }
+   }
+  },
+  "output": "{roles: [{role, scope, parts, may_grant, grantable?, revocable?}]}.",
+  "effect": "read",
+  "destructive": false,
+  "confirmation": "none",
+  "authority": "signed_in",
+  "refusals": [
+   {
+    "code": "project_unknown",
+    "class": "invalid_input",
+    "when": "There is no such project, or the person is not a member of it.",
+    "remedy": "Read the message; it is the backend's own."
+   },
+   {
+    "code": "call_unserved",
+    "class": "unavailable",
+    "when": "The backend offers no way to do this through the product, or the plugin that answers it is not here.",
+    "remedy": "Read detail for which; the backend's operator, or installing its plugin, settles it."
+   },
+   {
+    "code": "backend_unreachable",
+    "class": "unavailable",
+    "when": "The backend did not answer.",
+    "remedy": "Check the network, then try again."
+   },
+   {
+    "code": "session_expired",
+    "class": "unauthorized",
+    "when": "The person's session has ended.",
+    "remedy": "Sign in again with account.sign_in."
+   },
+   {
+    "code": "backend_refused",
+    "class": "failed",
+    "when": "The backend refused in another way.",
+    "remedy": "Try again; if it keeps failing, report it from the menu under your name ▸ Help ▸ Report issue."
+   },
+   {
+    "code": "project_local",
+    "class": "invalid_input",
+    "when": "This project is only on this device: this works on a project shared through your account.",
+    "remedy": "Choose a project shared through your account."
+   }
+  ],
+  "requires": []
+ }
+]

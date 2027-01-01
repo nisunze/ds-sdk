@@ -1,0 +1,318 @@
+{
+  "plugin": "workbench",
+  "namespaces": ["workbench"],
+  "capabilities": [
+    {
+      "id": "model.lifecycle",
+      "api_version": "v1",
+      "kind": "workbench.specimen",
+      "summary": {
+        "en": "Versioned specimen models with leases, immutable revisions, and direct revision open.",
+        "fr": "Modèles de spécimen versionnés avec baux, révisions immuables et ouverture directe."
+      }
+    },
+    {
+      "id": "artifact.producer",
+      "api_version": "v1",
+      "kind": "workbench.specimen",
+      "summary": {
+        "en": "Revision-bound derived summary artifacts transferred on the low-priority channel.",
+        "fr": "Artefacts de synthèse liés à la révision transférés sur le canal basse priorité."
+      }
+    }
+  ],
+  "streams": [
+    {
+      "id": "workbench.models",
+      "part": "workbench",
+      "label": { "en": "Specimen models", "fr": "Modèles de spécimen" },
+      "blobs": true,
+      "model_payloads": true,
+      "priority": "normal"
+    },
+    {
+      "id": "workbench.revisions",
+      "part": "workbench",
+      "label": { "en": "Specimen revisions", "fr": "Révisions de spécimen" },
+      "priority": "normal"
+    },
+    {
+      "id": "workbench.artifacts",
+      "part": "workbench",
+      "label": { "en": "Derived summaries", "fr": "Synthèses dérivées" },
+      "blobs": true,
+      "priority": "low"
+    },
+    {
+      "id": "workbench.attachments",
+      "part": "workbench",
+      "label": { "en": "Specimen attachments", "fr": "Pièces jointes de spécimen" },
+      "blobs": true,
+      "priority": "normal"
+    }
+  ],
+  "things": [
+    {
+      "kind": "workbench.specimen",
+      "label": { "en": "Specimen", "fr": "Spécimen" },
+      "plural": { "en": "Specimens", "fr": "Spécimens" },
+      "section": "project",
+      "under": [
+        {
+          "id": "models",
+          "label": { "en": "Models", "fr": "Modèles" }
+        }
+      ],
+      "models": true,
+      "list": "workbench.list",
+      "columns": [
+        {
+          "fact": "revision",
+          "label": { "en": "Revision", "fr": "Révision" },
+          "kind": "text"
+        },
+        {
+          "fact": "state",
+          "label": { "en": "State", "fr": "État" },
+          "kind": "state"
+        }
+      ],
+      "open": {
+        "command": "workbench.open_revision",
+        "argument": "model_id"
+      },
+      "pane": {
+        "facts": {
+          "command": "workbench.facts",
+          "argument": "model_id"
+        }
+      },
+      "previews": [
+        {
+          "id": "summary",
+          "label": { "en": "Summary card", "fr": "Carte de synthèse" },
+          "command": "workbench.preview_summary",
+          "argument": "model_id",
+          "default": true,
+          "order": 1
+        },
+        {
+          "id": "schematic",
+          "label": { "en": "Schematic outline", "fr": "Schéma synthétique" },
+          "command": "workbench.preview_schematic",
+          "argument": "model_id",
+          "default": false,
+          "order": 2
+        }
+      ],
+      "artifact_slots": [
+        {
+          "slot": "summary",
+          "label": { "en": "Computed summary", "fr": "Synthèse calculée" },
+          "stream": "workbench.artifacts",
+          "media_types": ["application/json"],
+          "reproducible": true,
+          "on_demand": true
+        }
+      ]
+    }
+  ],
+  "commands": [
+    {
+      "id": "workbench.list",
+      "summary": { "en": "List specimen models in a project.", "fr": "Lister les spécimens d'un projet." },
+      "purpose": { "en": "Returns Explorer rows keyed by immutable model_id distinct from display_name.", "fr": "Retourne les lignes Explorateur indexées par model_id immuable." },
+      "arguments": {
+        "type": "object",
+        "properties": {
+          "project": { "type": "string", "description": { "en": "Project id.", "fr": "Identifiant du projet." } }
+        },
+        "required": ["project"]
+      },
+      "output": "{things: [{id, name, facts: {model_id, revision, state}}]}",
+      "effect": "read",
+      "confirmation": "none",
+      "authority": "none",
+      "reads": ["workbench.models"],
+      "refusals": []
+    },
+    {
+      "id": "workbench.facts",
+      "summary": { "en": "Read specimen facts by model_id.", "fr": "Lire les faits d'un spécimen par model_id." },
+      "purpose": { "en": "Returns stable model metadata, head revision, and lease standing.", "fr": "Retourne les métadonnées stables, la révision de tête et l'état du bail." },
+      "arguments": {
+        "type": "object",
+        "properties": {
+          "project": { "type": "string", "description": { "en": "Project id.", "fr": "Identifiant du projet." } },
+          "model_id": { "type": "string", "description": { "en": "Immutable model id.", "fr": "Identifiant immuable du modèle." } }
+        },
+        "required": ["project", "model_id"]
+      },
+      "output": "{model_id, display_name, head_revision_id, lock}",
+      "effect": "read",
+      "confirmation": "none",
+      "authority": "none",
+      "reads": ["workbench.models"],
+      "refusals": [
+        {
+          "code": "model_not_found",
+          "class": "invalid_input",
+          "when": { "en": "No specimen has that model_id.", "fr": "Aucun spécimen ne porte ce model_id." },
+          "remedy": { "en": "List models first.", "fr": "Listez d'abord les modèles." }
+        }
+      ]
+    },
+    {
+      "id": "workbench.preview_summary",
+      "summary": { "en": "Render the summary preview of a specimen.", "fr": "Afficher l'aperçu de synthèse d'un spécimen." },
+      "purpose": { "en": "Default preview renderer for workbench.specimen.", "fr": "Aperçu par défaut pour workbench.specimen." },
+      "arguments": {
+        "type": "object",
+        "properties": {
+          "project": { "type": "string", "description": { "en": "Project id.", "fr": "Identifiant du projet." } },
+          "model_id": { "type": "string", "description": { "en": "Immutable model id.", "fr": "Identifiant immuable du modèle." } }
+        },
+        "required": ["project", "model_id"]
+      },
+      "output": "{renderer, model_id, display_name, revision}",
+      "effect": "read",
+      "confirmation": "none",
+      "authority": "none",
+      "reads": ["workbench.models"],
+      "refusals": [
+        {
+          "code": "model_not_found",
+          "class": "invalid_input",
+          "when": { "en": "No specimen has that model_id.", "fr": "Aucun spécimen ne porte ce model_id." },
+          "remedy": { "en": "List models first.", "fr": "Listez d'abord les modèles." }
+        }
+      ]
+    },
+    {
+      "id": "workbench.preview_schematic",
+      "summary": { "en": "Render the schematic preview of a specimen.", "fr": "Afficher l'aperçu schématique d'un spécimen." },
+      "purpose": { "en": "Alternate preview renderer for workbench.specimen.", "fr": "Aperçu alternatif pour workbench.specimen." },
+      "arguments": {
+        "type": "object",
+        "properties": {
+          "project": { "type": "string", "description": { "en": "Project id.", "fr": "Identifiant du projet." } },
+          "model_id": { "type": "string", "description": { "en": "Immutable model id.", "fr": "Identifiant immuable du modèle." } }
+        },
+        "required": ["project", "model_id"]
+      },
+      "output": "{renderer, model_id, nodes}",
+      "effect": "read",
+      "confirmation": "none",
+      "authority": "none",
+      "reads": ["workbench.models"],
+      "refusals": [
+        {
+          "code": "model_not_found",
+          "class": "invalid_input",
+          "when": { "en": "No specimen has that model_id.", "fr": "Aucun spécimen ne porte ce model_id." },
+          "remedy": { "en": "List models first.", "fr": "Listez d'abord les modèles." }
+        }
+      ]
+    },
+    {
+      "id": "workbench.save",
+      "summary": { "en": "Save a new immutable specimen revision.", "fr": "Enregistrer une nouvelle révision immuable de spécimen." },
+      "purpose": { "en": "Fences on expected_head_revision_id and active lease, then records an immutable revision.", "fr": "Vérifie expected_head_revision_id et le bail actif, puis enregistre une révision immuable." },
+      "arguments": {
+        "type": "object",
+        "properties": {
+          "project": { "type": "string", "description": { "en": "Project id.", "fr": "Identifiant du projet." } },
+          "model_id": { "type": "string", "description": { "en": "Immutable model id.", "fr": "Identifiant immuable du modèle." } },
+          "display_name": { "type": "string", "description": { "en": "Human display name.", "fr": "Nom affiché." } },
+          "expected_head_revision_id": { "type": "string", "description": { "en": "Expected current head revision id.", "fr": "Révision de tête attendue." } },
+          "revision_id": { "type": "string", "description": { "en": "New immutable revision id.", "fr": "Nouvelle révision immuable." } },
+          "payload": { "type": "object", "description": { "en": "Authored specimen payload.", "fr": "Contenu édité du spécimen." } }
+        },
+        "required": ["project", "model_id", "revision_id", "payload"]
+      },
+      "output": "{model_id, revision_id, parent_revision_id}",
+      "effect": "write_local",
+      "confirmation": "none",
+      "authority": "none",
+      "reads": ["workbench.models"],
+      "writes": ["workbench.models", "workbench.revisions"],
+      "refusals": [
+        {
+          "code": "expected_head_mismatch",
+          "class": "conflict",
+          "when": { "en": "The model head moved past expected_head_revision_id.", "fr": "La tête du modèle a avancé au-delà de expected_head_revision_id." },
+          "remedy": { "en": "Refresh the head and resolve the conflict explicitly.", "fr": "Actualisez la tête et résolvez le conflit explicitement." }
+        },
+        {
+          "code": "lease_held_by_other",
+          "class": "conflict",
+          "when": { "en": "Another editor holds an active edit lease.", "fr": "Un autre éditeur détient un bail actif." },
+          "remedy": { "en": "Wait for the lease to expire or be released.", "fr": "Attendez l'expiration ou la libération du bail." }
+        }
+      ]
+    },
+    {
+      "id": "workbench.open_revision",
+      "summary": { "en": "Open a specimen at an exact revision id.", "fr": "Ouvrir un spécimen à un identifiant de révision exact." },
+      "purpose": { "en": "Opens either the head revision or an older immutable revision directly by (project, model_id, revision_id).", "fr": "Ouvre la tête ou une révision immuable antérieure directement par identifiant." },
+      "arguments": {
+        "type": "object",
+        "properties": {
+          "project": { "type": "string", "description": { "en": "Project id.", "fr": "Identifiant du projet." } },
+          "model_id": { "type": "string", "description": { "en": "Immutable model id.", "fr": "Identifiant immuable du modèle." } },
+          "revision_id": { "type": "string", "description": { "en": "Optional exact revision id; defaults to current head.", "fr": "Identifiant de révision exact facultatif ; tête actuelle par défaut." } }
+        },
+        "required": ["project", "model_id"]
+      },
+      "output": "{model_id, revision_id, immutable, payload}",
+      "effect": "read",
+      "confirmation": "none",
+      "authority": "none",
+      "reads": ["workbench.models", "workbench.revisions"],
+      "refusals": [
+        {
+          "code": "model_not_found",
+          "class": "invalid_input",
+          "when": { "en": "No specimen or revision matches.", "fr": "Aucun spécimen ni révision ne correspond." },
+          "remedy": { "en": "Check model_id and revision_id.", "fr": "Vérifiez model_id et revision_id." }
+        }
+      ]
+    },
+    {
+      "id": "workbench.artifact_publish",
+      "summary": { "en": "Publish a revision-bound derived artifact into a predictable slot.", "fr": "Publier un artefact dérivé lié à une révision dans un emplacement prévisible." },
+      "purpose": { "en": "Fences late compute results whose source_revision_id does not match the current head, replacing in place on match.", "fr": "Bloque les résultats tardifs dont source_revision_id diffère de la tête actuelle." },
+      "arguments": {
+        "type": "object",
+        "properties": {
+          "project": { "type": "string", "description": { "en": "Project id.", "fr": "Identifiant du projet." } },
+          "model_id": { "type": "string", "description": { "en": "Immutable model id.", "fr": "Identifiant immuable du modèle." } },
+          "slot": { "type": "string", "description": { "en": "Predictable slot name.", "fr": "Nom d'emplacement prévisible." } },
+          "source_revision_id": { "type": "string", "description": { "en": "Exact revision from which the artifact was computed.", "fr": "Révision exacte utilisée pour calculer l'artefact." } },
+          "summary": { "type": "object", "description": { "en": "Derived payload metadata.", "fr": "Métadonnées de l'artefact dérivé." } }
+        },
+        "required": ["project", "model_id", "slot", "source_revision_id", "summary"]
+      },
+      "output": "{slot_key, model_id, slot, source_revision_id, edition, replaced}",
+      "effect": "write_local",
+      "confirmation": "none",
+      "authority": "none",
+      "reads": ["workbench.models", "workbench.artifacts"],
+      "writes": ["workbench.artifacts"],
+      "refusals": [
+        {
+          "code": "model_not_found",
+          "class": "invalid_input",
+          "when": { "en": "No specimen has that model_id.", "fr": "Aucun spécimen ne porte ce model_id." },
+          "remedy": { "en": "Save the specimen first.", "fr": "Enregistrez d'abord le spécimen." }
+        },
+        {
+          "code": "artifact_source_stale",
+          "class": "conflict",
+          "when": { "en": "The model head advanced beyond source_revision_id.", "fr": "La tête du modèle a avancé au-delà de source_revision_id." },
+          "remedy": { "en": "Recompute from the current head revision.", "fr": "Recalculez à partir de la révision de tête actuelle." }
+        }
+      ]
+    }
+  ]
+}

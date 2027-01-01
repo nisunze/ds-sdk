@@ -1,0 +1,57 @@
+[
+ {
+  "usage": "ds skill list",
+  "id": "skill.list",
+  "summary": "List the skills an assistant can read here: the core's and each installed plugin's.",
+  "purpose": "A skill says how to do one job with the commands, for an assistant: when to use it, then the steps. Each is listed with the plugin that offers it and when to use it, in the person's language; skill.read gives one whole. Read from this device alone, with no connection.",
+  "arguments": {
+   "type": "object",
+   "properties": {}
+  },
+  "output": "{skills: [{id, plugin, description}], conflicted?: [{id, plugins}]}: sorted by id; conflicted, the ids two plugins both offer, which neither does until one is removed.",
+  "effect": "read",
+  "destructive": false,
+  "confirmation": "none",
+  "authority": "none",
+  "refusals": [],
+  "requires": []
+ },
+ {
+  "usage": "ds skill read --skill <text>",
+  "id": "skill.read",
+  "summary": "Read one skill whole: its Markdown, as its plugin wrote it.",
+  "purpose": "The skill's text, whole, to follow as written: the commands it names are run through ds like any other. Read from this device alone, with no connection.",
+  "arguments": {
+   "type": "object",
+   "properties": {
+    "skill": {
+     "type": "string",
+     "description": "The skill's id, as skill.list gives it, such as ds."
+    }
+   },
+   "required": [
+    "skill"
+   ]
+  },
+  "output": "{id, plugin, text}: text is the skill's Markdown, whole.",
+  "effect": "read",
+  "destructive": false,
+  "confirmation": "none",
+  "authority": "none",
+  "refusals": [
+   {
+    "code": "skill_unknown",
+    "class": "invalid_input",
+    "when": "No plugin on this device offers that skill.",
+    "remedy": "List the skills with skill.list."
+   },
+   {
+    "code": "skill_conflicted",
+    "class": "conflict",
+    "when": "Two plugins on this device offer a skill of that id, so neither is offered.",
+    "remedy": "Remove one of the plugins detail names with plugin.remove; the other's skill is then offered."
+   }
+  ],
+  "requires": []
+ }
+]

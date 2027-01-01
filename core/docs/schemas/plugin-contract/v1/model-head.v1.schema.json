@@ -1,0 +1,45 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://datasolutions.dev/schemas/plugin-contract/v1/model-head.v1.schema.json",
+  "title": "Storage-Neutral Model Head (v1)",
+  "type": "object",
+  "required": ["id", "kind", "name", "version"],
+  "properties": {
+    "id": { "type": "string", "minLength": 1, "description": "Immutable model_id distinct from display name." },
+    "kind": { "type": "string", "minLength": 1 },
+    "name": { "type": "string", "minLength": 1, "description": "Human display name." },
+    "version": { "type": "integer", "minimum": 0 },
+    "revision": { "type": ["string", "null"] },
+    "revisions": { "type": "integer", "minimum": 0 },
+    "digest": { "type": "string", "pattern": "^(|[0-9a-f]{64})$" },
+    "size": { "type": "integer", "minimum": 0 },
+    "metadata": {
+      "type": "object",
+      "description": "A deleted model's head: is_deleted true, set in place, with who, when and why.",
+      "properties": {
+        "is_deleted": { "type": "boolean" },
+        "deleted_by": { "type": "string" },
+        "deleted_at": { "type": "string" },
+        "reason": { "type": "string" }
+      }
+    },
+    "lock": {
+      "type": ["object", "null"],
+      "properties": {
+        "by": { "type": "string" },
+        "at": { "type": "string" },
+        "renewed": { "type": "string" },
+        "expires_at": { "type": "string" },
+        "device": { "type": "string" }
+      }
+    },
+    "saved": {
+      "type": "object",
+      "properties": {
+        "by": { "type": "string" },
+        "at": { "type": "string" }
+      }
+    },
+    "blobs": { "type": "array" }
+  }
+}

@@ -1,0 +1,258 @@
+[
+ {
+  "usage": "ds document get --key <text> --project <text> --stream <text>",
+  "id": "document.get",
+  "summary": "Read one document of a stream.",
+  "purpose": "Its value as the plugin wrote it and the sha256 of its value.",
+  "arguments": {
+   "type": "object",
+   "properties": {
+    "key": {
+     "type": "string",
+     "description": "The document's key, as document.list gives it."
+    },
+    "project": {
+     "type": "string",
+     "description": "The project, as project.list shows it."
+    },
+    "stream": {
+     "type": "string",
+     "description": "A stream an installed plugin declares, as document.streams lists it."
+    }
+   },
+   "required": [
+    "project",
+    "stream",
+    "key"
+   ]
+  },
+  "output": "{key, value, sha256}.",
+  "effect": "read",
+  "destructive": false,
+  "confirmation": "none",
+  "authority": "none",
+  "refusals": [
+   {
+    "code": "project_unknown",
+    "class": "invalid_input",
+    "when": "This device has no such project, local or held for the person.",
+    "remedy": "List the projects with project.list."
+   },
+   {
+    "code": "stream_unknown",
+    "class": "invalid_input",
+    "when": "No installed plugin declares that stream.",
+    "remedy": "List the streams with document.streams."
+   },
+   {
+    "code": "document_unknown",
+    "class": "invalid_input",
+    "when": "The stream holds no document with that key in this project.",
+    "remedy": "List the stream's documents with document.list."
+   }
+  ],
+  "requires": []
+ },
+ {
+  "usage": "ds document list --project <text> --stream <text> [--after <text>] [--limit <number>] [--prefix <text>]",
+  "id": "document.list",
+  "summary": "List a stream's documents in key order, a page at a time.",
+  "purpose": "Each document's key, the sha256 of its value and its size; more continues the list.",
+  "arguments": {
+   "type": "object",
+   "properties": {
+    "after": {
+     "type": "string",
+     "description": "Only keys after this one, as more gives it."
+    },
+    "limit": {
+     "type": "integer",
+     "description": "How many to list, from 1 to 1000.",
+     "default": 100
+    },
+    "prefix": {
+     "type": "string",
+     "description": "Only keys that begin with this."
+    },
+    "project": {
+     "type": "string",
+     "description": "The project, as project.list shows it."
+    },
+    "stream": {
+     "type": "string",
+     "description": "A stream an installed plugin declares, as document.streams lists it."
+    }
+   },
+   "required": [
+    "project",
+    "stream"
+   ]
+  },
+  "output": "{documents: [{key, sha256, size}]}, continued through more.",
+  "effect": "read",
+  "destructive": false,
+  "confirmation": "none",
+  "authority": "none",
+  "refusals": [
+   {
+    "code": "project_unknown",
+    "class": "invalid_input",
+    "when": "This device has no such project, local or held for the person.",
+    "remedy": "List the projects with project.list."
+   },
+   {
+    "code": "stream_unknown",
+    "class": "invalid_input",
+    "when": "No installed plugin declares that stream.",
+    "remedy": "List the streams with document.streams."
+   }
+  ],
+  "requires": []
+ },
+ {
+  "usage": "ds document move --commit <text> --from-project <text> --key <text> --stream <text> --target-key <text> --to-project <text> [--expected-at <text>] [--folder <text>] [--name <text>]",
+  "id": "document.move",
+  "summary": "Move one document and its ready file between two governed scopes without re-uploading.",
+  "purpose": "Atomically moves a document and its verified attachment pointer between two governed scopes (such as personal space and a project) with zero second upload, updating both scopes on this device.",
+  "arguments": {
+   "type": "object",
+   "properties": {
+    "commit": {
+     "type": "string",
+     "description": "A repeatable commit id for this move."
+    },
+    "expected_at": {
+     "type": "string",
+     "description": "The source document clock this move rests on."
+    },
+    "folder": {
+     "type": "string",
+     "description": "The destination folder id, if any."
+    },
+    "from_project": {
+     "type": "string",
+     "description": "The source scope (a project id or _mine)."
+    },
+    "key": {
+     "type": "string",
+     "description": "The source document key."
+    },
+    "name": {
+     "type": "string",
+     "description": "An optional new display name."
+    },
+    "stream": {
+     "type": "string",
+     "description": "A stream an installed plugin declares, as document.streams lists it."
+    },
+    "target_key": {
+     "type": "string",
+     "description": "The destination document key."
+    },
+    "to_project": {
+     "type": "string",
+     "description": "The destination scope (a project id or _mine)."
+    }
+   },
+   "required": [
+    "from_project",
+    "to_project",
+    "stream",
+    "commit",
+    "key",
+    "target_key"
+   ]
+  },
+  "output": "{entry, attachment, sha256, size, media_type, from_project, to_project, replayed?}.",
+  "effect": "write_remote",
+  "destructive": false,
+  "confirmation": "none",
+  "authority": "signed_in",
+  "refusals": [
+   {
+    "code": "project_unknown",
+    "class": "invalid_input",
+    "when": "This device has no such project, local or held for the person.",
+    "remedy": "List the projects with project.list."
+   },
+   {
+    "code": "stream_unknown",
+    "class": "invalid_input",
+    "when": "No installed plugin declares that stream.",
+    "remedy": "List the streams with document.streams."
+   },
+   {
+    "code": "project_archived",
+    "class": "conflict",
+    "when": "One of the projects is archived and accepts no change.",
+    "remedy": "Restore the project, then try again."
+   },
+   {
+    "code": "changed_at_deployment",
+    "class": "conflict",
+    "when": "The source or destination changed at the deployment before this move ran.",
+    "remedy": "Refresh and try again."
+   },
+   {
+    "code": "deployment_refused",
+    "class": "invalid_input",
+    "when": "The deployment refused this move.",
+    "remedy": "Check the details and try again."
+   },
+   {
+    "code": "backend_unavailable",
+    "class": "unavailable",
+    "when": "The deployment could not be reached to complete the move.",
+    "remedy": "Try again when connected."
+   },
+   {
+    "code": "right_refused",
+    "class": "unauthorized",
+    "when": "The deployment refused your right to perform this move.",
+    "remedy": "Ask a project manager to check your access."
+   },
+   {
+    "code": "session_ended",
+    "class": "unauthorized",
+    "when": "Your sign-in session has ended.",
+    "remedy": "Sign in again, then retry."
+   }
+  ],
+  "requires": [],
+  "invokes": [
+   "gateway.move"
+  ]
+ },
+ {
+  "usage": "ds document streams --project <text>",
+  "id": "document.streams",
+  "summary": "List the streams of documents the installed plugins keep, and how many each holds here.",
+  "purpose": "What a project holds beyond its layers, by stream, with what a person calls each. In a governed project: the shared streams the person may read, from what this device holds, and whether each has been pulled to its end. Nothing is asked.",
+  "arguments": {
+   "type": "object",
+   "properties": {
+    "project": {
+     "type": "string",
+     "description": "The project, as project.list shows it."
+    }
+   },
+   "required": [
+    "project"
+   ]
+  },
+  "output": "{streams: [{stream, label, part, plugin, documents, head?, complete?}]} in stream order. head is the id of the stream's last change here, absent while it holds none: read the stream again only when it differs.",
+  "effect": "read",
+  "destructive": false,
+  "confirmation": "none",
+  "authority": "none",
+  "refusals": [
+   {
+    "code": "project_unknown",
+    "class": "invalid_input",
+    "when": "This device has no such project, local or held for the person.",
+    "remedy": "List the projects with project.list."
+   }
+  ],
+  "requires": []
+ }
+]

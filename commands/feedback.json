@@ -1,0 +1,501 @@
+[
+ {
+  "usage": "ds feedback close --id <text> --resolution <text> [--expect-version <number>] [--source <text>] [--status resolved|wont_fix]",
+  "id": "feedback.close",
+  "summary": "Close a feedback report.",
+  "purpose": "Keep the resolution and clear any blocker.",
+  "arguments": {
+   "type": "object",
+   "properties": {
+    "expect_version": {
+     "type": "integer",
+     "description": "The report version you read, if known."
+    },
+    "id": {
+     "type": "string",
+     "description": "The report ID shown after filing.",
+     "label": {
+      "en": "Report",
+      "fr": "Signalement"
+     }
+    },
+    "resolution": {
+     "type": "string",
+     "description": "What was decided and the evidence for it.",
+     "label": {
+      "en": "Resolution",
+      "fr": "Résolution"
+     }
+    },
+    "source": {
+     "type": "string",
+     "description": "Where the resolution can be verified.",
+     "label": {
+      "en": "Source",
+      "fr": "Source"
+     }
+    },
+    "status": {
+     "type": "string",
+     "description": "How the report was settled.",
+     "enum": [
+      "resolved",
+      "wont_fix"
+     ],
+     "default": "resolved",
+     "label": {
+      "en": "Status",
+      "fr": "État"
+     },
+     "choice_labels": {
+      "resolved": "Resolved",
+      "wont_fix": "Will not be fixed"
+     }
+    }
+   },
+   "required": [
+    "id",
+    "resolution"
+   ]
+  },
+  "output": "The saved report with its id, version, status, note count and resolution when closed.",
+  "effect": "write_remote",
+  "destructive": false,
+  "confirmation": "required",
+  "question": {
+   "title": "Close feedback report “{id}”?",
+   "yes": "Continue",
+   "no": "Cancel"
+  },
+  "authority": "signed_in",
+  "refusals": [
+   {
+    "code": "feedback_conflict",
+    "class": "conflict",
+    "when": "The report changed since it was read.",
+    "remedy": "Read it again before changing it."
+   },
+   {
+    "code": "feedback_settled",
+    "class": "conflict",
+    "when": "The report is already closed.",
+    "remedy": "File a new report if the problem has returned."
+   },
+   {
+    "code": "feedback_not_found",
+    "class": "invalid_input",
+    "when": "The report could not be found.",
+    "remedy": "Check the report ID shown after filing."
+   },
+   {
+    "code": "feedback_not_permitted",
+    "class": "unauthorized",
+    "when": "You do not have permission to change this report.",
+    "remedy": "Ask an administrator to review the report."
+   },
+   {
+    "code": "feedback_note_limit",
+    "class": "invalid_input",
+    "when": "The report already has 20 notes.",
+    "remedy": "Use the existing notes when reviewing it."
+   },
+   {
+    "code": "backend_refused",
+    "class": "failed",
+    "when": "The report could not be changed.",
+    "remedy": "See the service's reason before making another change."
+   },
+   {
+    "code": "feedback_service_unavailable",
+    "class": "unavailable",
+    "when": "Feedback is unavailable for now.",
+    "remedy": "Check the connection, then read the report again."
+   },
+   {
+    "code": "session_expired",
+    "class": "unauthorized",
+    "when": "Your session has ended.",
+    "remedy": "Sign in again."
+   }
+  ],
+  "requires": []
+ },
+ {
+  "usage": "ds feedback draft [--last] [--n <number>]",
+  "id": "feedback.draft",
+  "summary": "Draft a report from the last commands that did not end well.",
+  "purpose": "Reads this device's command history, with no account and no network, and turns the newest commands that did not end well into ready feedback.submit arguments: a title, the part, the kind (bug for a failure, friction for a refusal), a guessed severity and the evidence. Add what you expected and how one would see it fixed, then submit.",
+  "arguments": {
+   "type": "object",
+   "properties": {
+    "last": {
+     "type": "boolean",
+     "description": "Draft from the last commands that did not end well (the only source today)."
+    },
+    "n": {
+     "type": "integer",
+     "description": "How many of the newest failures to draft, 1 unless given, 10 at most."
+    }
+   }
+  },
+  "output": "{drafts: [{title, detail, component, kind, severity, evidence, context}]}: the newest first; none when every command ended well.",
+  "effect": "read",
+  "destructive": false,
+  "confirmation": "none",
+  "authority": "none",
+  "refusals": [],
+  "requires": []
+ },
+ {
+  "usage": "ds feedback list [--component <text>] [--cursor <text>] [--detail] [--kind <text>] [--limit <number>] [--view open|waiting|not_addressed|addressed|all]",
+  "id": "feedback.list",
+  "summary": "Read the deployment's feedback backlog.",
+  "purpose": "Reads the deployment's reports, those filed by people and assistants and the faults ds reported by itself, as the deployment holds them: everyone's for whoever has the triage right, otherwise your own. Each answer gives a cursor; given back, it reads only the reports that changed since. Close a report with feedback.close, or note what it waits on with feedback.note.",
+  "arguments": {
+   "type": "object",
+   "properties": {
+    "component": {
+     "type": "string",
+     "description": "Only reports about this part; a part also finds its areas (part/area).",
+     "label": {
+      "en": "Part",
+      "fr": "Partie"
+     }
+    },
+    "cursor": {
+     "type": "string",
+     "description": "The cursor of an earlier answer: read only what changed since.",
+     "label": {
+      "en": "From",
+      "fr": "Depuis"
+     }
+    },
+    "detail": {
+     "type": "boolean",
+     "description": "Give each report's whole detail, not its first 240 characters."
+    },
+    "kind": {
+     "type": "string",
+     "description": "Only reports of this kind: obstacle, bug, friction, idea, question or fault.",
+     "label": {
+      "en": "Kind",
+      "fr": "Nature"
+     }
+    },
+    "limit": {
+     "type": "integer",
+     "description": "Stop reading once this many reports have come (20 unless given, 200 at most); the last page read is given whole."
+    },
+    "view": {
+     "type": "string",
+     "description": "Which reports, by how they stand.",
+     "enum": [
+      "open",
+      "waiting",
+      "not_addressed",
+      "addressed",
+      "all"
+     ],
+     "default": "open",
+     "label": {
+      "en": "Show",
+      "fr": "Afficher"
+     },
+     "choice_labels": {
+      "addressed": "Resolved or will not be fixed",
+      "all": "Every report",
+      "not_addressed": "Every open report",
+      "open": "Open and waiting on nothing",
+      "waiting": "Open and waiting on something"
+     }
+    }
+   }
+  },
+  "output": "{reports: [{id, version, status, kind, severity, component, title, detail, detail_truncated?, occurrences, reporter_kind, blocked, blocked_on?, note_count, supersedes?}], count, cursor, more}: more is true while the deployment holds changes this reading did not reach.",
+  "effect": "read",
+  "destructive": false,
+  "confirmation": "none",
+  "authority": "signed_in",
+  "refusals": [
+   {
+    "code": "backend_refused",
+    "class": "failed",
+    "when": "The report could not be changed.",
+    "remedy": "See the service's reason before making another change."
+   },
+   {
+    "code": "feedback_service_unavailable",
+    "class": "unavailable",
+    "when": "Feedback is unavailable for now.",
+    "remedy": "Check the connection, then read the report again."
+   },
+   {
+    "code": "session_expired",
+    "class": "unauthorized",
+    "when": "Your session has ended.",
+    "remedy": "Sign in again."
+   }
+  ],
+  "requires": []
+ },
+ {
+  "usage": "ds feedback mine",
+  "id": "feedback.mine",
+  "summary": "Read the reports you filed from this device and how each stands.",
+  "purpose": "The reports filed from this device for the person signed in, the newest first: each with its kind, its part and how it stands, waiting on this device until the deployment has it, then as the deployment answered (open, triaged, being fixed, resolved, will not be fixed) with how many times it was seen. Nothing is asked of the deployment.",
+  "arguments": {
+   "type": "object",
+   "properties": {}
+  },
+  "output": "{title, sections: [{heading, rows: [{label, value}]}], reports: [{key, report?, title, kind, severity, component, state, occurrences?, filed_at}]}: a page the Help dialog draws, and the reports themselves.",
+  "effect": "read",
+  "destructive": false,
+  "confirmation": "none",
+  "authority": "signed_in",
+  "refusals": [],
+  "requires": []
+ },
+ {
+  "usage": "ds feedback note --id <text> --text <text> [--blocked-on <text>] [--expect-version <number>] [--unblock]",
+  "id": "feedback.note",
+  "summary": "Add a note to a feedback report.",
+  "purpose": "Keep what was learned and what the report is waiting on.",
+  "arguments": {
+   "type": "object",
+   "properties": {
+    "blocked_on": {
+     "type": "string",
+     "description": "What needs to happen next.",
+     "label": {
+      "en": "Waiting on",
+      "fr": "En attente de"
+     }
+    },
+    "expect_version": {
+     "type": "integer",
+     "description": "The report version you read, if known."
+    },
+    "id": {
+     "type": "string",
+     "description": "The report ID shown after filing.",
+     "label": {
+      "en": "Report",
+      "fr": "Signalement"
+     }
+    },
+    "text": {
+     "type": "string",
+     "description": "What is now known about the report.",
+     "label": {
+      "en": "Note",
+      "fr": "Note"
+     }
+    },
+    "unblock": {
+     "type": "boolean",
+     "description": "Clear the blocker."
+    }
+   },
+   "required": [
+    "id",
+    "text"
+   ]
+  },
+  "output": "The saved report with its id, version, status, note count and resolution when closed.",
+  "effect": "write_remote",
+  "destructive": false,
+  "confirmation": "required",
+  "question": {
+   "title": "Add the note to feedback report “{id}”?",
+   "yes": "Continue",
+   "no": "Cancel"
+  },
+  "authority": "signed_in",
+  "refusals": [
+   {
+    "code": "feedback_conflict",
+    "class": "conflict",
+    "when": "The report changed since it was read.",
+    "remedy": "Read it again before changing it."
+   },
+   {
+    "code": "feedback_settled",
+    "class": "conflict",
+    "when": "The report is already closed.",
+    "remedy": "File a new report if the problem has returned."
+   },
+   {
+    "code": "feedback_not_found",
+    "class": "invalid_input",
+    "when": "The report could not be found.",
+    "remedy": "Check the report ID shown after filing."
+   },
+   {
+    "code": "feedback_not_permitted",
+    "class": "unauthorized",
+    "when": "You do not have permission to change this report.",
+    "remedy": "Ask an administrator to review the report."
+   },
+   {
+    "code": "feedback_note_limit",
+    "class": "invalid_input",
+    "when": "The report already has 20 notes.",
+    "remedy": "Use the existing notes when reviewing it."
+   },
+   {
+    "code": "backend_refused",
+    "class": "failed",
+    "when": "The report could not be changed.",
+    "remedy": "See the service's reason before making another change."
+   },
+   {
+    "code": "feedback_service_unavailable",
+    "class": "unavailable",
+    "when": "Feedback is unavailable for now.",
+    "remedy": "Check the connection, then read the report again."
+   },
+   {
+    "code": "session_expired",
+    "class": "unauthorized",
+    "when": "Your session has ended.",
+    "remedy": "Sign in again."
+   }
+  ],
+  "requires": []
+ },
+ {
+  "usage": "ds feedback submit --title <text> --detail <text> [--kind obstacle|bug|friction|idea|question] [--severity blocker|major|minor|trivial] [--replay-last] [--component <text>] [--surface <text>] [--project <text>]",
+  "id": "feedback.submit",
+  "summary": "Report a problem or an idea about the product.",
+  "purpose": "Files a report about the product with the deployment, from wherever you are: what is wrong or what you wish, with what this device already knows attached (this release, the part, and the last command that did not end well with its code). A report never holds a password, a person's details or a project's data. Offline, it waits on this device and is sent when the deployment can be reached; the same report again counts as one more sighting. feedback.mine reads back how each stands.",
+  "arguments": {
+   "type": "object",
+   "properties": {
+    "component": {
+     "type": "string",
+     "description": "The part of the product it is about, written part or part/area; the part of the last command that did not end well unless given.",
+     "label": {
+      "en": "Part",
+      "fr": "Partie"
+     },
+     "asked": false
+    },
+    "detail": {
+     "type": "string",
+     "description": "What you did, what you expected, what happened, and how one would see it is fixed.",
+     "label": {
+      "en": "What happened",
+      "fr": "Ce qui s’est passé"
+     }
+    },
+    "kind": {
+     "type": "string",
+     "description": "What it is: obstacle, bug, friction, idea or question.",
+     "enum": [
+      "obstacle",
+      "bug",
+      "friction",
+      "idea",
+      "question"
+     ],
+     "default": "obstacle",
+     "label": {
+      "en": "Kind",
+      "fr": "Nature"
+     },
+     "choice_labels": {
+      "bug": "Did something wrong",
+      "friction": "Worked, but cost too much",
+      "idea": "An idea",
+      "obstacle": "Could not finish",
+      "question": "A question"
+     }
+    },
+    "project": {
+     "type": "string",
+     "description": "The project it happened in, as a label for whoever sorts reports; it grants nothing.",
+     "label": {
+      "en": "Project",
+      "fr": "Projet"
+     },
+     "asked": false
+    },
+    "replay_last": {
+     "type": "boolean",
+     "description": "Attach the last command this device ran that did not end well, with its code (true unless given).",
+     "default": true,
+     "label": {
+      "en": "Attach the last failure",
+      "fr": "Joindre le dernier échec"
+     }
+    },
+    "severity": {
+     "type": "string",
+     "description": "How much it stops the work.",
+     "enum": [
+      "blocker",
+      "major",
+      "minor",
+      "trivial"
+     ],
+     "default": "minor",
+     "label": {
+      "en": "Severity",
+      "fr": "Gravité"
+     },
+     "choice_labels": {
+      "blocker": "The work cannot go on",
+      "major": "It goes on at real cost",
+      "minor": "It goes on",
+      "trivial": "Cosmetic"
+     }
+    },
+    "surface": {
+     "type": "string",
+     "description": "Where it happened: desktop, web, phone or cli; this device's unless given.",
+     "label": {
+      "en": "Where",
+      "fr": "Où"
+     },
+     "asked": false
+    },
+    "title": {
+     "type": "string",
+     "description": "What is wrong, or what you wish, in one line (200 characters at most).",
+     "label": {
+      "en": "Title",
+      "fr": "Titre"
+     }
+    }
+   },
+   "required": [
+    "title",
+    "detail"
+   ],
+   "order": [
+    "title",
+    "detail",
+    "kind",
+    "severity",
+    "replay_last",
+    "component",
+    "surface",
+    "project"
+   ]
+  },
+  "output": "{key, report?, title, kind, severity, component, surface, project?, evidence, context, state, said}: the report as kept on this device; state waiting until the deployment has it.",
+  "effect": "write_local",
+  "destructive": false,
+  "confirmation": "none",
+  "authority": "signed_in",
+  "refusals": [
+   {
+    "code": "feedback_not_taken",
+    "class": "unavailable",
+    "when": "No plugin on this device sends reports to the deployment.",
+    "remedy": "Install the plugin the deployment publishes, then file it again."
+   }
+  ],
+  "requires": []
+ }
+]

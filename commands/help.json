@@ -1,0 +1,141 @@
+[
+ {
+  "usage": "ds help about",
+  "id": "help.about",
+  "summary": "About: this installation's version and the version of each plugin.",
+  "purpose": "The application's version and each installed plugin's, one word each, from what this device holds. How each was built (its revision, what it is made from) is not drawn: settings.parts answers it. ds --version answers this page.",
+  "arguments": {
+   "type": "object",
+   "properties": {}
+  },
+  "output": "{title, sections: [{heading, lines?: [text], rows?: [{label, value}]}], line?}: one page of words in the language of the answer; line is what the command line opens on.",
+  "effect": "read",
+  "destructive": false,
+  "confirmation": "none",
+  "authority": "none",
+  "refusals": [],
+  "requires": []
+ },
+ {
+  "usage": "ds help commands",
+  "id": "help.commands",
+  "summary": "How to use the command line: what to type first and how to ask.",
+  "purpose": "Every button is a command, and the command line runs the same ones: in the page, in a terminal as ds, or for an assistant through MCP. This page says how to open it, how a line is written and which lines to try first. Typing help answers it.",
+  "arguments": {
+   "type": "object",
+   "properties": {}
+  },
+  "output": "{title, sections: [{heading, lines?: [text], rows?: [{label, value}]}], line?}: one page of words in the language of the answer; line is what the command line opens on.",
+  "effect": "read",
+  "destructive": false,
+  "confirmation": "none",
+  "authority": "none",
+  "refusals": [],
+  "requires": []
+ },
+ {
+  "usage": "ds help guide",
+  "id": "help.guide",
+  "summary": "Help: signing in, opening a project, the map, the plugins.",
+  "purpose": "A short page for a first use of the product: how to sign in, open or make a project, where the map and the plugins' tabs are, how to add a plugin, and where every command can be typed. It is the same on every device and asks nothing of the network.",
+  "arguments": {
+   "type": "object",
+   "properties": {}
+  },
+  "output": "{title, sections: [{heading, lines?: [text], rows?: [{label, value}]}], line?}: one page of words in the language of the answer; line is what the command line opens on.",
+  "effect": "read",
+  "destructive": false,
+  "confirmation": "none",
+  "authority": "none",
+  "refusals": [],
+  "requires": []
+ },
+ {
+  "usage": "ds help keys",
+  "id": "help.keys",
+  "summary": "The keyboard shortcuts in force now, tab by tab.",
+  "purpose": "Each key that invokes an entry of the ribbon now, under its tab, as view.ribbon answers them, and the frame's own keys for the command line and for closing.",
+  "arguments": {
+   "type": "object",
+   "properties": {}
+  },
+  "output": "{title, sections: [{heading, lines?: [text], rows?: [{label, value}]}], line?}: one page of words in the language of the answer; line is what the command line opens on.",
+  "effect": "read",
+  "destructive": false,
+  "confirmation": "none",
+  "authority": "none",
+  "refusals": [],
+  "requires": []
+ },
+ {
+  "usage": "ds help refusals",
+  "id": "help.refusals",
+  "summary": "The core's own refusals, in a person's words.",
+  "purpose": "The refusals the core answers by itself, which no command declares (a command not on this device, arguments it does not take, a right missing…): for each, its code, its class, what happened and what to do, in the person's language. A screen, a notice or a plugin that says a failure reads them here; a command's own refusals are in its description.",
+  "arguments": {
+   "type": "object",
+   "properties": {}
+  },
+  "output": "{refusals: [{code, class, when, remedy}]}: each in the person's language.",
+  "effect": "read",
+  "destructive": false,
+  "confirmation": "none",
+  "authority": "none",
+  "refusals": [],
+  "requires": []
+ },
+ {
+  "usage": "ds help tutorial --plugin <text> --tutorial <text>",
+  "id": "help.tutorial",
+  "summary": "Read one tutorial whole: its Markdown, in the person's language.",
+  "purpose": "The tutorial's text, whole, as its plugin wrote it, in the person's language: headings, steps, tables and examples in Markdown. Read from this device alone, with no connection.",
+  "arguments": {
+   "type": "object",
+   "properties": {
+    "plugin": {
+     "type": "string",
+     "description": "The plugin that offers it, as help.tutorials gives it."
+    },
+    "tutorial": {
+     "type": "string",
+     "description": "The tutorial's id, as help.tutorials gives it."
+    }
+   },
+   "required": [
+    "plugin",
+    "tutorial"
+   ]
+  },
+  "output": "{plugin, plugin_name, id, title, text}: text is the tutorial's Markdown, whole.",
+  "effect": "read",
+  "destructive": false,
+  "confirmation": "none",
+  "authority": "none",
+  "refusals": [
+   {
+    "code": "tutorial_unknown",
+    "class": "invalid_input",
+    "when": "No plugin on this device offers that tutorial.",
+    "remedy": "List the tutorials with help.tutorials."
+   }
+  ],
+  "requires": []
+ },
+ {
+  "usage": "ds help tutorials",
+  "id": "help.tutorials",
+  "summary": "List the tutorials the installed plugins offer: what a thing means and how a job is done.",
+  "purpose": "A tutorial teaches, with a worked example and numbered steps, where Help says what a control does. Each is listed with the plugin that offers it, its title and what it teaches, in the person's language, plugin by plugin as the plugins are listed, then in the plugin's order. With a project open, only the plugins it uses. help.tutorial gives one whole. Read from this device alone, with no connection.",
+  "arguments": {
+   "type": "object",
+   "properties": {}
+  },
+  "output": "{title, tutorials: [{plugin, plugin_name, id, title, summary, order}], said?}: grouped by plugin as the plugins are listed, then by order, then by title; said, when there is none.",
+  "effect": "read",
+  "destructive": false,
+  "confirmation": "none",
+  "authority": "none",
+  "refusals": [],
+  "requires": []
+ }
+]

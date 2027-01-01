@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://datasolutions.dev/schemas/plugin-contract/v1/model-revision.v1.schema.json",
+  "title": "Immutable Model Revision (v1)",
+  "type": "object",
+  "required": ["scope_id", "model_id", "revision_id", "version", "digest"],
+  "properties": {
+    "scope_id": { "type": "string", "minLength": 1 },
+    "model_id": { "type": "string", "minLength": 1 },
+    "revision_id": { "type": "string", "minLength": 1 },
+    "parent_revision_id": { "type": ["string", "null"] },
+    "parent_revision_ids": {
+      "type": "array",
+      "items": { "type": "string", "minLength": 1 },
+      "description": "Two or more parents for explicit conflict resolutions."
+    },
+    "version": { "type": "integer", "minimum": 1 },
+    "revision_ordinal_within_version": { "type": "integer", "minimum": 0 },
+    "digest": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+    "byte_length": { "type": "integer", "minimum": 0 },
+    "milestone": { "type": ["string", "null"] },
+    "conflict_state": { "type": ["string", "null"], "enum": ["canonical", "conflict", null] },
+    "conflict_against_revision_id": { "type": ["string", "null"] },
+    "resolves_conflict_revision_id": { "type": ["string", "null"] },
+    "created_at": { "type": "string" },
+    "created_by": { "type": "string" }
+  }
+}
