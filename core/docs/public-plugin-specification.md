@@ -138,7 +138,7 @@ Uploaded files (Drive) are files of the core's file catalogue, and may be **atta
 
 | Piece | State |
 | --- | --- |
-| `kinds` in the manifest, its check, frozen 2026-11-28 | built (door 1.4.163) |
+| `kinds` in the manifest and its check | built (door 1.4.163). The [Note tests](../door/conformance/tests/kind_tests.rs) cover this declaration with a simulated host. |
 | The namespaces `model` and `artifact`, the core's alone | built (door 1.4.165) |
 | `model.heads`, the core's stream of every kind's heads, keyed by model id, indexed by `kind`, `state`, `sort`, `saved/at`; shared like any stream | built; proven with a made-up deployment's pull of 210 heads |
 | `model.list {project, search?, kind?, order? (name, saved), descending?, after?, limit? (1 to 200, 50)}`: the words every kind's list has taken and its answer, `{models, matching, after?}`; `after` is the id of the page's last row, a page asked after a model no longer listed starts again at the first; each row says `here` and each content file's `held`; a search walks the heads a page at a time; asks for no content | built |
@@ -181,4 +181,4 @@ See [SDK maintenance](../../MAINTAINING.md) for the release process.
 - Members are added with sensible defaults and `skip_serializing_if`, never renamed or removed in place.
 - Unknown members are tolerated when reading manifests and wire records, and refused strictly in command argument schemas.
 - New capabilities declare explicit `api_version` values (`"v1"`, `"v2"`). Deprecated members remain supported across at least one minor door cycle before removal in a new major contract version.
-- Every door addition is frozen in `tools/frozen/` and proven backward-compatible against all historical frozen manifests.
+- The [compatibility suite](../../tools/frozen/README.md) checks older manifests, calls and answers. The current frozen manifests do not declare `kinds`. Add a released sample for that field before claiming historical coverage.

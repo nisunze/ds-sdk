@@ -1,6 +1,6 @@
 # The frozen manifests
 
-This folder holds the proof that the plugin door only grows (`core/docs/plugin-door.md`, "What we want"): plugin manifests, calls and answers frozen as they were written, loaded against the door as it is now.
+These tests load saved manifests, calls and answers against the current [plugin interface](../../core/docs/public-plugin-specification.md). The public set uses synthetic examples. It checks only the fields represented in those examples.
 
 Within a major version, older manifests must retain their meaning. This folder holds that to account: each manifest in `manifests/<date>/` is a plugin's manifest exactly as it was on that date, and the tests of what a manifest says (`core/door/manifest/tests/frozen_tests.rs`) load every one of them at every change of it.
 

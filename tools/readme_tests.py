@@ -62,6 +62,14 @@ class Readme(unittest.TestCase):
         readme = (KIT / "README.md").read_text("utf-8")
         self.assertIn(f"{index['commands']} commands from build `{index['written_by']}`", readme)
 
+    def test_frozen_coverage_matches_the_specification(self):
+        fixtures = list(KIT.glob("tools/frozen/manifests/*/*.json"))
+        self.assertTrue(fixtures)
+        spec = (KIT / "core/docs/public-plugin-specification.md").read_text("utf-8")
+        has_kinds = any("kinds" in json.loads(path.read_text("utf-8")) for path in fixtures)
+        self.assertEqual("frozen manifests do not declare `kinds`" in spec, not has_kinds)
+        self.assertNotIn("Every door addition is frozen", spec)
+
     def test_its_examples_are_as_the_kit_declares_them(self):
         self.assertEqual(faults((KIT / "README.md").read_text("utf-8")), [])
 
