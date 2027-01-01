@@ -43,6 +43,17 @@ def faults(text):
 
 
 class Readme(unittest.TestCase):
+    def test_save_facts_match_the_conforming_note(self):
+        spec = (KIT / "core/docs/public-plugin-specification.md").read_text("utf-8")
+        row, = (line for line in spec.splitlines() if line.startswith("| `model.save {"))
+        example = (KIT / "core/door/conformance/src/note.rs").read_text("utf-8")
+        facts, = re.findall(r'_ => json!\(\{ ("manifest_model_id".*?) \}\)', example)
+        fields = re.findall(r'"(\w+)":', facts)
+        self.assertEqual(fields, ["manifest_model_id", "model_schema_version", "engine_version"])
+        for field in fields:
+            self.assertIn(f"`{field}`", row)
+        self.assertIn("Omit `manifest_model_revision`", row)
+
     def test_guide_links_and_catalog_snapshot(self):
         for page in ["README.md", "DEVELOPERS.md", "MAINTAINING.md", "TRUST.md",
                      "core/docs/public-plugin-specification.md", "tools/frozen/README.md"]:
